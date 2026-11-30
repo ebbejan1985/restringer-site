@@ -47,6 +47,14 @@ button{font:inherit;cursor:pointer}
 .hud-msg.red{background:rgba(255,205,205,.94);color:#8a1218}
 .hud-btns{position:absolute;right:2.5cqw;bottom:2.5cqw;display:flex;gap:1cqw}
 .hud-btns button{width:6.5cqw;height:6.5cqw;min-width:38px;min-height:38px;border:none;border-radius:1.6cqw;background:rgba(255,255,255,.8);font-size:2.8cqw;color:#123a5a;display:flex;align-items:center;justify-content:center}
+#recBadge{position:absolute;right:3cqw;top:10.5cqw;background:rgba(255,255,255,.88);border-radius:2cqw;padding:.8cqw 1.8cqw;font-weight:800;font-size:2.1cqw;color:#1d3446;text-align:right;line-height:1.35}
+#recBadge small{font-size:1.6cqw;font-weight:700;color:#5a6f7d}
+.rec{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:16px}
+.rec .rk{width:34px;text-align:center;font-size:20px}.rec .rn{flex:1;font-weight:750}.rec .rb{font-weight:850;min-width:70px;text-align:right}.rec .rd{color:var(--muted);font-size:14px;min-width:90px;text-align:right}
+.rec .rx{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;color:var(--muted)}
+.tin{font:inherit;font-size:17px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;width:200px}
+select.tin{width:auto}
+body.sc-tower .a-only,body.sc-aquarium .t-only{display:none!important}
 #banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:rgba(255,255,255,.93);border-radius:3cqw;padding:2cqw 4cqw;font-size:4.4cqw;font-weight:850;text-align:center;color:#123a5a;box-shadow:0 1cqw 4cqw rgba(0,0,0,.25);transition:opacity .35s,transform .35s cubic-bezier(.2,1.6,.4,1)}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner small{display:block;font-size:2.2cqw;font-weight:650;color:#3b6178;margin-top:.6cqw}
@@ -79,7 +87,7 @@ button{font:inherit;cursor:pointer}
 /* Einstellungen */
 .settings{margin-top:14px}
 .settings h3{margin:0 0 12px;font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:10px 26px}
 .row{display:flex;align-items:center;gap:10px;min-height:48px}
 .lbl{font-weight:750;font-size:13px;letter-spacing:.06em;text-transform:uppercase;min-width:118px}
 .row .val{min-width:110px;text-align:center;font-weight:800;font-size:19px}
@@ -92,7 +100,7 @@ button{font:inherit;cursor:pointer}
 <body>
 <div class="wrap">
   <header>
-    <h1>🐠 Lautstärke-Ampel · Aquarium</h1>
+    <h1>🚦 Lautstärke-Ampel</h1>
     <button class="btn" id="micBtn">🎤 Mikrofon aus</button>
     <button class="btn" id="pipBtn">🗗 Mini-Fenster</button>
     <button class="btn" id="resetBtn">↺ Neu starten</button>
@@ -103,11 +111,12 @@ button{font:inherit;cursor:pointer}
       <div id="stage">
         <canvas id="cv"></canvas>
         <div class="prog" id="prog"></div>
-        <div class="hud-count"><span class="n" id="cnt">0</span><span class="u">Fische</span><div class="g" id="goalTxt"></div></div>
+        <div class="hud-count"><span class="n" id="cnt">0</span><span class="u" id="unit">Fische</span><div class="g" id="goalTxt"></div></div>
         <div class="hud-timer hidden" id="timer" title="Timer starten/anhalten"><span>⏱</span><span id="timerTxt">0:00</span><span class="tb" id="timerBar"></span></div>
         <div class="hud-light"><i class="r"></i><i class="y"></i><i class="gr"></i></div>
         <div class="hud-msg" id="msg">Bereit!</div>
         <div class="hud-btns"><button id="pauseBtn" title="Pause">❚❚</button><button id="pipBtn2" title="Mini-Fenster über PowerPoint">🗗</button><button id="fsBtn" title="Vollbild">⛶</button></div>
+        <div id="recBadge" class="t-only"></div>
         <div id="banner"></div>
         <div id="startOv">
           <h2>🐟 Aquarium-Ampel</h2>
@@ -135,6 +144,9 @@ button{font:inherit;cursor:pointer}
 
   <div class="card settings">
     <h3>Einstellungen</h3>
+    <div class="row" style="flex-wrap:wrap"><span class="lbl">Szene</span>
+      <div class="chips"><button class="btn" id="scAq">🐠 Aquarium</button><button class="btn" id="scTw">🧱 Turm (Klassenrekord)<small>ruhiger</small></button></div>
+    </div>
     <div class="row" style="flex-wrap:wrap"><span class="lbl">Arbeitsform</span>
       <div class="chips" id="presets">
         <button class="btn" data-p="50,60">Stillarbeit<small>50/60</small></button>
@@ -145,17 +157,26 @@ button{font:inherit;cursor:pointer}
     <div class="grid">
       <div class="row"><span class="lbl">Gelb ab</span><button class="sq" data-k="yellow" data-d="-1">–</button><span class="val" id="v-yellow"></span><button class="sq" data-k="yellow" data-d="1">+</button></div>
       <div class="row"><span class="lbl">Rot ab</span><button class="sq" data-k="red" data-d="-1">–</button><span class="val" id="v-red"></span><button class="sq" data-k="red" data-d="1">+</button></div>
-      <div class="row"><span class="lbl">Neuer Fisch alle</span><button class="sq" data-k="interval" data-d="-1">–</button><span class="val" id="v-interval"></span><button class="sq" data-k="interval" data-d="1">+</button></div>
-      <div class="row"><span class="lbl">Schatzkiste bei</span><button class="sq" data-k="goal" data-d="-1">–</button><span class="val" id="v-goal"></span><button class="sq" data-k="goal" data-d="1">+</button></div>
-      <div class="row"><span class="lbl">Hai frisst</span><button class="sq" data-k="eat" data-d="-1">–</button><span class="val" id="v-eat"></span><button class="sq" data-k="eat" data-d="1">+</button></div>
-      <div class="row"><span class="lbl">Hai kommt nach</span><button class="sq" data-k="hold" data-d="-1">–</button><span class="val" id="v-hold"></span><button class="sq" data-k="hold" data-d="1">+</button></div>
+      <div class="row"><span class="lbl" id="lbl-interval">Neuer Fisch alle</span><button class="sq" data-k="interval" data-d="-1">–</button><span class="val" id="v-interval"></span><button class="sq" data-k="interval" data-d="1">+</button></div>
+      <div class="row a-only"><span class="lbl">Schatzkiste bei</span><button class="sq" data-k="goal" data-d="-1">–</button><span class="val" id="v-goal"></span><button class="sq" data-k="goal" data-d="1">+</button></div>
+      <div class="row a-only"><span class="lbl">Hai frisst</span><button class="sq" data-k="eat" data-d="-1">–</button><span class="val" id="v-eat"></span><button class="sq" data-k="eat" data-d="1">+</button></div>
+      <div class="row"><span class="lbl" id="lbl-hold">Hai kommt nach</span><button class="sq" data-k="hold" data-d="-1">–</button><span class="val" id="v-hold"></span><button class="sq" data-k="hold" data-d="1">+</button></div>
+      <div class="row t-only"><span class="lbl">Titel / Klasse</span><input class="tin" id="tTitle" maxlength="24" placeholder="z. B. 7a"></div>
+      <div class="row t-only"><span class="lbl">Ziel</span><button class="sq" data-k="tgoal" data-d="-1">–</button><span class="val" id="v-tgoal"></span><button class="sq" data-k="tgoal" data-d="1">+</button></div>
+      <div class="row t-only"><span class="lbl">Bei Rot</span><select class="tin" id="tCollapse"><option value="etage">bis zur Etage (alle 10 m)</option><option value="oben">nur obere 3 Lagen</option><option value="alle">ganz einstürzen</option></select></div>
       <div class="row"><span class="lbl">Arbeitsphase</span><button class="sq" data-k="phase" data-d="-1">–</button><span class="val" id="v-phase"></span><button class="sq" data-k="phase" data-d="1">+</button></div>
       <div class="row"><span class="lbl">Timer</span><div class="chips"><button class="btn" id="tStart">▶ Start</button><button class="btn" id="tReset">↺ Zurück</button></div></div>
       <div class="row"><span class="lbl">Kalibrierung</span><button class="sq" data-k="calib" data-d="-1">–</button><span class="val" id="v-calib"></span><button class="sq" data-k="calib" data-d="1">+</button></div>
       <div class="row"><span class="lbl">Töne</span><div class="chips"><button class="btn" id="sndOff">Aus</button><button class="btn" id="sndOn">An</button></div></div>
     </div>
+    <div class="t-only" style="margin-top:16px">
+      <div class="lbl" style="margin-bottom:6px">🏆 Bestenliste</div>
+      <div id="recList"></div>
+      <p class="hint" style="margin-top:6px">Nur auf diesem Gerät gespeichert. Gespeichert werden nur Klassenname, Höhe und Datum.</p>
+    </div>
+    <p class="hint t-only"><b>Turm:</b> Bleibt es grün, fällt nach der eingestellten Zeit eine neue Lage aus drei Holzklötzen auf den Turm – jede Lage zählt 1 m. Bei Gelb fängt die Zeit von vorn an und der Turm wackelt, bei Rot wackelt er stark. Bleibt es zu lange rot, stürzt er ein. Mit einem Klassennamen merkt sich die Seite den Rekord jeder Klasse – so können die Klassen gegeneinander antreten.</p>
     <p class="hint">
-      <b>So funktioniert's:</b> Solange es grün ist, füllt sich oben der weiße Balken – ist er voll, schwimmt ein neuer Fisch ins Aquarium. Springt die Ampel auf Gelb oder Rot, ist der Balken sofort wieder leer und die Zählung beginnt von vorn. Bleibt es länger als „Hai kommt nach“ rot, schwimmt ein Hai durch und frisst Fische. Sind genug Fische da, taucht die Schatzkiste auf.<br>
+      <span class="a-only"><b>So funktioniert's:</b> Solange es grün ist, füllt sich oben der weiße Balken – ist er voll, schwimmt ein neuer Fisch ins Aquarium. Springt die Ampel auf Gelb oder Rot, ist der Balken sofort wieder leer und die Zählung beginnt von vorn. Bleibt es länger als „Hai kommt nach“ rot, schwimmt ein Hai durch und frisst Fische. Sind genug Fische da, taucht die Schatzkiste auf.<br></span>
       <b>Kalibrierung:</b> Handy- und Tablet-Mikrofone messen unterschiedlich. In einem stillen Raum sollte die Anzeige etwa 30–40 dB zeigen – sonst hier anpassen.<br>
       <b>Timer:</b> Unter „Arbeitsphase“ die Dauer wählen. Der Timer startet mit dem Aquarium oder per Tipp auf die Uhr im Bild; in der letzten Minute wird er orange, am Ende ertönt ein Gong (auch wenn die Töne aus sind).<br>
       <b>Mini-Fenster für PowerPoint:</b> Aquarium starten, dann „Mini-Fenster“ tippen. Es schwebt über allen anderen Programmen – auch über einer PowerPoint im Vollbild. Ecke ziehen zum Vergrößern, Fenster in eine freie Ecke der Folie schieben. Die Messung läuft im Hintergrund weiter.<br>
@@ -168,7 +189,7 @@ button{font:inherit;cursor:pointer}
 (function(){
 "use strict";
 // ---------- Einstellungen ----------
-const DEF={yellow:55,red:65,interval:20,goal:40,eat:2,hold:2,calib:0,sound:false,phase:0};
+const DEF={yellow:55,red:65,interval:20,goal:40,eat:2,hold:2,calib:0,sound:false,phase:0,scene:'aquarium',tgoal:0,collapse:'etage',title:''};
 const S=Object.assign({},DEF,{test:false,testDb:35});
 try{const s=JSON.parse(localStorage.getItem('aquarium-ampel-v1')||'{}');for(const k in DEF)if(k in s)S[k]=s[k];}catch(e){}
 function save(){try{const o={};for(const k in DEF)o[k]=S[k];localStorage.setItem('aquarium-ampel-v1',JSON.stringify(o));}catch(e){}}
@@ -180,6 +201,7 @@ const STEP={
   eat:{min:0,max:5,step:1,fmt:v=>v===0?'nur Schreck':v+(v===1?' Fisch':' Fische')},
   hold:{min:1,max:6,step:.5,fmt:v=>String(v).replace('.',',')+' s'},
   calib:{min:-30,max:30,step:1,fmt:v=>(v>0?'+':'')+v+' dB'},
+  tgoal:{list:[0,5,10,15,20,25,30,40,50,60,75,100,125,150,200],fmt:v=>v===0?'aus':v+' m'},
   phase:{list:[0,1,2,3,5,8,10,12,15,20,25,30,35,40,45,60,90],fmt:v=>v===0?'aus':v+' min'}
 };
 STEP.interval.fmt=v=>v<60?v+' s':(String(v/60).replace('.',','))+' min';
@@ -313,7 +335,7 @@ function addFish(entering){
 }
 function reset(){
   fish=[];shark=null;particles=[];progress=0;redT=0;sharkCD=0;chest.found=false;chest.t=0;
-  Object.keys(st).forEach(k=>st[k]=0);histData=[];hideBanner();updateGoalTxt();
+  Object.keys(st).forEach(k=>st[k]=0);histData=[];hideBanner();resetTower();tw.todayBest=0;updateGoalTxt();
 }
 $('resetBtn').onclick=reset;
 
@@ -346,10 +368,194 @@ function showBanner(t,sub,sec){
   clearTimeout(bannerTO);bannerTO=setTimeout(hideBanner,sec*1000);
 }
 function hideBanner(){bannerState=null;$('banner').classList.remove('show');}
+function hudCount(){return S.scene==='tower'?tw.layers:fish.length;}
+function hudUnit(){return S.scene==='tower'?'Meter':'Fische';}
+function hudGoal(){
+  if(S.scene==='tower'){const k=(S.title||'').trim();
+    if(S.tgoal>0)return tw.goalHit?'🚩 Ziel erreicht!':'noch '+Math.max(0,S.tgoal-tw.layers)+' m bis zum Ziel';
+    return k?'Turm der '+k:'';}
+  return chest.found?'🏆 Schatz gefunden!':'noch '+Math.max(0,S.goal-fish.length)+' bis zur Schatzkiste';
+}
 function updateGoalTxt(){
+  $('goalTxt').textContent=hudGoal();$('unit').textContent=hudUnit();
+  if(S.scene==='tower')$('recBadge').innerHTML=recordBadge();
+  return;
   const n=fish.length;
   $('goalTxt').textContent=chest.found?'🏆 Schatz gefunden!':'noch '+Math.max(0,S.goal-n)+' bis zur Schatzkiste';
 }
+
+// ---------- Szene Turm (Klassenrekord) ----------
+const LH=.6,LL=3,GY=.77; // Lagenhöhe, Klotzlänge (Welteinheiten); 1 Lage = 1 m
+const tw={layers:0,fall:{},debris:[],cam:0,wob:0,goalHit:false,collapses:0,todayBest:0,recordShown:false,shake:0,maxSession:0};
+const bgT=document.createElement('canvas');
+let REC={};try{REC=JSON.parse(localStorage.getItem('ampel-rekorde-v1')||'{}')||{};}catch(e){REC={};}
+function saveRec(){try{localStorage.setItem('ampel-rekorde-v1',JSON.stringify(REC));}catch(e){}}
+function srand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function buildTowerBg(){
+  bgT.width=Math.round(W*DPR);bgT.height=Math.round(H*DPR);
+  const c=bgT.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
+  const y0=H*.42;
+  let g=c.createLinearGradient(0,0,0,y0);g.addColorStop(0,'#4f84d4');g.addColorStop(.65,'#9cc0ea');g.addColorStop(1,'#ece7d8');
+  c.fillStyle=g;c.fillRect(0,0,W,y0+2);
+  g=c.createRadialGradient(W*.8,H*.13,0,W*.8,H*.13,H*.35);g.addColorStop(0,'rgba(255,250,225,.9)');g.addColorStop(.12,'rgba(255,245,210,.45)');g.addColorStop(1,'rgba(255,245,210,0)');
+  c.fillStyle=g;c.fillRect(0,0,W,y0);
+  // ferne Hügel
+  c.fillStyle='rgba(120,145,120,.45)';c.beginPath();c.moveTo(0,y0);
+  for(let i=0;i<=30;i++)c.lineTo(i/30*W,y0-H*(.012+.01*Math.sin(i*1.3)+.006*Math.cos(i*2.9)));
+  c.lineTo(W,y0+2);c.lineTo(0,y0+2);c.fill();
+  // Felder
+  const vx=W*.5,vy=y0-H*.08,R=srand(7);
+  const cols=['#a9c47f','#c9c07a','#d6c792','#8fb56c','#b8b06a','#9fc07a','#c3b976','#94ba70'];
+  const xs=[];for(let k=-8;k<=8;k++)xs.push(vx+k*W*(.22+R()*.05));
+  const ys=[];for(let t=0;t<=9;t++)ys.push(y0+(H-y0)*Math.pow(t/9,1.7));
+  const X=(xb,y)=>vx+(xb-vx)*(y-vy)/(H-vy);
+  for(let r=0;r<ys.length-1;r++)for(let k=0;k<xs.length-1;k++){
+    c.fillStyle=cols[Math.floor(R()*cols.length)];
+    c.beginPath();c.moveTo(X(xs[k],ys[r]),ys[r]);c.lineTo(X(xs[k+1],ys[r]),ys[r]);c.lineTo(X(xs[k+1],ys[r+1]),ys[r+1]);c.lineTo(X(xs[k],ys[r+1]),ys[r+1]);c.closePath();c.fill();
+    c.strokeStyle='rgba(90,110,70,.18)';c.lineWidth=1;c.stroke();
+  }
+  // Wiese in der Mitte vorne (Bauplatz)
+  g=c.createRadialGradient(W*.5,H*.9,0,W*.5,H*.9,W*.45);g.addColorStop(0,'rgba(140,190,110,.9)');g.addColorStop(1,'rgba(140,190,110,0)');
+  c.fillStyle=g;c.fillRect(0,y0,W,H-y0);
+  // Bäume
+  const trees=[];const R2=srand(42);
+  for(let i=0;i<46;i++){const t=Math.pow(R2(),1.6),y=y0+(H-y0)*(.02+t*.75),x=R2()*W;if(Math.abs(x-W*.5)<W*.16&&t>.25)continue;trees.push({x:x,y:y,t:t});}
+  trees.sort((a,b)=>a.y-b.y);
+  for(const tr of trees){const sz=H*(.018+tr.t*.11),x=tr.x,y=tr.y;
+    c.fillStyle='rgba(60,80,40,.22)';c.beginPath();c.ellipse(x+sz*.3,y,sz*.9,sz*.22,0,0,7);c.fill();
+    c.fillStyle='#7a5a3e';c.fillRect(x-sz*.07,y-sz*1.5,sz*.14,sz*1.5);
+    [[-.35,-1.7,.55,'#5e8f4a'],[.3,-1.75,.5,'#679a50'],[0,-2.15,.6,'#74a85a'],[-.1,-1.9,.45,'#86b866']].forEach(([dx,dy,r,col])=>{c.fillStyle=col;c.beginPath();c.arc(x+dx*sz,y+dy*sz,r*sz,0,7);c.fill();});
+  }
+  // Dunst am Horizont
+  g=c.createLinearGradient(0,y0-H*.05,0,y0+H*.12);g.addColorStop(0,'rgba(240,236,222,0)');g.addColorStop(.4,'rgba(240,236,222,.55)');g.addColorStop(1,'rgba(240,236,222,0)');
+  c.fillStyle=g;c.fillRect(0,y0-H*.05,W,H*.17);
+}
+const WOOD=[['#dcaa72','#b9824e','#94643a'],['#d6a068','#b27a46','#8c5d33'],['#e0b07a','#bd8853','#98693e'],['#d09a62','#ad7643','#885a31']];
+const GOLD=['#ffe27a','#e9b93a','#c4931f'];
+function poly(c,pts,col){c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill();c.stroke();}
+function box(c,s,ox,oy,x0,x1,y0,y1,z0,z1,cols,alongX){
+  const p=(x,y,z)=>[ox+(x-z)*.866*s,oy+(x+z)*.5*s-y*s];
+  c.strokeStyle='rgba(70,40,15,.45)';c.lineWidth=Math.max(.6,s*.025);c.lineJoin='round';
+  poly(c,[p(x0,y0,z1),p(x1,y0,z1),p(x1,y1,z1),p(x0,y1,z1)],cols[1]);
+  poly(c,[p(x1,y0,z0),p(x1,y0,z1),p(x1,y1,z1),p(x1,y1,z0)],cols[2]);
+  poly(c,[p(x0,y1,z0),p(x1,y1,z0),p(x1,y1,z1),p(x0,y1,z1)],cols[0]);
+  if(s>6){c.strokeStyle='rgba(120,75,35,.25)';c.lineWidth=Math.max(.5,s*.02);
+    for(const f of [.3,.62]){c.beginPath();
+      if(alongX){const z=z0+(z1-z0)*f;const a=p(x0+.1,y1,z),b=p(x1-.1,y1,z);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);}
+      else{const x=x0+(x1-x0)*f;const a=p(x,y1,z0+.1),b=p(x,y1,z1-.1);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);}
+      c.stroke();}}
+}
+function blockGeom(i,b){ // Lage i, Klotz b (0..2, hinten -> vorne)
+  const y0=i*LH,off=(b-1);
+  if(i%2===0)return {x0:-LL/2,x1:LL/2,z0:off-.5+.02,z1:off+.5-.02,y0:y0,y1:y0+LH,alongX:true};
+  return {x0:off-.5+.02,x1:off+.5-.02,z0:-LL/2,z1:LL/2,y0:y0,y1:y0+LH,alongX:false};
+}
+function woodOf(i,b){return tw.gold&&tw.gold[i]?GOLD:WOOD[(i*3+b*7)%WOOD.length];}
+function addLayer(){
+  const i=tw.layers;tw.layers++;
+  tw.fall[i]={o:[9,11,13],v:[0,0,0]};
+  if(i>2&&Math.random()<.07){tw.gold=tw.gold||{};tw.gold[i]=true;}
+  tw.todayBest=Math.max(tw.todayBest,tw.layers);tw.maxSession=Math.max(tw.maxSession,tw.layers);
+  tone(392,.1,'triangle',.05);
+  const k=(S.title||'').trim();
+  if(k){const r=REC[k],today=new Date().toLocaleDateString('de-DE');
+    if(!r||tw.layers>r.best){
+      if(r&&r.best>0&&!tw.recordShown){tw.recordShown=true;showBanner('🏆 Neuer Rekord!',k+' – schon '+tw.layers+' m',4);[523,659,784].forEach((f,j)=>tone(f,.3,'triangle',.06,j*.12));}
+      REC[k]={best:tw.layers,date:today};saveRec();renderRecords();}}
+  if(S.tgoal>0&&!tw.goalHit&&tw.layers>=S.tgoal){tw.goalHit=true;showBanner('🚩 Ziel erreicht!',(k?k+' – ':'')+tw.layers+' m hoch!',6);[523,659,784,1047].forEach((f,j)=>tone(f,.35,'triangle',.07,j*.14));}
+}
+function collapseTower(){
+  const n=tw.layers;
+  if(n===0){showBanner('Psst!','Zu laut – so kann kein Turm wachsen',3);return;}
+  let keep=S.collapse==='alle'?0:S.collapse==='oben'?Math.max(0,n-3):Math.floor((n-1)/10)*10;
+  const s=tw.cam,gy=H*GY,cx=W*.5;
+  for(let i=n-1;i>=keep;i--)for(let b=0;b<3;b++){
+    const g=blockGeom(i,b),mx=(g.x0+g.x1)/2,mz=(g.z0+g.z1)/2,my=(g.y0+g.y1)/2;
+    const dir=Math.random()<.5?-1:1;
+    tw.debris.push({x:cx+(mx-mz)*.866*s+swayAt(i),y:gy+(mx+mz)*.5*s-my*s,vx:dir*(rand(1,5)+(i-keep)*.15)*s,vy:-rand(0,3)*s,rot:0,vr:dir*rand(1,4),i:i,b:b,life:rand(2.5,3.5),bounced:false});
+  }
+  for(let i=keep;i<n;i++)delete tw.fall[i];
+  if(tw.gold)for(let i=keep;i<n;i++)delete tw.gold[i];
+  tw.layers=keep;tw.collapses++;tw.crashT=3.5;tw.goalHit=tw.goalHit&&keep>=S.tgoal;tw.shake=.6;
+  for(let k=0;k<26;k++)particles.push({type:'dust',x:.5+rand(-.12,.12),y:GY+rand(-.02,.02),vx:rand(-.12,.12),vy:rand(-.08,-.01),r:rand(.01,.03),life:rand(1,2),max:2});
+  showBanner('💥 Eingestürzt!',keep>0?'Bis '+keep+' m steht er noch – jetzt wieder leise bauen':'Zu laut – jetzt wieder leise neu bauen',4);
+  tone(110,.4,'sawtooth',.06);tone(80,.6,'sawtooth',.05,.15);
+}
+function swayAt(i){const n=Math.max(1,tw.layers);return tw.wob*tw.cam*Math.pow(i/n,1.5)*Math.sin(T*7);}
+function updateTower(dt){
+  const target=Math.min(H*.058,(H*.5)/(Math.max(tw.layers,5)*LH+LL*1.2));
+  if(!tw.cam)tw.cam=target;tw.cam+=(target-tw.cam)*Math.min(1,dt*1.5);
+  const wt=!running||paused?0:zone==='red'?.55:zone==='yellow'?.22:0;
+  tw.wob+=(wt-tw.wob)*Math.min(1,dt*3);
+  for(const k in tw.fall){const f=tw.fall[k];let done=true;
+    for(let b=0;b<3;b++){if(f.o[b]>0){f.v[b]+=40*dt;f.o[b]-=f.v[b]*dt;if(f.o[b]<=0){f.o[b]=0;if(f.v[b]>4){for(let q=0;q<4;q++)particles.push({type:'dust',x:.5+rand(-.04,.04),y:GY-(+k)*LH*tw.cam/H,vx:rand(-.06,.06),vy:rand(-.04,-.01),r:rand(.006,.014),life:.8,max:.8});}f.v[b]=0;}else done=false;}}
+    if(done)delete tw.fall[k];}
+  const gy=H*GY;
+  for(const d of tw.debris){d.vy+=30*tw.cam*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot+=d.vr*dt;d.life-=dt;
+    if(!d.bounced&&d.y>gy+tw.cam*rand(.5,2.5)&&d.vy>0){d.bounced=true;d.vy*=-.3;d.vx*=.5;d.vr*=.4;}}
+  tw.debris=tw.debris.filter(d=>d.life>0&&d.y<H+200);
+  if(tw.shake>0)tw.shake-=dt;if(tw.crashT>0)tw.crashT-=dt;
+}
+function drawTower(){
+  ctx.drawImage(bgT,0,0,W,H);
+  const s=tw.cam||H*.07,gy=H*GY,n=tw.layers;
+  ctx.save();
+  if(tw.shake>0)ctx.translate(Math.sin(T*60)*tw.shake*H*.012,Math.cos(T*53)*tw.shake*H*.008);
+  const cx=W*.5;
+  // Lineal
+  const pxm=LH*s,steps=[1,2,5,10,20,25,50,100,200];let st=steps.find(v=>v*pxm>=H*.09)||200;
+  const rx=W*.075,yTop=H*.33,topM=Math.ceil((gy-yTop)/pxm);
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=Math.max(1.5,H*.003);
+  ctx.beginPath();ctx.moveTo(rx,gy);ctx.lineTo(rx,yTop);ctx.stroke();
+  ctx.fillStyle='rgba(30,45,60,.75)';ctx.font=Math.round(H*.028)+'px Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let m=st;gy-m*pxm>yTop;m+=st){const y=gy-m*pxm;ctx.beginPath();ctx.moveTo(rx-H*.015,y);ctx.lineTo(rx+H*.015,y);ctx.stroke();ctx.fillText(m+' m',rx-H*.022,y);}
+  // Schatten
+  ctx.fillStyle='rgba(50,70,30,.28)';ctx.beginPath();ctx.ellipse(cx+s*.6,gy+s*.2,LL*1.15*s,LL*.5*s,0,0,7);ctx.fill();
+  // Turm
+  for(let i=0;i<n;i++){const f=tw.fall[i],dx=swayAt(i);
+    for(let b=0;b<3;b++){const g=blockGeom(i,b),o=f?f.o[b]:0;
+      if(o>0){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,1-(o-6)/5));}
+      box(ctx,s,cx+dx,gy-o*s,g.x0,g.x1,g.y0,g.y1,g.z0,g.z1,woodOf(i,b),g.alongX);
+      if(o>0)ctx.restore();}}
+  // Fahne
+  if(S.tgoal>0&&tw.goalHit&&n>0){const tx=cx+swayAt(n),ty=gy-n*LH*s-s*.2,ph=Math.max(H*.12,s*2.5);
+    ctx.strokeStyle='#5a4632';ctx.lineWidth=Math.max(2,H*.005);ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx,ty-ph);ctx.stroke();
+    const t=(S.title||'Ziel!').trim()||'Ziel!';ctx.font='800 '+Math.round(H*.032)+'px -apple-system,Segoe UI,sans-serif';
+    const fw=ctx.measureText(t).width+H*.05,wv=Math.sin(T*4)*H*.006;
+    ctx.fillStyle='#e5484d';ctx.beginPath();ctx.moveTo(tx,ty-ph);ctx.lineTo(tx+fw,ty-ph+H*.025+wv);ctx.lineTo(tx,ty-ph+H*.055);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,tx+H*.012,ty-ph+H*.026+wv*.5);}
+  // Trümmer
+  for(const d of tw.debris){const g=blockGeom(d.i,d.b),hx=(g.x1-g.x0)/2,hz=(g.z1-g.z0)/2;
+    ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,d.life));ctx.translate(d.x,d.y);ctx.rotate(d.rot);
+    box(ctx,s,0,0,-hx,hx,-LH/2,LH/2,-hz,hz,woodOf(d.i,d.b),g.alongX);ctx.restore();}
+  ctx.restore();
+  drawParticles();
+  if(running&&zone==='red'){ctx.fillStyle='rgba(229,72,77,'+(.08+.06*Math.sin(T*8))+')';ctx.fillRect(0,0,W,H);}
+}
+function resetTower(){tw.layers=0;tw.fall={};tw.debris=[];tw.goalHit=false;tw.collapses=0;tw.recordShown=false;tw.maxSession=0;tw.gold={};}
+function renderRecords(){
+  const el=$('recList');if(!el)return;
+  const arr=Object.keys(REC).map(k=>({k:k,b:REC[k].best,d:REC[k].date})).sort((a,b)=>b.b-a.b);
+  if(!arr.length){el.innerHTML='<p class="hint" style="margin:0">Noch kein Rekord. Trag oben einen Titel ein (z. B. „7a“) – dann merkt sich die Seite die größte Höhe dieser Klasse.</p>';return;}
+  el.innerHTML='';
+  arr.forEach((r,i)=>{const row=document.createElement('div');row.className='rec';
+    const medal=['🥇','🥈','🥉'][i]||(i+1)+'.';
+    row.innerHTML='<span class="rk">'+medal+'</span><span class="rn"></span><span class="rb">'+r.b+' m</span><span class="rd">'+r.d+'</span>';
+    row.querySelector('.rn').textContent=r.k;
+    const del=document.createElement('button');del.className='rx';del.textContent='✕';del.title='Eintrag löschen';
+    del.onclick=()=>{if(del.dataset.sure){delete REC[r.k];saveRec();renderRecords();}else{del.dataset.sure='1';del.textContent='Löschen?';setTimeout(()=>{del.dataset.sure='';del.textContent='✕';},3000);}};
+    row.appendChild(del);el.appendChild(row);});
+}
+function recordBadge(){
+  const k=(S.title||'').trim(),r=k&&REC[k];
+  const arr=Object.keys(REC).map(x=>({k:x,b:REC[x].best})).sort((a,b)=>b.b-a.b);
+  let t='Heute: '+tw.todayBest+' m';
+  if(r)t+=' · Rekord '+escapeHtml(k)+': '+r.best+' m';
+  if(arr.length&&arr[0].k!==k)t+='<br><small>🏆 Bestmarke: '+arr[0].b+' m ('+escapeHtml(arr[0].k)+')</small>';
+  else if(arr.length)t+='<br><small>🏆 '+escapeHtml(k)+' hält die Bestmarke!</small>';
+  return t;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 // ---------- Logik ----------
 function update(dt){
@@ -362,12 +568,16 @@ function update(dt){
   st.elapsed+=dt;st[zone]+=dt;st.peak=Math.max(st.peak,level);
 
   if(zone==='red')redT+=dt;else redT=Math.max(0,redT-dt*1.5);
+  const TW=S.scene==='tower';
   if(zone==='green'&&!shark)progress+=dt/S.interval;
   if(zone!=='green')progress=0;
-  if(progress>=1){progress=0;addFish(true);}
+  if(progress>=1){progress=0;if(TW)addLayer();else addFish(true);}
   sharkCD-=dt;
-  if(redT>=S.hold&&!shark&&sharkCD<=0){spawnShark();redT=0;}
-  if(!chest.found&&fish.length>=S.goal)foundChest();
+  if(redT>=S.hold&&sharkCD<=0){
+    if(TW){collapseTower();redT=0;sharkCD=4;}
+    else if(!shark){spawnShark();redT=0;}
+  }
+  if(!TW&&!chest.found&&fish.length>=S.goal)foundChest();
   st.maxFish=Math.max(st.maxFish,fish.length);
 
   histT+=dt;if(histT>=.25){histT=0;histData.push(level);if(histData.length>240)histData.shift();}
@@ -375,6 +585,9 @@ function update(dt){
 
 function updateWorld(dt){
   T+=dt;
+  if(S.scene==='tower'){updateTower(dt);
+    for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
+    particles=particles.filter(p=>p.life>0);return;}
   // Fische
   for(const f of fish){
     let sp=1;
@@ -428,7 +641,7 @@ function resize(){
   const r=stage.getBoundingClientRect();
   DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);sandY=H*.82;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
-  buildBg();
+  buildBg();buildTowerBg();
   const hr=hist.getBoundingClientRect();hist.width=Math.round(hr.width*DPR);hist.height=Math.round(hr.height*DPR);
 }
 function branch(c,x,y,len,ang,d,w,col){
@@ -549,12 +762,14 @@ function drawParticles(){
     ctx.globalAlpha=a;
     if(p.type==='bubble'){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,p.r*H,0,7);ctx.stroke();}
     else if(p.type==='coin'){ctx.fillStyle='#ffd23f';ctx.strokeStyle='#c99400';ctx.lineWidth=H*.003;ctx.beginPath();ctx.ellipse(x,y,H*.014*Math.abs(Math.cos(p.life*8))+H*.003,H*.014,0,0,7);ctx.fill();ctx.stroke();}
+    else if(p.type==='dust'){ctx.fillStyle='rgba(150,120,80,.35)';ctx.beginPath();ctx.arc(x,y,p.r*H*(1.6-a*.6),0,7);ctx.fill();}
     else if(p.type==='spark'){star(ctx,x,y,H*.015*a,'#fff6b0');}
     else if(p.type==='text'){ctx.fillStyle=p.col;ctx.font='800 '+Math.round(H*.05)+'px -apple-system,Segoe UI,sans-serif';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=6;ctx.fillText(p.text,x,y);ctx.shadowBlur=0;}
   }
   ctx.globalAlpha=1;
 }
 function draw(){
+  if(S.scene==='tower'){drawTower();return;}
   ctx.drawImage(bg,0,0,W,H);
   for(let i=0;i<5;i++){
     const x=W*(.08+i*.21)+Math.sin(T*.2+i)*W*.02,a=.05+.035*Math.sin(T*.5+i*1.3);
@@ -585,7 +800,7 @@ function drawHist(){
 }
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function updateUI(){
-  $('cnt').textContent=fish.length;updateGoalTxt();
+  $('cnt').textContent=hudCount();updateGoalTxt();
   $('prog').style.width=(Math.min(1,progress)*100)+'%';
   const lit={red:'r',yellow:'y',green:'gr'}[zone];
   document.querySelectorAll('.hud-light i,#tl i').forEach(i=>i.classList.toggle('lit',i.classList.contains(lit)));
@@ -603,9 +818,15 @@ function updateUI(){
   else if(zone==='yellow')m='Etwas leiser – der Fisch wartet wieder von vorn.',c='yellow';
   else m=progress>.8?'Gleich kommt ein Fisch!':'Schön leise – gleich kommt ein Fisch.';
   if(chest.found&&!shark&&zone==='green')m='Schatz gefunden! Weiter so 🐠';
+  if(S.scene==='tower'&&running&&!paused){c='';
+    if(tw.crashT>0&&zone!=='green')m='Eingestürzt! Jetzt wieder leise bauen.',c='red';
+    else if(zone==='red')m=redT>.4?'Zu laut! Der Turm stürzt gleich ein …':'Zu laut – der Turm wackelt stark!',c='red';
+    else if(zone==='yellow')m='Etwas leiser – der Turm wackelt.',c='yellow';
+    else m=progress>.8?'Gleich fällt der nächste Klotz!':'Leise – der nächste Klotz kommt.';}
+  if(S.scene==='tower'&&paused)m='Pause – die Baustelle ruht.';
   msg.textContent=m;msg.className='hud-msg '+c;
   if(st.elapsed>0){const p=k=>Math.round(st[k]/st.elapsed*100);
-    $('stats').textContent='Seit '+fmtT(st.elapsed)+' – Grün '+p('green')+' % · Gelb '+p('yellow')+' % · Rot '+p('red')+' % · lautester Moment '+Math.round(st.peak)+' dB · höchstens '+st.maxFish+' Fische · Haie: '+st.sharks;}
+    $('stats').textContent='Seit '+fmtT(st.elapsed)+' – Grün '+p('green')+' % · Gelb '+p('yellow')+' % · Rot '+p('red')+' % · lautester Moment '+Math.round(st.peak)+' dB'+(S.scene==='tower'?' · höchstens '+tw.maxSession+' m · Einstürze: '+tw.collapses:' · höchstens '+st.maxFish+' Fische · Haie: '+st.sharks);}
   else $('stats').textContent=running?'Läuft …':'Noch nicht gestartet';
   drawHist();renderTimer();
 }
@@ -637,9 +858,9 @@ function drawPip(){
   c.drawImage(cv,0,0,PW,PH);
   c.textBaseline='alphabetic';c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=10;
   c.fillStyle='#fff';c.font='850 92px -apple-system,Segoe UI,sans-serif';c.textAlign='left';
-  const n=String(fish.length);c.fillText(n,26,108);const nw=c.measureText(n).width;
-  c.font='800 34px -apple-system,Segoe UI,sans-serif';c.fillText('Fische',36+nw,104);
-  c.font='650 20px -apple-system,Segoe UI,sans-serif';c.fillText(chest.found?'🏆 Schatz gefunden!':'noch '+Math.max(0,S.goal-fish.length)+' bis zur Schatzkiste',28,136);
+  const n=String(hudCount());c.fillText(n,26,108);const nw=c.measureText(n).width;
+  c.font='800 34px -apple-system,Segoe UI,sans-serif';c.fillText(hudUnit(),36+nw,104);
+  c.font='650 20px -apple-system,Segoe UI,sans-serif';c.fillText(hudGoal(),28,136);
   c.shadowBlur=0;
   // Ampel
   rr(c,PW-214,20,190,70,35);c.fillStyle='rgba(30,38,50,.85)';c.fill();
@@ -724,6 +945,20 @@ function togglePip(){
 }
 function setPip(on){pipOn=on;$('pipBtn').classList.toggle('on',on);$('pipBtn').textContent=on?'🗗 Mini-Fenster schließen':'🗗 Mini-Fenster';}
 $('pipBtn').onclick=togglePip;$('pipBtn2').onclick=togglePip;
+
+function applyScene(){
+  document.body.classList.toggle('sc-tower',S.scene==='tower');document.body.classList.toggle('sc-aquarium',S.scene!=='tower');
+  $('scAq').classList.toggle('on',S.scene!=='tower');$('scTw').classList.toggle('on',S.scene==='tower');
+  $('lbl-interval').textContent=S.scene==='tower'?'Neue Lage alle':'Neuer Fisch alle';
+  $('lbl-hold').textContent=S.scene==='tower'?'Einsturz nach':'Hai kommt nach';
+  progress=0;redT=0;hideBanner();updateGoalTxt();renderRecords();
+}
+$('scAq').onclick=()=>{S.scene='aquarium';save();applyScene();};
+$('scTw').onclick=()=>{S.scene='tower';save();applyScene();};
+$('tTitle').value=S.title||'';
+$('tTitle').addEventListener('input',e=>{S.title=e.target.value;tw.recordShown=false;save();updateGoalTxt();});
+$('tCollapse').value=S.collapse;$('tCollapse').onchange=e=>{S.collapse=e.target.value;save();};
+applyScene();
 
 // ---------- Taktgeber (läuft auch weiter, wenn PowerPoint davor liegt) ----------
 let last=performance.now();
