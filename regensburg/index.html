@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Escape-Room Regensburg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE: spannend, aber sachlich – ein Klausurtraining im Gewand eines Escape-Rooms für den Erdkunde-LK
+   IDEA: verriegeltes Stadtarchiv Regensburg; jede Tür ist ein Material aus dem Buch S. 212/213
+   PICTURE: Silhouette von Steinerner Brücke und Dom über der Donau, darüber fünf Schlösser als Fortschritt
+   COLOUR and TYPE: Donau-Petrol als Fläche, Sandstein als Akzent, Grün für „gelöst“; Barlow Condensed + Source Sans 3
+   LAYOUT: Kopfband mit Bild und Fortschritt, darunter ein Raum nach dem anderen, gesammelte Klausur-Bausteine, Abschlussauftrag */
+:root{color-scheme:light dark;--bg:light-dark(#F3F6F6,#0B1F25);--card:light-dark(#FFFFFF,#12303A);--ink:light-dark(#15282E,#E6EFF0);--soft:light-dark(#4C6168,#A9BEC2);--sea:#0F4C5C;--sea2:#16667A;--sand:#D9A05B;--ok:#2F8A57;--bad:#B23A48;--line:light-dark(#D5E0E2,#24474F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sea);color:#F1F6F6;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end;padding-top:28px}
+.tag{display:inline-block;background:var(--sand);color:#2A1C08;font-weight:700;border-radius:999px;padding:4px 14px;font-size:15px}
+.hero h1{font-size:clamp(36px,5.5vw,56px);margin:14px 0 10px}
+.hero p{margin:0 0 12px;color:#CFE2E5;max-width:56ch}
+.hero svg{width:100%;height:auto;display:block}
+.locks{display:flex;gap:10px;flex-wrap:wrap;padding:16px 0 22px}
+.lk{display:flex;align-items:center;gap:8px;background:#0B3B48;border-radius:999px;padding:6px 14px 6px 8px;font-size:15px;color:#CFE2E5}
+.lk i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#24586A;font-style:normal;font-weight:700;color:#fff}
+.lk.on{background:#F1F6F6;color:var(--sea)}.lk.on i{background:var(--sand);color:#2A1C08}
+.lk.done i{background:var(--ok)}
+@media(max-width:720px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:200px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Erdkunde-LK Q2 · Digitag Mo 07.12.</span>
+      <h1>Escape-Room: Gefangen im Stadtarchiv Regensburg</h1>
+      <p>Du recherchierst für die Klausur im Stadtarchiv Regensburg. Ein Stromausfall verriegelt alle Türen. Das Sicherheitssystem öffnet sie nur, wenn du zeigst, dass du die Entwicklung der Stadt verstanden hast.</p>
+      <p><b>Du brauchst:</b> Erdkundebuch S. 212/213 (Klausurtraining Regensburg) und S. 62/63, ein Dokument für deine Notizen. <b>Zeit:</b> ca. 90 Minuten.</p>
+    </div>
+    <svg viewBox="0 0 520 260" role="img" aria-label="Silhouette von Dom und Steinerner Brücke über der Donau">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16667A"/><stop offset="1" stop-color="#0F4C5C"/></linearGradient></defs>
+      <rect width="520" height="260" fill="url(#sky)"/>
+      <circle cx="420" cy="62" r="26" fill="#D9A05B" opacity=".9"/>
+      <g fill="#0A3440">
+        <rect x="70" y="120" width="300" height="70"/>
+        <path d="M150 120 L150 40 L162 10 L174 40 L174 120 Z"/>
+        <path d="M200 120 L200 40 L212 10 L224 40 L224 120 Z"/>
+        <path d="M140 120 L235 120 L235 80 L187 55 L140 80 Z"/>
+        <rect x="270" y="95" width="40" height="95"/><path d="M266 95 L290 70 L314 95 Z"/>
+        <rect x="330" y="110" width="60" height="80"/><rect x="30" y="135" width="50" height="55"/>
+      </g>
+      <g fill="#C7B79A"><rect x="0" y="188" width="520" height="16"/></g>
+      <g fill="#0F4C5C"><path d="M20 204 q25 -26 50 0Z M85 204 q25 -26 50 0Z M150 204 q25 -26 50 0Z M215 204 q25 -26 50 0Z M280 204 q25 -26 50 0Z M345 204 q25 -26 50 0Z M410 204 q25 -26 50 0Z M475 204 q25 -26 50 0Z"/></g>
+      <rect y="204" width="520" height="56" fill="#0B3B48"/>
+      <path d="M0 226 q40 -8 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#3E8C9E" stroke-width="3" fill="none"/>
+      <path d="M0 244 q40 -8 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#2C7586" stroke-width="3" fill="none"/>
+    </svg>
+  </div>
+  <div class="wrap"><div class="locks" id="locks" aria-label="Fortschritt"></div></div>
+</header>
+
+<style>
+main{padding:32px 0 48px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,34px);box-shadow:0 10px 30px -18px rgba(10,40,50,.45)}
+.room h2{font-size:clamp(30px,4vw,40px);color:light-dark(var(--sea),#9FD3DE)}
+.meta{color:var(--soft);font-size:15px;margin:6px 0 16px}
+.mat{background:light-dark(#EAF2F3,#0E2830);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.room ol.cards{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.room ol.cards li{border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:12px}
+.room ol.cards b.k{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--sea);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.code{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.code input{height:48px;width:min(260px,100%);border:2px solid var(--line);border-radius:10px;padding:0 14px;font-size:20px;letter-spacing:.08em;background:var(--bg);color:var(--ink)}
+.btn{height:48px;border:0;border-radius:10px;padding:0 20px;background:var(--sea);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.msg{min-height:26px;margin-top:10px;font-weight:600}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.tip{margin-top:10px;padding:10px 14px;border-radius:10px;background:light-dark(#FFF4E3,#3A2A14);display:none}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+</style>
+<main>
+  <div class="wrap">
+    <section class="room" id="room" aria-live="polite"></section>
+  </div>
+</main>
+
+<style>
+.bs{padding:0 0 40px}
+.bs h2{font-size:32px;margin-bottom:6px}
+.bs .meta{margin-top:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.bcard h3{font-size:22px;color:light-dark(var(--sea),#9FD3DE);margin-bottom:6px}
+.bcard ul{margin:0;padding-left:20px}
+.bcard.locked{opacity:.55;border-style:dashed}
+</style>
+<section class="bs">
+  <div class="wrap">
+    <h2>Deine Klausur-Bausteine</h2>
+    <p class="meta">Jede geöffnete Tür schaltet einen Baustein frei. Übertrage ihn in dein Dokument: Du brauchst ihn für die Abschlussaufgabe.</p>
+    <div class="bgrid" id="bausteine"></div>
+  </div>
+</section>
+
+<script>
+{
+const H=s=>{let x=5381;for(const c of s)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
+const norm=s=>s.toUpperCase().replace(/M²|M2/g,'').replace(/[\s.,\-–:;]/g,'');
+const R=[
+ {t:"Tür 1: Die Lage",time:"ca. 5 Min.",mat:"Buch S. 213, M11 (COMFORT Städtereport)",
+  task:`<p>Das Archiv liegt in einer der größten Städte Bayerns. Das Türschloss will wissen: <b>Wie viele Einwohner hat Regensburg laut M11?</b> Gib die Zahl in Tausend ein.</p>`,
+  tip:"Lies den Kasten M11 unten rechts auf S. 213. Die Einwohnerzahl steht gleich im ersten Satz.",
+  ok:["374cvo","1qlza10"],
+  b:["Regensburg: Ostbayern (Oberpfalz), rund 100 km nordöstlich von München","am nördlichsten Punkt der Donau, Mündung des Regen","rund 133 000 Einwohner, fünftgrößte Stadt Bayerns (M11)","Merke: Lokalisieren = Land/Bundesland → Lage zu Flüssen und Großstädten → Größe"]},
+ {t:"Tür 2: Zeitreise durch die Stadt",time:"ca. 10 Min.",mat:"Buch S. 212, M5 (Regensburg um 1800) und M7 (Entwicklung der Siedlungsfläche)",
+  task:`<p>Die Archivkarten sind durcheinandergeraten. Bring die fünf Phasen in die <b>richtige zeitliche Reihenfolge</b> und gib die Buchstaben ohne Leerzeichen ein (z. B. ABCDE).</p>
+  <ol class="cards">
+   <li><b class="k">E</b><span>Die Stadt wächst über die alten Befestigungen hinaus, Eisenbahn und erste Industrie entstehen (bis 1910).</span></li>
+   <li><b class="k">S</b><span>Wohnsiedlungen und Gewerbegebiete füllen fast das ganze Stadtgebiet bis zum Rand (bis 2000).</span></li>
+   <li><b class="k">K</b><span>Ein kleines Lager an der Donau – die Siedlungsfläche ist winzig (bis 170 n. Chr.).</span></li>
+   <li><b class="k">B</b><span>Mauerring mit Bastionen und Gräben, die Fläche ist seit dem Mittelalter kaum gewachsen (um 1800).</span></li>
+   <li><b class="k">F</b><span>Die Stadt dehnt sich deutlich aus: mittelalterliche Handelsstadt mit Brücke über die Donau (bis 1300).</span></li>
+  </ol>`,
+  tip:"Vergleiche die sechs kleinen Karten in M7 der Reihe nach. M5 zeigt die Befestigung um 1800.",
+  ok:["3om2u4"],
+  b:["Römerlager an der Donau (Lagegunst: Fluss, Schutz)","Mittelalter: Handelsstadt, Ausdehnung, Brücke über die Donau","bis 1800: kaum Wachstum, Festungsring mit Bastionen (M5)","Industrialisierung: Wachstum über die Mauern hinaus, Eisenbahn","20. Jh.: flächenhafte Ausdehnung, Suburbanisierung (M7)"]},
+ {t:"Tür 3: Die Altstadt retten",time:"ca. 5 Min.",mat:"Buch S. 212, M6 (Moderne Stadtentwicklung und Sanierung) und S. 213, M10",
+  task:`<p>Hinter dieser Tür liegt die Akte zur Altstadtsanierung. Das Schloss fragt: <b>In welchem Jahr hat der Stadtrat die Sanierungsgrundsätze beschlossen?</b></p>`,
+  tip:"Die Jahreszahl steht in M6 direkt vor der Liste „Zu den Grundsätzen“.",
+  ok:["yhvw25"],
+  b:["seit 1945 einzige erhaltene mittelalterliche Großstadt Deutschlands (M6)","1977: Sanierungsgrundsätze – Erhalt der Altstadt, Wohnen hat Vorrang, kleinteilige Eigentümer- und Ladenstruktur sichern","seit 2006 UNESCO-Welterbe (M10): Image, Tourismus, weicher Standortfaktor","passt zum Leitbild „erhaltende Stadterneuerung“ der 1970er (S. 210, M1)"]},
+ {t:"Tür 4: Das Shopping-Duell",time:"ca. 10 Min.",mat:"Buch S. 213, M8 (Oberzentrale Standorte) und M9 (Struktur des Einzelhandels)",
+  task:`<p>Zwei Einkaufszentren machen der Altstadt Konkurrenz. Das Schloss verlangt eine kleine Rechnung: <b>Wie viele Betriebe haben das Donau-Einkaufszentrum und die Regensburg Arcaden zusammen?</b></p>`,
+  tip:"Suche in M9 den Satz, der die Betriebe im DEZ, in den Arcaden und in der Altstadt nennt. Addiere die ersten beiden Zahlen.",
+  ok:["374cs0"],
+  b:["DEZ (1967) 1,5 km nördlich der Altstadt, Arcaden (2002) 600 m südlich am Hauptbahnhof","Center: große Flächen, viele Filialisten, Centermanagement","Altstadt: kleinteilig – 52 % der Betriebe höchstens 50 m², 67 % Einbetriebsunternehmen","Innenstadt ohne Arcaden: nur 24 % der Verkaufsfläche, aber 50 % der Betriebe (M9)","Funktionaler Wandel: Versorgungsfunktion wandert teilweise aus der Altstadt ab"]},
+ {t:"Tür 5: Warum Regensburg boomt",time:"ca. 10 Min.",mat:"Buch S. 213, M11 und S. 63, M5 (Harte und weiche Standortfaktoren)",
+  task:`<p>Die letzte Tür prüft dein Wissen über Standortfaktoren. Welche dieser Faktoren sind <b>weiche</b> Standortfaktoren? Gib ihre Nummern <b>aufsteigend ohne Leerzeichen</b> ein (z. B. 246).</p>
+  <ol class="cards">
+   <li><b class="k">1</b><span>das Image als UNESCO-Welterbe</span></li>
+   <li><b class="k">2</b><span>die Nähe zu Forschungseinrichtungen (Universität, Hochschule)</span></li>
+   <li><b class="k">3</b><span>das Lebensgefühl der „nördlichsten Stadt Italiens“</span></li>
+   <li><b class="k">4</b><span>der Anschluss an Autobahn und Bahn</span></li>
+   <li><b class="k">5</b><span>das kulturelle Angebot der Altstadt</span></li>
+   <li><b class="k">6</b><span>verfügbare Gewerbeflächen</span></li>
+  </ol>`,
+  tip:"Die Tabelle M5 auf S. 63 teilt die Faktoren in zwei Spalten ein. Weiche Faktoren lassen sich schwer in Euro messen.",
+  ok:["374cvm"],
+  b:["harte Faktoren: Forschungsnähe, Verkehrsanbindung, Flächen, Arbeitskräfte","weiche Faktoren: Image (Welterbe), Lebensgefühl, Kulturangebot","Regensburg: Platz 10 der Technologiestandorte (M11), rund 23 000 Studierende","Merke: Wachstum entsteht aus harten UND weichen Faktoren zusammen"]}
+];
+let st={solved:[],cur:0};
+try{const s=JSON.parse(localStorage.getItem('erRegensburg')||'null');if(s&&Array.isArray(s.solved))st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('erRegensburg',JSON.stringify(st))}catch(e){}};
+const room=document.getElementById('room'),locks=document.getElementById('locks'),bau=document.getElementById('bausteine');
+function drawLocks(){
+  locks.innerHTML=R.map((r,i)=>`<span class="lk ${st.solved.includes(i)?'done':''} ${st.cur===i?'on':''}"><i>${st.solved.includes(i)?'✓':i+1}</i>Tür ${i+1}</span>`).join('')+
+  `<span class="lk ${st.cur===5?'on':''} ${st.solved.length===5?'done':''}"><i>${st.solved.length===5?'✓':'→'}</i>Ausgang</span>`;
+}
+function drawBau(){
+  bau.innerHTML=R.map((r,i)=>st.solved.includes(i)
+   ?`<div class="bcard"><h3>${r.t.replace(/^Tür \d: /,'')}</h3><ul>${r.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`
+   :`<div class="bcard locked"><h3>Baustein ${i+1}</h3><p>Noch verschlossen.</p></div>`).join('');
+}
+function drawRoom(){
+  if(st.cur>=5){drawEnd();return}
+  const r=R[st.cur],done=st.solved.includes(st.cur);
+  room.innerHTML=`<h2>${r.t}</h2><p class="meta">${r.time} · Material: ${r.mat}</p>${r.task}
+   ${done?`<p class="msg ok">Tür geöffnet! Dein Baustein ist unten freigeschaltet.</p>`:`
+   <form class="code" id="f"><label for="c" class="meta" style="width:100%;margin:0">Code eingeben</label>
+   <input id="c" autocomplete="off" inputmode="text"><button class="btn" type="submit">Öffnen</button>
+   <button class="btn ghost" type="button" id="tb">Tipp</button></form>
+   <div class="msg" id="m"></div><div class="tip" id="tp">${r.tip}</div>`}
+   <div class="nav">${st.cur>0?`<button class="btn ghost" id="back">← Zurück</button>`:'<span></span>'}
+   ${done?`<button class="btn" id="next">${st.cur===4?'Zum Ausgang →':'Nächste Tür →'}</button>`:''}</div>`;
+  const f=document.getElementById('f');
+  if(f){f.addEventListener('submit',e=>{e.preventDefault();const v=norm(document.getElementById('c').value),m=document.getElementById('m');
+    if(r.ok.includes(H(v))){st.solved.push(st.cur);save();drawAll();}
+    else{m.className='msg bad';m.textContent='Das Schloss bleibt zu. Prüfe das Material noch einmal.';room.classList.remove('shake');void room.offsetWidth;room.classList.add('shake');}});
+   document.getElementById('tb').addEventListener('click',()=>{document.getElementById('tp').style.display='block'});
+   document.getElementById('c').focus({preventScroll:true});}
+  const n=document.getElementById('next');if(n)n.addEventListener('click',()=>{st.cur++;save();drawAll()});
+  const b=document.getElementById('back');if(b)b.addEventListener('click',()=>{st.cur--;save();drawAll()});
+}
+function drawEnd(){
+  if(st.solved.length<5){st.cur=[0,1,2,3,4].find(i=>!st.solved.includes(i));drawRoom();return}
+  room.innerHTML=`<h2>Ausgang: Du bist frei – jetzt kommt die Klausurprobe</h2>
+  <p class="meta">ca. 50 Min. · Material: Buch S. 212/213, deine Klausur-Bausteine</p>
+  <p>Alle Türen sind offen. Bevor du das Archiv verlässt, schreibst du deinen Bericht – genau so, wie du es in der Klausur tun würdest.</p>
+  <ol class="cards">
+   <li><b class="k">1</b><span><b>Lokalisiere Regensburg und kennzeichne die historisch-genetische Entwicklung der Stadt.</b> Schreibe einen zusammenhängenden Text (ca. 30 Min.). Nutze die Bausteine 1–3 und belege mit Materialangaben (M5, M7 …).</span></li>
+   <li><b class="k">2</b><span><b>Beurteile kritisch die Auswirkungen der Regensburg Arcaden auf die Innenstadt.</b> Hier reicht eine Gliederung in Stichpunkten: Argumente dafür, Argumente dagegen, dein begründetes Urteil (ca. 20 Min.).</span></li>
+  </ol>
+  <div class="mat"><b>Abgabe:</b> Lade beide Teile als <b>ein</b> Dokument (Word oder PDF) bis zum Ende des Digitags in der LOGINEO-Aufgabe „Digitag 07.12. – Escape-Room Regensburg“ hoch. Am Donnerstag besprechen wir die Lösung.</div>
+  <div class="nav"><button class="btn ghost" id="back">← Zurück zu Tür 5</button>
+  <button class="btn ghost" id="reset">Escape-Room neu starten</button></div>`;
+  document.getElementById('back').addEventListener('click',()=>{st.cur=4;save();drawAll()});
+  document.getElementById('reset').addEventListener('click',()=>{st={solved:[],cur:0};save();drawAll();window.scrollTo(0,0)});
+}
+function drawAll(){drawLocks();drawRoom();drawBau()}
+drawAll();
+}
+</script>
+</body>
+</html>
