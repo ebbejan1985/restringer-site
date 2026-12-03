@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Der Libori-Schlüssel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: eine Stadtkarte als Spielbrett – Stationen öffnen sich als Karten-Blätter darüber. Farben = Flächennutzung aus dem Stadtplan. */
+:root{
+  --paper:#FBF7EE; --sheet:#FFFFFF; --ink:#26221E; --muted:#6C655C; --line:#DED6C8;
+  --altstadt:#C8424E; --misch:#F0A15A; --wohn:#F4B3BE; --gruen:#9BCB6B; --verkehr:#F3DB6A; --gewerbe:#C9C9C4; --rail:#3A3631;
+  --geo:#2B7A3D; --geo-soft:#E2F1E5; --ok:#2B7A3D; --ok-soft:#DDF3E1; --bad:#B3261E; --bad-soft:#FCE1DE; --key:#B8862B; --key-soft:#FBF0D7;
+  --display:"Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1D1B18; --sheet:#28251F; --ink:#F3EEE4; --muted:#B5AC9E; --line:#433E35;
+  --geo:#7CC98E; --geo-soft:#203629; --ok:#7CC98E; --ok-soft:#1F3626; --bad:#FF8A80; --bad-soft:#3F2220; --key:#E3B55A; --key-soft:#3A2F17; --rail:#E9E1D2;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#1D1B18; --sheet:#28251F; --ink:#F3EEE4; --muted:#B5AC9E; --line:#433E35;
+  --geo:#7CC98E; --geo-soft:#203629; --ok:#7CC98E; --ok-soft:#1F3626; --bad:#FF8A80; --bad-soft:#3F2220; --key:#E3B55A; --key-soft:#3A2F17; --rail:#E9E1D2;
+  color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.06rem;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:0 32px}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--geo);outline-offset:2px}
+
+/* Kopfzeile */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block:14px}
+.subject{display:inline-flex;align-items:center;gap:8px;background:var(--geo);color:var(--paper);font-family:var(--display);font-weight:600;letter-spacing:.06em;font-size:.95rem;padding:6px 14px;border-radius:999px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.95rem;color:var(--muted)}
+.pill{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--sheet);font-variant-numeric:tabular-nums}
+
+/* Startbildschirm */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;padding-block:12px 24px}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:700}
+.hero h1 span{color:var(--altstadt)}
+.story{font-size:1.12rem;max-width:62ch}
+.story p{margin:.6em 0}
+.ticket{background:var(--sheet);border:2px solid var(--ink);border-radius:16px;padding:18px;display:grid;gap:12px;box-shadow:6px 6px 0 var(--line)}
+.ticket label{font-weight:700}
+.ticket input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.btn{appearance:none;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:600;font-size:1.08rem;padding:11px 20px;border-radius:12px;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{font-size:.95rem;padding:7px 14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.rules{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.98rem}
+.rules li{display:flex;gap:8px}
+
+/* Karte */
+.mapcard{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:12px;box-shadow:6px 6px 0 var(--line)}
+.mapcard svg{display:block;width:100%;height:auto;border-radius:10px}
+.pin{cursor:pointer}
+.pin circle.halo{fill:var(--sheet);stroke:var(--ink);stroke-width:3}
+.pin.locked{cursor:not-allowed;opacity:.5}
+.pin.done circle.halo{fill:var(--ok-soft);stroke:var(--ok)}
+.pin text{font-family:var(--display);font-weight:700;font-size:22px;fill:var(--ink)}
+.pin:focus-visible circle.halo{stroke:var(--geo);stroke-width:6}
+.pin.next circle.halo{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{stroke-width:7;stroke:var(--altstadt)}}
+@media (prefers-reduced-motion: reduce){.pin.next circle.halo{animation:none}}
+.maplabel{font-family:var(--body);font-size:13px;font-weight:700;fill:#26221E;paint-order:stroke;stroke:#fff;stroke-width:4px}
+
+.hub{display:grid;grid-template-columns:1.35fr .65fr;gap:22px;align-items:start;padding-block:6px}
+.side{display:grid;gap:14px}
+.panel{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{font-size:1.2rem;margin-bottom:6px}
+.stlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stlist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);cursor:pointer}
+.stlist button[disabled]{opacity:.5;cursor:not-allowed}
+.stlist .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);font-family:var(--display);font-weight:700;flex:none}
+.stlist .done .no{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.stlist .st{font-size:.85rem;color:var(--muted);margin-left:auto}
+
+/* Schlüsselbund */
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.keyslot{width:48px;height:58px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.7rem;color:var(--muted);background:var(--paper);font-variant-numeric:tabular-nums}
+.keyslot.got{border:2px solid var(--key);background:var(--key-soft);color:var(--key)}
+
+/* Station */
+.station{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:20px;box-shadow:6px 6px 0 var(--line);display:grid;gap:16px}
+.st-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.st-head .tag{font-family:var(--display);font-weight:600;color:var(--muted);letter-spacing:.04em;font-size:.95rem}
+.st-head h2{font-size:clamp(1.5rem,3.4vw,2.1rem)}
+.scene{background:var(--paper);border-left:6px solid var(--altstadt);border-radius:10px;padding:12px 16px;font-size:1.08rem}
+.scene b{color:var(--altstadt)}
+.task{font-weight:700}
+.ref{display:inline-block;font-size:.88rem;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;margin-left:6px;font-weight:400}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.row .what{min-width:0}
+.row .what small{display:block;color:var(--muted)}
+.row select,.row input[type=text]{padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);min-width:0;max-width:100%}
+.row.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.row.right{border-color:var(--ok);background:var(--ok-soft)}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.check input{width:24px;height:24px;margin-top:2px;flex:none;accent-color:var(--geo)}
+.swatch{display:inline-block;width:34px;height:24px;border-radius:6px;border:1.5px solid var(--ink);vertical-align:middle;margin-right:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.feedback{font-weight:700;min-height:1.5em}
+.feedback.bad{color:var(--bad)} .feedback.ok{color:var(--ok)}
+.hint{background:var(--key-soft);border:1.5px solid var(--key);border-radius:12px;padding:10px 14px}
+.reward{display:flex;gap:16px;align-items:center;background:var(--key-soft);border:2px solid var(--key);border-radius:14px;padding:14px 16px}
+.reward .big{font-family:var(--display);font-weight:700;font-size:3rem;color:var(--key);line-height:1;font-variant-numeric:tabular-nums}
+.bookref{display:flex;gap:10px;align-items:center;background:var(--geo-soft);border-radius:12px;padding:10px 14px;font-weight:700}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);display:grid;gap:8px}
+.photo .ph{display:flex;align-items:center;gap:10px}
+.photo .lt{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:700;flex:none}
+.photo.wrong{border-color:var(--bad);background:var(--bad-soft)} .photo.right{border-color:var(--ok);background:var(--ok-soft)}
+.photo select{padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);width:100%}
+
+/* Tresor */
+.vault{display:grid;gap:16px;justify-items:center;text-align:center}
+.dials{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dials input{width:58px;height:72px;text-align:center;font-family:var(--display);font-weight:700;font-size:2.2rem;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink)}
+.cert{border:3px double var(--key);border-radius:18px;padding:22px;background:var(--key-soft);display:grid;gap:8px;max-width:620px}
+.cert h2{font-size:2rem;color:var(--key)}
+.tts{display:inline-flex;align-items:center;gap:6px}
+
+@media (max-width:760px){
+  .hero,.hub{grid-template-columns:1fr}
+  .grid2,.photos{grid-template-columns:1fr}
+}
+[hidden]{display:none!important} body{margin:0} img{max-width:100%}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <span class="subject">🌍 ERDKUNDE · Klasse 5</span>
+    <div class="meta">
+      <span class="pill" id="teamPill" hidden>👤 <b id="teamName"></b></span>
+      <span class="pill">⏱ <span id="clock">00:00</span></span>
+      <span class="pill">💡 Tipps: <span id="hintCount">0</span></span>
+    </div>
+  </header>
+
+  <!-- START -->
+  <section id="v-start">
+    <div class="hero">
+      <div class="story">
+        <h1>Der <span>Libori</span>-Schlüssel</h1>
+        <p>Paderborn, kurz vor dem großen Liborifest. Die Stadtführerin Frau Brede schlägt Alarm: <b>Der Schlüssel zur Schatzkammer im Dom ist verschwunden!</b></p>
+        <p>Der Dieb hat in fünf Teilen der Stadt Rätsel versteckt. Jedes gelöste Rätsel gibt dir eine Zahl. Mit allen fünf Zahlen öffnest du das Zahlenschloss der Schatzkammer. Kannst du den Fall lösen?</p>
+        <p>Du brauchst dein Erdkundebuch, <b>Seite 52/53</b>.</p>
+      </div>
+      <form class="ticket" id="startForm">
+        <label for="team">Wie heißt du? (Vorname und Klasse)</label>
+        <input id="team" type="text" maxlength="30" placeholder="z. B. Mia, 5b" autocomplete="off">
+        <ul class="rules">
+          <li>📖 Schlag dein Buch auf S. 52/53 auf.</li>
+          <li>🗺️ Die Stationen öffnen sich nacheinander.</li>
+          <li>💡 Du kommst nicht weiter? Nimm einen Tipp.</li>
+          <li>🔊 Mit „Vorlesen“ hörst du die Geschichte.</li>
+        </ul>
+        <button class="btn" type="submit" id="startBtn">Los geht's!</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- KARTE -->
+  <section id="v-hub" hidden>
+    <div class="hub">
+      <div class="mapcard">
+        <svg id="hubmap" viewBox="0 0 600 420" role="img" aria-label="Stadtplan von Paderborn mit den Stationen"></svg>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h3>Deine Stationen</h3>
+          <ul class="stlist" id="stlist"></ul>
+        </div>
+        <div class="panel">
+          <h3>🔑 Schlüsselbund</h3>
+          <div class="keys" id="keys"></div>
+          <p style="margin:.6em 0 0;color:var(--muted);font-size:.95rem">Jede Station gibt dir eine Zahl für das Schloss.</p>
+        </div>
+        <button class="btn" id="toVault" disabled>🔒 Zur Schatzkammer im Dom</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATION -->
+  <section id="v-station" hidden></section>
+
+  <!-- TRESOR -->
+  <section id="v-vault" hidden>
+    <div class="station vault">
+      <div class="st-head" style="width:100%"><span class="tag">FINALE · Dom</span><button class="btn ghost small" data-go="hub">← zur Karte</button></div>
+      <h2>Die Schatzkammer im Dom</h2>
+      <p class="scene" style="text-align:left">Vor dir ist eine schwere Holztür mit einem Zahlenschloss. Trag deine fünf Zahlen in der Reihenfolge der Stationen ein.</p>
+      <div class="dials" id="dials"></div>
+      <div class="feedback" id="vaultFb"></div>
+      <button class="btn" id="openVault">Schloss öffnen</button>
+    </div>
+  </section>
+
+  <!-- ENDE -->
+  <section id="v-end" hidden>
+    <div class="vault">
+      <div class="cert">
+        <span class="subject" style="justify-self:center">🌍 ERDKUNDE · Klasse 5</span>
+        <h2>Schatzkammer geöffnet!</h2>
+        <p style="font-size:1.15rem"><b id="certTeam"></b> hat den Libori-Schlüssel gefunden.<br><span style="font-size:.95rem;color:var(--muted)">am <span id="certDate"></span></span></p>
+        <p>Zeit: <b id="certTime"></b> · Tipps: <b id="certHints"></b></p>
+        <p style="color:var(--muted)">Du kennst jetzt die Stadtviertel einer Stadt: Altstadt (City), Mischgebiete, Wohngebiete, Industrie- und Gewerbegebiete und Grünflächen.</p>
+      </div>
+      <div class="panel" style="max-width:620px;text-align:left;border:2px solid var(--geo)"><h3>📤 So gibst du ab</h3><p style="margin:.4em 0 0">Mach einen <b>Screenshot</b> von deiner Urkunde und gib ihn bei deiner Lehrkraft ab (zum Beispiel in LOGINEO). Schreib dazu das Lösungswort: <b style="font-family:var(--display);letter-spacing:.08em">DOMSCHATZ</b></p></div>
+      <button class="btn ghost" id="restart">Neues Spiel starten</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const CODE = ["2", "4", "7", "3", "9"];
+  const KEY = "libori-escape-v1";
+
+  // ---------- Stationen ----------
+  const ST = [
+    { id: 1, name: "Am Ortsschild", where: "Stadtrand", pin: [520, 64], digit: "2",
+      scene: "Am Ortsschild klebt ein Zettel: <b>„Nicht jede Stadt ist gleich groß. Ordne die Orte richtig ein – dann zähle die Großstädte!“</b>",
+      task: "Ordne jeden Ort der richtigen Größe zu.", ref: "Buch S. 52, Randspalte",
+      hint: "Schau in die Randspalte: Großstadt = mehr als 100 000 Einwohner. Mittelstadt = 20 000 bis 100 000. Kleinstadt = 5 000 bis 20 000. Landstadt = 2 000 bis 5 000.",
+      body: () => {
+        const opts = ["Landstadt", "Kleinstadt", "Mittelstadt", "Großstadt"];
+        const places = [["Musterhausen (Beispielort)", "3 500 Einwohner", "Landstadt"], ["Borchen", "etwa 14 000 Einwohner", "Kleinstadt"], ["Bad Driburg", "etwa 19 000 Einwohner", "Kleinstadt"],
+          ["Kleve", "etwa 53 000 Einwohner", "Mittelstadt"], ["Paderborn", "etwa 150 000 Einwohner", "Großstadt"], ["Münster", "etwa 320 000 Einwohner", "Großstadt"]];
+        return `<div class="grid2">${places.map((p, i) => `<div class="row" data-check="select"><div class="what"><b>${p[0]}</b><small>${p[1]}</small></div>
+          <select id="s1-${i}" data-answer="${p[2]}" aria-label="Größe von ${p[0]}"><option value="">– wählen –</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></div>`).join("")}</div>
+          <div class="row" data-check="select"><div class="what"><b>Wie viele Großstädte sind in der Liste?</b></div>
+          <select id="s1-q" data-answer="2" aria-label="Anzahl Großstädte"><option value="">–</option>${[1,2,3,4].map(n => `<option>${n}</option>`).join("")}</select></div>`;
+      } },
+    { id: 2, name: "In der Altstadt", where: "rund um den Dom", pin: [250, 262], digit: "4",
+      scene: "In der Altstadt findest du eine Postkarte. Darauf steht: <b>„Nur wer die Altstadt kennt, findet die nächste Zahl.“</b>",
+      task: "Lies T1. Kreuze alle Sätze an, die zur Altstadt passen.", ref: "Buch S. 52, T1",
+      hint: "Es sind genau vier richtige Sätze. In der Altstadt gibt es viele Geschäfte – aber keine großen Fabriken.",
+      body: () => {
+        const s = [["Sie ist der älteste Teil der Stadt.", 1], ["Hier stehen die großen Fabriken.", 0], ["Sie ist dicht bebaut.", 1], ["Hier gibt es viele Geschäfte und Banken.", 1],
+          ["Hier wohnen fast alle Menschen in Einfamilienhäusern mit Garten.", 0], ["Anwälte und Fachärzte haben hier ihren Sitz.", 1]];
+        return `<div class="grid2">${s.map((x, i) => `<label class="row check" data-check="box"><input type="checkbox" id="s2-${i}" data-correct="${x[1]}"><span class="what">${x[0]}</span></label>`).join("")}</div>
+          <div class="row" data-check="text"><div class="what"><b>Wie nennt man die Innenstadt auch?</b><small>Ein englisches Wort mit 4 Buchstaben</small></div>
+          <input type="text" id="s2-t" data-answers="city" maxlength="12" autocomplete="off" aria-label="Anderes Wort für Innenstadt"></div>`;
+      } },
+    { id: 3, name: "Im Stadtplan-Büro", where: "Mischgebiet West", pin: [118, 196], digit: "7",
+      scene: "Im Büro der Stadtplanerin hängt eine bunte Karte. Die Legende wurde abgerissen! <b>„Finde heraus, was die Farben bedeuten – dann siehst du die Zahl der Altstadt.“</b>",
+      task: "Welche Farbe bedeutet was? Schau dir dazu M2 im Buch an.", ref: "Buch S. 53, M2",
+      hint: "Gelb sind Straßen und Bahnen. Die Altstadt ist dunkelrot. Wohngebiete sind hellrosa, Mischgebiete orange.",
+      body: () => {
+        const cols = [["--verkehr", "gelb", "Verkehrswege"], ["--gruen", "hellgrün", "Grünflächen"], ["--altstadt", "dunkelrot", "Altstadt"], ["--misch", "orange", "Mischgebiete"], ["--gewerbe", "grau", "Industrie/Gewerbe"], ["--wohn", "rosa", "Wohngebiete"]];
+        const opts = ["Verkehrswege", "Grünflächen", "Altstadt", "Mischgebiete", "Industrie/Gewerbe", "Wohngebiete"];
+        return `<div class="mapcard" style="box-shadow:none;border-width:1.5px"><svg viewBox="0 0 600 420" role="img" aria-label="Stadtkarte mit nummerierten Flächen">${cityMap(true)}</svg></div>
+          <div class="grid2">${cols.map((c, i) => `<div class="row" data-check="select"><div class="what"><span class="swatch" style="background:var(${c[0]})"></span><b>${c[1]}</b></div>
+          <select id="s3-${i}" data-answer="${c[2]}" aria-label="Bedeutung von ${c[1]}"><option value="">– Bedeutung –</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></div>`).join("")}</div>
+          <div class="row" data-check="select"><div class="what"><b>Welche Nummer hat die Altstadt auf der Karte?</b></div>
+          <select id="s3-q" data-answer="7" aria-label="Nummer der Altstadt"><option value="">–</option>${[1,2,3,4,5,6,7,8].map(n => `<option>${n}</option>`).join("")}</select></div>`;
+      } },
+    { id: 4, name: "Beim Fotografen", where: "Mischgebiet Ost", pin: [480, 236], digit: "3",
+      scene: "Ein Fotograf hat vier Fotos aus Paderborn gemacht. Auf der Rückseite fehlt, wo er war. <b>„Ordne die Fotos den Stadtvierteln zu!“</b>",
+      task: "Schau dir die Fotos A bis D im Buch an. In welchem Stadtviertel wurden sie gemacht?", ref: "Buch S. 53, M3",
+      hint: "D: viele Menschen, Fahnen, Einkaufsstraße. B: großes Autohaus und Werbeschilder an einer breiten Straße. C: Häuser mit Gärten. A: Wohnhäuser mit Geschäften unten.",
+      body: () => {
+        const opts = ["Altstadt (Einkaufszone)", "Mischgebiet", "Wohngebiet", "Gewerbegebiet"];
+        const ph = [["A", "Mischgebiet"], ["B", "Gewerbegebiet"], ["C", "Wohngebiet"], ["D", "Altstadt (Einkaufszone)"]];
+        return `<div class="bookref">📖 Buch S. 53, M3: Stadtviertel in Paderborn</div>
+          <div class="photos">${ph.map((p, i) => `<div class="photo" data-check="select"><div class="ph"><span class="lt">${p[0]}</span><b>Foto ${p[0]}</b></div>
+          <select id="s4-${i}" data-answer="${p[1]}" aria-label="Stadtviertel für Foto ${p[0]}"><option value="">– Stadtviertel –</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></div>`).join("")}</div>
+          <details class="panel"><summary style="cursor:pointer;font-weight:700">Kein Buch dabei? Hier sind die Fotos beschrieben.</summary>
+          <ul style="margin:.5em 0 0;padding-left:1.2em"><li><b>A:</b> Mehrstöckige Häuser an einer Straße. Unten sind kleine Läden, oben wohnen Menschen.</li><li><b>B:</b> Eine breite Straße mit einem großen Autohaus und vielen Werbeschildern.</li><li><b>C:</b> Ruhige Straße mit Einfamilienhäusern und Gärten.</li><li><b>D:</b> Eine volle Fußgängerzone mit vielen Geschäften und Fahnen.</li></ul></details>`;
+      } },
+    { id: 5, name: "Am Bahnhof", where: "Industriegebiet", pin: [536, 372], digit: "9",
+      scene: "Am Bahnhof warten fünf Menschen, die neu in Paderborn sind. Sie fragen dich: <b>„In welches Viertel passen wir?“</b>",
+      task: "Wo würden diese Menschen am besten wohnen oder arbeiten? Nutze T1.", ref: "Buch S. 52, T1",
+      hint: "In Industrie- und Gewerbegebieten wohnt fast niemand – dort sind Firmen. Im Mischgebiet gibt es Wohnhäuser, Handwerker und kleine Geschäfte nebeneinander.",
+      body: () => {
+        const opts = ["Altstadt (City)", "Mischgebiet", "Wohngebiet", "Industrie-/Gewerbegebiet", "Grünfläche"];
+        const p = [["👩‍⚕️ Frau Kaya", "ist Fachärztin und sucht eine Praxis mitten in der Stadt.", "Altstadt (City)"],
+          ["👨‍👩‍👧 Familie Novak", "sucht ein ruhiges Haus mit Garten.", "Wohngebiet"],
+          ["🚚 Herr Schulte", "braucht eine große Halle für seine Lastwagen.", "Industrie-/Gewerbegebiet"],
+          ["🥐 Bäckerin Lea", "möchte unten backen und oben wohnen.", "Mischgebiet"],
+          ["🏃 Jonas", "will jeden Morgen unter Bäumen joggen.", "Grünfläche"]];
+        return `<div style="display:grid;gap:10px">${p.map((x, i) => `<div class="row" data-check="select"><div class="what"><b>${x[0]}</b><small>${x[1]}</small></div>
+          <select id="s5-${i}" data-answer="${x[2]}" aria-label="Viertel für ${x[0]}"><option value="">– Viertel –</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></div>`).join("")}</div>`;
+      } },
+  ];
+
+  // ---------- Karte (eigene Zeichnung nach dem Prinzip von M2) ----------
+  function cityMap(numbers){
+    const lab = (n, x, y) => numbers ? `<g><circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="#26221E" stroke-width="2.5"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#26221E">${n}</text></g>` : "";
+    return `
+      <rect width="600" height="420" fill="var(--wohn)"/>
+      <ellipse cx="300" cy="210" rx="232" ry="162" fill="var(--misch)" stroke="#26221E" stroke-width="2"/>
+      <polygon points="0,0 150,0 118,78 0,96" fill="var(--gewerbe)" stroke="#26221E" stroke-width="2"/>
+      <polygon points="430,330 600,298 600,420 468,420" fill="var(--gewerbe)" stroke="#26221E" stroke-width="2"/>
+      <polygon points="0,236 72,226 92,322 0,342" fill="var(--gruen)" stroke="#26221E" stroke-width="2"/>
+      <polygon points="470,0 600,0 600,40 500,30" fill="var(--gruen)" stroke="#26221E" stroke-width="2"/>
+      <g stroke="var(--verkehr)" stroke-width="12" fill="none" stroke-linecap="round">
+        <path d="M300 98 L300 0"/><path d="M158 210 L0 190"/><path d="M442 210 L600 228"/><path d="M300 322 L280 420"/><path d="M190 140 L60 30"/><path d="M405 290 L520 420"/>
+      </g>
+      <ellipse cx="300" cy="210" rx="152" ry="112" fill="none" stroke="var(--verkehr)" stroke-width="14"/>
+      <ellipse cx="300" cy="210" rx="132" ry="94" fill="var(--gruen)" stroke="#26221E" stroke-width="1.5"/>
+      <ellipse cx="300" cy="210" rx="118" ry="80" fill="var(--altstadt)" stroke="#26221E" stroke-width="2"/>
+      <path d="M0 118 C 200 62, 430 70, 478 150 S 530 330, 600 384" fill="none" stroke="#26221E" stroke-width="7"/>
+      <path d="M0 118 C 200 62, 430 70, 478 150 S 530 330, 600 384" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 9"/>
+      <g transform="translate(300 200)">
+        <rect x="-16" y="-6" width="32" height="24" fill="#fff" stroke="#26221E" stroke-width="2"/>
+        <polygon points="-18,-6 0,-20 18,-6" fill="#fff" stroke="#26221E" stroke-width="2"/>
+        <rect x="-5" y="-40" width="10" height="22" fill="#fff" stroke="#26221E" stroke-width="2"/>
+        <polygon points="-7,-40 0,-52 7,-40" fill="#fff" stroke="#26221E" stroke-width="2"/>
+      </g>
+      ${numbers ? "" : `<text class="maplabel" x="300" y="252" text-anchor="middle">Dom</text>`}
+      ${lab(1, 520, 76)}${lab(2, 48, 42)}${lab(3, 120, 206)}${lab(4, 36, 290)}${lab(5, 86, 392)}${lab(6, 482, 246)}${lab(7, 300, 246)}${lab(8, 534, 372)}`;
+  }
+
+  // ---------- Zustand ----------
+  let state = { team: "", solved: [], hints: 0, start: 0, end: 0, view: "start", current: 0, hintShown: {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") state = Object.assign(state, s); } catch (e) {} };
+
+  function show(view){
+    state.view = view; save();
+    ["start", "hub", "station", "vault", "end"].forEach(v => $("#v-" + v).hidden = v !== view);
+    $("#teamPill").hidden = !state.team; $("#teamName").textContent = state.team;
+    $("#hintCount").textContent = state.hints;
+    if (view === "hub") renderHub();
+    if (view === "vault") renderVault();
+    if (view === "end") renderEnd();
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+  const isUnlocked = (i) => i === 0 || state.solved.includes(ST[i - 1].id);
+  const isSolved = (i) => state.solved.includes(ST[i].id);
+
+  function renderHub(){
+    const svg = $("#hubmap");
+    const next = ST.findIndex((s, i) => !isSolved(i));
+    svg.innerHTML = cityMap(false) + ST.map((s, i) => {
+      const cls = ["pin", isSolved(i) ? "done" : "", !isUnlocked(i) ? "locked" : "", i === next ? "next" : ""].join(" ");
+      return `<g class="${cls}" data-st="${i}" tabindex="${isUnlocked(i) ? 0 : -1}" role="button" aria-label="Station ${s.id}: ${s.name}">
+        <circle class="halo" cx="${s.pin[0]}" cy="${s.pin[1]}" r="22"/>
+        <text x="${s.pin[0]}" y="${s.pin[1] + 8}" text-anchor="middle">${isSolved(i) ? "✓" : s.id}</text></g>`;
+    }).join("") + `<g class="pin ${state.solved.length === 5 ? "next" : "locked"}" data-vault="1" tabindex="0" role="button" aria-label="Schatzkammer im Dom"><circle class="halo" cx="352" cy="176" r="20"/><text x="352" y="184" text-anchor="middle" style="font-size:18px">🔒</text></g>`;
+    $$(".pin[data-st]", svg).forEach(g => {
+      const i = +g.dataset.st;
+      const go = () => { if (isUnlocked(i)) openStation(i); };
+      g.addEventListener("click", go); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+    const vp = $(".pin[data-vault]", svg);
+    const gv = () => { if (state.solved.length === 5) show("vault"); };
+    vp.addEventListener("click", gv); vp.addEventListener("keydown", e => { if (e.key === "Enter") gv(); });
+    $("#stlist").innerHTML = ST.map((s, i) => `<li><button data-st="${i}" class="${isSolved(i) ? "done" : ""}" ${isUnlocked(i) ? "" : "disabled"}>
+      <span class="no">${isSolved(i) ? "✓" : s.id}</span><span><b>${s.name}</b><br><small style="color:var(--muted)">${s.where}</small></span>
+      <span class="st">${isSolved(i) ? "gelöst" : isUnlocked(i) ? "offen" : "🔒"}</span></button></li>`).join("");
+    $$("#stlist button").forEach(b => b.addEventListener("click", () => openStation(+b.dataset.st)));
+    $("#keys").innerHTML = ST.map((s, i) => `<div class="keyslot ${isSolved(i) ? "got" : ""}" aria-label="Zahl von Station ${s.id}">${isSolved(i) ? s.digit : "?"}</div>`).join("");
+    $("#toVault").disabled = state.solved.length < 5;
+  }
+
+  function openStation(i){
+    const s = ST[i]; state.current = i;
+    const solved = isSolved(i);
+    const v = $("#v-station");
+    v.innerHTML = `<div class="station">
+      <div class="st-head"><span class="tag">STATION ${s.id} VON 5 · ${s.where.toUpperCase()}</span>
+        <div class="actions"><button class="btn ghost small tts" id="tts">🔊 Vorlesen</button><button class="btn ghost small" data-go="hub">← zur Karte</button></div></div>
+      <h2>${s.name}</h2>
+      <div class="scene" id="sceneText">${s.scene}</div>
+      <p class="task" id="taskText">${s.task}<span class="ref">${s.ref}</span></p>
+      <div id="stBody">${s.body()}</div>
+      <div class="hint" id="hintBox" ${state.hintShown[s.id] ? "" : "hidden"}>💡 <b>Tipp:</b> ${s.hint}</div>
+      <div class="feedback" id="fb" role="status"></div>
+      <div class="actions" id="stActions">
+        <button class="btn" id="checkBtn">Prüfen</button>
+        <button class="btn ghost" id="hintBtn" ${state.hintShown[s.id] ? "disabled" : ""}>💡 Tipp anzeigen</button>
+      </div>
+      <div class="reward" id="reward" hidden><div class="big">${s.digit}</div><div><b>Geschafft! Deine Zahl für das Schloss.</b><br>Sie ist jetzt an deinem Schlüsselbund.</div>
+        <button class="btn" data-go="hub" style="margin-left:auto">Weiter zur Karte →</button></div>
+    </div>`;
+    show("station");
+    if (solved) markSolvedUI(s);
+    $("#checkBtn").addEventListener("click", () => check(i));
+    $("#hintBtn").addEventListener("click", () => { state.hintShown[s.id] = true; state.hints++; save(); $("#hintBox").hidden = false; $("#hintBtn").disabled = true; $("#hintCount").textContent = state.hints; });
+    $("#tts").addEventListener("click", () => speak($("#sceneText").textContent + " " + s.task));
+  }
+
+  function markSolvedUI(s){
+    $("#reward").hidden = false; $("#stActions").hidden = true;
+    $$("[data-check]", $("#stBody")).forEach(r => { r.classList.add("right"); });
+    $$("select, input", $("#stBody")).forEach(el => el.disabled = true);
+    if (s.id === 2 || true) restoreAnswers(s);
+  }
+  function restoreAnswers(){
+    $$("select[data-answer]", $("#stBody")).forEach(el => el.value = el.dataset.answer);
+    $$("input[data-correct]", $("#stBody")).forEach(el => el.checked = el.dataset.correct === "1");
+    $$("input[data-answers]", $("#stBody")).forEach(el => el.value = "City");
+  }
+
+  function check(i){
+    const s = ST[i]; let wrong = 0, empty = 0;
+    $$("[data-check]", $("#stBody")).forEach(r => {
+      r.classList.remove("wrong", "right");
+      let ok = true;
+      const sel = $("select", r), box = $("input[type=checkbox]", r), txt = $("input[type=text]", r);
+      if (sel) { if (!sel.value) { empty++; ok = null; } else ok = sel.value === sel.dataset.answer; }
+      if (box) ok = box.checked === (box.dataset.correct === "1");
+      if (txt) { const v = txt.value.trim().toLowerCase(); if (!v) { empty++; ok = null; } else ok = txt.dataset.answers.split("|").includes(v); }
+      if (ok === false) { wrong++; r.classList.add("wrong"); }
+      else if (ok === true) r.classList.add("right");
+    });
+    const fb = $("#fb");
+    if (empty) { fb.className = "feedback bad"; fb.textContent = `Es fehlen noch ${empty} Antwort${empty > 1 ? "en" : ""}.`; return; }
+    if (wrong) { fb.className = "feedback bad"; fb.textContent = `Noch ${wrong} Fehler. Die roten Felder stimmen nicht – versuch es noch einmal!`; return; }
+    fb.className = "feedback ok"; fb.textContent = "Alles richtig!";
+    if (!state.solved.includes(s.id)) state.solved.push(s.id);
+    save(); markSolvedUI(s);
+  }
+
+  function renderVault(){
+    $("#dials").innerHTML = CODE.map((_, i) => `<input id="d${i}" inputmode="numeric" maxlength="1" aria-label="Ziffer ${i + 1}">`).join("");
+    const ins = $$("#dials input");
+    ins.forEach((el, i) => el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 1); if (el.value && ins[i + 1]) ins[i + 1].focus(); }));
+    $("#vaultFb").textContent = "";
+    ins[0].focus();
+  }
+  $("#openVault").addEventListener("click", () => {
+    const v = $$("#dials input").map(i => i.value).join("");
+    const fb = $("#vaultFb");
+    if (v.length < 5) { fb.className = "feedback bad"; fb.textContent = "Trag alle fünf Zahlen ein."; return; }
+    if (v !== CODE.join("")) { fb.className = "feedback bad"; fb.textContent = "Das Schloss klemmt. Prüf die Reihenfolge: Station 1 bis 5."; return; }
+    state.end = Date.now(); save(); show("end");
+  });
+
+  function renderEnd(){
+    $("#certTeam").textContent = state.team || "Du"; $("#certDate").textContent = new Date(state.end || Date.now()).toLocaleDateString("de-DE");
+    $("#certTime").textContent = fmt((state.end || Date.now()) - state.start);
+    $("#certHints").textContent = state.hints;
+  }
+
+  const fmt = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  setInterval(() => { if (state.start && !state.end) $("#clock").textContent = fmt(Date.now() - state.start); else if (state.end) $("#clock").textContent = fmt(state.end - state.start); }, 1000);
+
+  function speak(t){
+    try { const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+
+  // ---------- Ereignisse ----------
+  document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { try { speechSynthesis.cancel(); } catch (x) {} show(g.dataset.go); } });
+  $("#toVault").addEventListener("click", () => show("vault"));
+  $("#startForm").addEventListener("submit", e => {
+    e.preventDefault(); state.team = $("#team").value.trim().slice(0, 30); if (!state.start) state.start = Date.now(); save(); show("hub");
+  });
+  $("#restart").addEventListener("click", () => { state = { team: "", solved: [], hints: 0, start: 0, end: 0, view: "start", current: 0, hintShown: {} }; save(); $("#team").value = ""; $("#clock").textContent = "00:00"; show("start"); });
+
+  // ---------- Start ----------
+  window.claude?.hot?.snapshot?.(() => state);
+  const boot = (data) => {
+    load(); if (data && data.view) state = Object.assign(state, data);
+    if (state.view === "station") openStation(state.current || 0);
+    else show(state.view || "start");
+  };
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+</body>
+</html>
