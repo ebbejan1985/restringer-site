@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Befreie die Katze!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: verspielt, ermutigend, klare kurze Sätze für Klasse 6
+   IDEA: das Innere eines Computers als Gefängnis mit 7 verschlossenen Türen
+   PICTURE: Monitor mit gefangener Katze hinter Gitterstäben, 7 Lampen leuchten nach und nach auf
+   COLOUR and TYPE: tiefes Violett, Scratch-Orange als Akzent, Mint für Erfolg; Fredoka + Nunito
+   LAYOUT: Bühne oben, darunter die Raum-Karte mit dem Rätsel, eine Spalte */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15122b);--ink:light-dark(#1f1b3a,#f1effa);--soft:light-dark(#f1effa,#221d42);--line:light-dark(#dcd8f0,#3a3366);--deep:#3b2f7a;--org:#ffab19;--mint:#0fbd8c;--red:#e5484d;--mut:light-dark(#5b5680,#b9b4d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:700 17px Nunito,sans-serif;min-height:44px;border-radius:14px;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{background:var(--deep);color:#fff;padding:clamp(20px,3vw,40px) max(5vw,16px) 28px}
+.stage-in{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.stage h1{font-size:clamp(32px,5vw,50px)}
+.stage p{color:#e4e0ff;margin:.6em 0 0;max-width:34em}
+.mon{width:100%;max-width:440px;justify-self:center;display:block}
+.inv{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.inv span{width:42px;height:48px;border-radius:10px;display:grid;place-items:center;font:700 24px Fredoka;background:rgba(255,255,255,.12);color:rgba(255,255,255,.35)}
+.inv span.on{background:var(--org);color:#1f1b3a;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(max-width:700px){.stage-in{grid-template-columns:1fr}.mon{max-width:320px;order:-1}}
+</style>
+<header class="stage">
+  <div class="stage-in">
+    <div>
+      <h1>Befreie die Katze!</h1>
+      <p id="sub">Ein Informatik-Escape-Room für Klasse 6. Ein frecher Bug hat die Katze im Computer eingesperrt. Löse 7 Rätsel, sammle die Buchstaben und öffne das Tor!</p>
+      <div class="inv" id="inv" aria-label="Gesammelte Buchstaben"></div>
+    </div>
+    <svg class="mon" id="mon" viewBox="0 0 400 320" role="img" aria-label="Ein Monitor, in dem eine Katze hinter Gitterstäben sitzt"></svg>
+  </div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
+.card{background:var(--soft);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.kick{font:700 15px Nunito;color:var(--mut);margin-bottom:6px}
+.card h2{font-size:clamp(28px,4vw,38px);color:var(--ink)}
+.story{margin:.7em 0 1.2em;font-size:18px}
+.task{font-weight:800;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{background:var(--org);color:#1f1b3a;padding:0 22px}
+.btn2{background:transparent;color:var(--ink);border:2px solid var(--line);padding:0 18px}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{min-height:1.6em;margin-top:12px;font-weight:800}
+.fb.ok{color:var(--mint)}.fb.no{color:var(--red)}
+.tip{margin-top:12px;background:light-dark(#fff3d6,#3a2f12);border-radius:14px;padding:12px 16px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+input[type=text],input[type=number]{font:700 18px Nunito;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.win{text-align:center;padding:10px 0}
+.win .big{font:700 72px Fredoka;color:var(--org);display:inline-grid;place-items:center;width:110px;height:120px;border-radius:22px;background:var(--deep);margin:12px 0;animation:pop .6s}
+</style>
+<main id="main" aria-live="polite"></main>
+
+<style>
+.blk{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;color:#fff;font-weight:700;font-size:16px;position:relative;line-height:1.2}
+.blk.hat{margin-top:12px;border-top-left-radius:0}
+.blk.hat::before{content:"";position:absolute;left:0;top:-12px;width:80px;height:24px;border-radius:40px 40px 0 0;background:inherit}
+.blk i{font-style:normal;background:#fff;color:#575e75;border-radius:20px;padding:1px 10px}
+.blk b{font-weight:700;border:1.5px solid currentColor;border-radius:20px;padding:0 9px}
+.ev{background:#ffbf00;color:#1f1b3a}.mo{background:#4c97ff}.lo{background:#9966ff}.so{background:#cf63cf}.co{background:#ffab19;color:#1f1b3a}.se{background:#5cb1d6}.pe{background:#0fbd8c}
+.script{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.script>.blk{border-radius:0}.script>.blk:first-child{border-radius:0 8px 0 0}.script>.blk:last-child{border-radius:0 0 8px 8px}
+.cwrap{background:#ffab19;color:#1f1b3a;border-radius:0 8px 8px 0;padding:8px 0 14px 0;display:flex;flex-direction:column;align-items:flex-start}
+.cwrap>.lbl{padding:0 14px 8px;font-weight:700}
+.cwrap>.inner{margin-left:16px;display:flex;flex-direction:column;align-items:flex-start}
+.cwrap .cwrap{margin:2px 0}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:2px solid #fff;vertical-align:middle}
+.hex{background:#5cb1d6;color:#fff;padding:3px 12px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);display:inline-flex;gap:6px;align-items:center}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.pick button{background:var(--bg);color:var(--ink);border:3px solid var(--line);text-align:left;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:16px}
+.pick button.sel{border-color:var(--org);background:light-dark(#fff7e6,#3a2f12)}
+.pick button.good{border-color:var(--mint)}
+.pick button.bad{border-color:var(--red)}
+.pairs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:12px}
+.col{display:flex;flex-direction:column;gap:10px}
+.col button{background:var(--bg);color:var(--ink);border:3px solid var(--line);padding:10px 14px;text-align:left}
+.col button.sel{border-color:var(--org)}
+.col button.done{border-color:var(--mint);background:light-dark(#e3f8f0,#12352b);cursor:default}
+</style>
+
+<style>
+.turtle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.turtle canvas{width:100%;aspect-ratio:1;background:var(--bg);border-radius:16px;border:2px solid var(--line)}
+.ctl .blk{margin:2px 0}.ctl input{width:84px;min-height:38px;padding:4px 8px;font-size:17px;text-align:center}
+.goal{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-weight:800}
+.maze{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--line);padding:4px;border-radius:14px;position:relative}
+.cell{aspect-ratio:1;background:var(--bg);border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mut)}
+.cell.w{background:#1f1b3a}.cell.g{background:var(--mint);color:#fff}
+.cat{position:absolute;width:calc((100% - 24px)/5);aspect-ratio:1;transition:left .32s,top .32s;display:grid;place-items:center;pointer-events:none}
+.prog{min-height:120px;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px}
+.prog .blk{margin:1px 0}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pal button{padding:0;background:none}
+@media(max-width:640px){.turtle,.maze,.pairs{grid-template-columns:1fr}}
+</style>
+
+<style>
+.cert{border:6px double var(--org);border-radius:22px;padding:clamp(20px,4vw,40px);text-align:center;background:var(--bg)}
+.cert h2{font-size:clamp(34px,6vw,52px);color:var(--deep)}
+:root[data-theme=dark] .cert h2{color:var(--org)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cert h2{color:var(--org)}}
+.cert .nm{font:700 clamp(28px,5vw,40px) Fredoka;margin:.4em 0}
+.facts{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:16px 0;font-weight:800}
+.facts span{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.shot{margin-top:20px;text-align:left}
+.shot li{margin:4px 0}
+.foot{margin-top:28px;color:var(--mut);font-size:14px;text-align:center}
+.foot button{min-height:36px;font-size:14px;margin-left:6px}
+</style>
+<div class="foot" id="foot"></div>
+
+<script>
+{
+const FL='<svg width="18" height="18" viewBox="0 0 20 20" aria-label="grüne Flagge"><path d="M4 2v17" stroke="#3a7d32" stroke-width="2.4" stroke-linecap="round"/><path d="M5 3c4-2 6 2 11 0v8c-5 2-7-2-11 0z" fill="#4cbf56" stroke="#3a7d32" stroke-width="1.2"/></svg>';
+const blk=(c,h,hat)=>`<span class="blk ${c}${hat?' hat':''}">${h}</span>`;
+const v=x=>`<i>${x}</i>`;
+const START=blk('ev',`Wenn ${FL} angeklickt wird`,1);
+const LET=['T','C','H','S','A','R','C'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={name:'',room:-1,got:0,hints:0,t0:0,t1:0};
+try{const o=JSON.parse(localStorage.getItem('katze-escape')||'null');if(o)S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem('katze-escape',JSON.stringify(S))}catch(e){}};
+const M=document.getElementById('main');
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+function drawMon(){
+  const n=S.got,lamps=LET.map((_,i)=>`<circle cx="${92+i*36}" cy="292" r="11" fill="${i<n?'#ffab19':'#5b4fa8'}" stroke="#2a2160" stroke-width="3"/>`).join('');
+  const bars=[0,1,2,3,4,5,6].map(i=>i<n?'':`<rect x="${88+i*36}" y="40" width="9" height="200" rx="4" fill="#9aa3b5" stroke="#6b7385" stroke-width="2"/>`).join('');
+  const free=n>=7;
+  document.getElementById('mon').innerHTML=`
+  <rect x="44" y="300" width="312" height="14" rx="7" fill="#2a2160"/>
+  <rect x="160" y="250" width="80" height="40" fill="#2a2160"/>
+  <rect x="30" y="16" width="340" height="244" rx="22" fill="#2a2160"/>
+  <rect x="48" y="32" width="304" height="212" rx="12" fill="${free?'#0fbd8c':'#ffffff'}"/>
+  <g transform="translate(200 160)">
+    <ellipse cx="0" cy="62" rx="70" ry="12" fill="#000" opacity=".12"/>
+    <path d="M-48 -38 L-40 -86 L-10 -54 Z M48 -38 L40 -86 L10 -54 Z" fill="#ffab19" stroke="#b56d00" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="-10" rx="56" ry="50" fill="#ffab19" stroke="#b56d00" stroke-width="3"/>
+    <ellipse cx="0" cy="58" rx="40" ry="14" fill="#ffab19" stroke="#b56d00" stroke-width="3"/>
+    <ellipse cx="0" cy="4" rx="30" ry="22" fill="#ffe2b0"/>
+    <circle cx="-20" cy="-22" r="${free?9:7}" fill="#1f1b3a"/><circle cx="20" cy="-22" r="${free?9:7}" fill="#1f1b3a"/>
+    <circle cx="-17" cy="-25" r="2.5" fill="#fff"/><circle cx="23" cy="-25" r="2.5" fill="#fff"/>
+    <path d="M-6 -4 h12 l-6 7z" fill="#e5484d"/>
+    <path d="${free?'M-14 8 Q0 22 14 8':'M-12 16 Q0 8 12 16'}" stroke="#1f1b3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-30 0 h-30 M-30 8 h-28 M30 0 h30 M30 8 h28" stroke="#b56d00" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  ${bars}
+  ${free?'':'<g transform="translate(300 62)"><ellipse cx="0" cy="0" rx="20" ry="14" fill="#e5484d"/><path d="M-14 -10 l-8 -10 M14 -10 l8 -10 M-20 0 h-10 M20 0 h10 M-16 8 l-8 8 M16 8 l8 8" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="-3" r="3" fill="#fff"/><circle cx="6" cy="-3" r="3" fill="#fff"/></g>'}
+  ${lamps}`;
+  document.getElementById('inv').innerHTML=LET.map((l,i)=>`<span class="${i<n?'on':''}">${i<n?l:'?'}</span>`).join('');
+}
+
+function shell(r,body){
+  M.innerHTML=`<section class="card"><div class="kick">Tür ${r+1} von 7</div><h2>${ROOMS[r].title}</h2><p class="story">${ROOMS[r].story}</p><div id="body">${body}</div><div class="fb" id="fb"></div><div class="row"><button class="btn2" id="tipb">Tipp anzeigen</button></div><div id="tipbox"></div></section>`;
+  let ti=0;
+  document.getElementById('tipb').onclick=()=>{const tips=ROOMS[r].tips;if(ti>=tips.length)return;document.getElementById('tipbox').innerHTML+=`<div class="tip">💡 ${tips[ti]}</div>`;ti++;S.hints++;save();if(ti>=tips.length)document.getElementById('tipb').disabled=true};
+}
+const fb=(t,ok)=>{const f=document.getElementById('fb');f.className='fb '+(ok?'ok':'no');f.textContent=t;if(!ok){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}};
+
+function solved(r){
+  S.got=Math.max(S.got,r+1);S.room=r+1;save();drawMon();
+  M.innerHTML=`<section class="card win"><div class="kick">Tür ${r+1} ist offen!</div><h2>Super gemacht!</h2><p>Du hast einen Buchstaben gefunden:</p><div class="big">${LET[r]}</div><p>${r<6?'Die Katze schaut schon ein bisschen fröhlicher. Weiter zur nächsten Tür!':'Alle 7 Türen sind offen! Jetzt fehlt nur noch das Zauberwort.'}</p><div class="row" style="justify-content:center"><button class="btn" id="nx">${r<6?'Zur nächsten Tür ➜':'Zum letzten Tor ➜'}</button></div></section>`;
+  document.getElementById('nx').onclick=go;document.getElementById('nx').focus();
+}
+
+// Multiple-choice steps
+function mc(r,steps){
+  let k=0;
+  const show=()=>{
+    const s=steps[k];
+    shell(r,`${s.pre||''}<p class="task">${steps.length>1?`Frage ${k+1} von ${steps.length}: `:''}${s.q}</p><div class="pick">${s.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div>`);
+    document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(i===s.a){b.classList.add('good');fb(s.ok||'Richtig!',true);setTimeout(()=>{k++;k<steps.length?show():solved(r)},900)}
+      else{b.classList.add('bad');fb(s.why?s.why(i):'Leider falsch. Versuch es noch einmal!',false)}
+    });
+  };
+  show();
+}
+
+const ROOMS=[
+{title:'Das Wörter-Tor',story:'Das erste Tor spricht nur Informatik. Es öffnet sich, wenn du jedes Wort mit seiner Erklärung verbindest.',
+ tips:['Klicke links ein Wort an und dann rechts die passende Erklärung.','Ein Skript besteht aus vielen Blöcken. Das Kostüm ist das Aussehen.'],
+ run(r){
+  const P=[['Figur','Sie führt die Befehle aus, zum Beispiel die Katze.'],['Bühne','Hier spielt sich alles ab. Man sieht sie rechts oben.'],['Skript','Mehrere Blöcke, die zusammengesetzt sind.'],['Kostüm','Ein Aussehen einer Figur.'],['Schleife','Sie wiederholt Blöcke.']];
+  const R=shuffle(P.map((p,i)=>i));
+  shell(r,`<p class="task">Verbinde: Klicke zuerst ein Wort, dann die passende Erklärung.</p><div class="pairs"><div class="col" id="cw">${P.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('')}</div><div class="col" id="cd">${R.map(i=>`<button data-i="${i}">${P[i][1]}</button>`).join('')}</div></div>`);
+  let sel=null,done=0;
+  document.querySelectorAll('#cw button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;document.querySelectorAll('#cw button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i});
+  document.querySelectorAll('#cd button').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('done'))return;if(sel===null){fb('Klicke zuerst links ein Wort an.',false);return}
+    if(+b.dataset.i===sel){b.classList.add('done');document.querySelector(`#cw button[data-i="${sel}"]`).classList.replace('sel','done');sel=null;done++;fb(done<5?`Richtig! Noch ${5-done}.`:'Alle richtig!',true);if(done===5)setTimeout(()=>solved(r),900)}
+    else fb('Das passt nicht. Lies die Erklärung noch einmal.',false);
+  });
+ }},
+{title:'Der Startknopf',story:'Hinter dieser Tür liegt ein Haufen Blöcke. Die Tür öffnet sich nur mit den richtigen Blöcken: den Startblöcken!',
+ tips:['Startblöcke sind gelb.','Startblöcke haben oben eine runde Kappe. Es sind genau 3.'],
+ run(r){
+  const B=[[START,1],[blk('mo',`gehe ${v(10)} er Schritt`),0],[blk('ev','Wenn diese Figur angeklickt wird',1),1],[blk('lo',`sage ${v('Hallo!')}`),0],[blk('ev',`Wenn Taste <b>Leertaste ▾</b> gedrückt wird`,1),1],[blk('co',`warte ${v(1)} Sekunden`),0]];
+  shell(r,`<p class="task">Klicke alle Blöcke an, mit denen ein Skript starten kann.</p><div class="pick">${B.map((b,i)=>`<button data-i="${i}">${b[0]}</button>`).join('')}</div><div class="row"><button class="btn" id="chk">Prüfen</button></div>`);
+  document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>b.classList.toggle('sel'));
+  document.getElementById('chk').onclick=()=>{
+    const s=[...document.querySelectorAll('.pick button')].map(b=>b.classList.contains('sel'));
+    const ok=s.every((x,i)=>x===!!B[i][1]);const n=s.filter(Boolean).length;
+    if(ok){fb('Genau! Das sind die 3 Startblöcke.',true);setTimeout(()=>solved(r),900)}
+    else fb(n<3?'Es fehlt noch mindestens ein Startblock.':'Da ist ein Block dabei, der kein Startblock ist.',false);
+  };
+ }},
+{title:'Die Bug-Werkstatt',story:'Hier wohnt der Bug! Er hat das Tanz-Skript der Katze kaputt gemacht. Die Katze soll tanzen – aber man sieht gar nichts.',
+ tips:['Der Computer ist sehr, sehr schnell. Die Kostüme wechseln so schnell, dass man nichts sieht.','Du brauchst einen Block, der eine kleine Pause macht.'],
+ run(r){
+  const sc=`<div class="script" style="margin-bottom:16px">${START}${blk('lo','wechsle zum nächsten Kostüm')}${blk('lo','wechsle zum nächsten Kostüm')}${blk('lo','wechsle zum nächsten Kostüm')}</div>`;
+  mc(r,[
+   {pre:sc,q:'Welcher Block fehlt zwischen den Kostümwechseln?',o:[blk('lo',`sage ${v('Hallo!')}`),blk('co',`warte ${v('0.5')} Sekunden`),blk('mo',`gehe ${v(10)} er Schritt`),blk('pe','lösche alles')],a:1,ok:'Richtig! Mit „warte“ macht das Skript eine Pause.',why:()=>'Nein, damit sieht man das Tanzen immer noch nicht. Was macht eine Pause?'},
+   {pre:sc,q:'Wie lange soll die Katze warten, damit der Tanz gut aussieht?',o:['0 Sekunden','0.5 Sekunden','100 Sekunden'],a:1,why:i=>i===0?'Bei 0 Sekunden ist es wieder viel zu schnell!':'100 Sekunden? Dann schläfst du ein, bevor die Katze tanzt!'}
+  ]);
+ }},
+{title:'Der Mal-Raum',story:'Der Boden ist ein riesiges Blatt Papier. Die Katze hat einen Stift. Die Tür geht nur auf, wenn sie die richtigen Formen malt.',
+ tips:['Ein Quadrat hat 4 Ecken. An jeder Ecke dreht sich die Katze um 90 Grad.','Ein Dreieck hat 3 Ecken. Rechne: 360 geteilt durch 3.'],
+ run(r){
+  const G=[{n:'ein Quadrat',w:4,a:90},{n:'ein Dreieck',w:3,a:120}];let k=0;
+  const show=()=>{
+   shell(r,`<div class="goal">Aufgabe ${k+1} von 2: Die Katze soll ${G[k].n} malen.</div><div class="turtle"><div class="ctl"><div class="script">${START}${blk('pe','lösche alles')}${blk('pe','schalte Stift ein')}</div><div class="cwrap"><div class="lbl">wiederhole <input type="number" id="w" min="1" max="12" value="${k?4:2}" aria-label="wie oft wiederholen"> mal</div><div class="inner">${blk('mo',`gehe ${v(100)} er Schritt`)}${blk('mo',`drehe dich ↻ um <input type="number" id="a" min="0" max="360" value="${k?90:45}" aria-label="Winkel in Grad"> Grad`)}</div></div><div class="row"><button class="btn" id="go">▶ Starten</button></div></div><canvas id="cv" width="400" height="400" aria-label="Malfläche"></canvas></div>`);
+   document.getElementById('go').onclick=()=>{
+    const w=Math.max(1,Math.min(12,parseInt(document.getElementById('w').value)||0)),a=parseFloat(document.getElementById('a').value)||0;
+    const c=document.getElementById('cv'),x=c.getContext('2d');x.clearRect(0,0,400,400);x.lineWidth=6;x.lineCap='round';x.strokeStyle='#4c97ff';
+    let px=G[k].w===3?150:150,py=G[k].w===3?280:270,h=0,i=0;const L=100;document.getElementById('go').disabled=true;
+    const step=()=>{if(i>=w){document.getElementById('go').disabled=false;check(w,a);return}
+     const nx=px+L*Math.cos(h*Math.PI/180),ny=py-L*Math.sin(h*Math.PI/180);x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny;h-=a;
+     x.fillStyle='#ffab19';x.beginPath();x.arc(px,py,7,0,7);x.fill();i++;setTimeout(step,380)};
+    step();
+   };
+  };
+  const check=(w,a)=>{
+   if(w===G[k].w&&Math.abs(a-G[k].a)<.01){fb(k?'Ein perfektes Dreieck!':'Ein perfektes Quadrat!',true);setTimeout(()=>{k++;k<2?show():solved(r)},1200)}
+   else if(w!==G[k].w)fb(`Zähle die Ecken von ${G[k].n}. So oft muss die Schleife laufen.`,false);
+   else fb('Die Anzahl stimmt! Aber der Winkel noch nicht.',false);
+  };
+  show();
+ }},
+{title:'Das Labyrinth',story:'Die Katze steckt in einem dunklen Gang. Baue ein Skript, das sie zum grünen Ausgang bringt. Achtung: Die schwarzen Felder sind Wände!',
+ tips:['Klicke die Pfeil-Blöcke an. Sie kommen der Reihe nach in dein Skript. Dann drücke auf Start.','Weg: 1-mal nach oben, 3-mal nach rechts, 2-mal nach oben, 1-mal nach rechts.'],
+ run(r){
+  const MZ=['..#.G','..#..','....#','.#...'];const st=[0,3];let prog=[];
+  const MV={R:[1,0,'mo','➡ ändere x um <i>10</i>'],L:[-1,0,'mo','⬅ ändere x um <i>-10</i>'],U:[0,-1,'lo','⬆ ändere y um <i>10</i>'],D:[0,1,'lo','⬇ ändere y um <i>-10</i>']};
+  const cells=MZ.map((row,y)=>[...row].map((c,x)=>`<div class="cell ${c==='#'?'w':c==='G'?'g':''}">${c==='G'?'Ziel':x===st[0]&&y===st[1]?'Start':''}</div>`).join('')).join('');
+  shell(r,`<div class="maze"><div class="grid" id="gr">${cells}<div class="cat" id="cat"><svg viewBox="-60 -90 120 160" width="78%"><path d="M-48 -38 L-40 -86 L-10 -54 Z M48 -38 L40 -86 L10 -54 Z" fill="#ffab19" stroke="#b56d00" stroke-width="5"/><ellipse cx="0" cy="-10" rx="56" ry="50" fill="#ffab19" stroke="#b56d00" stroke-width="5"/><circle cx="-20" cy="-20" r="9" fill="#1f1b3a"/><circle cx="20" cy="-20" r="9" fill="#1f1b3a"/></svg></div></div>
+  <div><p class="task">Dein Skript:</p><div class="prog script" id="pg"></div><div class="pal">${Object.keys(MV).map(k=>`<button data-k="${k}">${blk(MV[k][2],MV[k][3])}</button>`).join('')}</div><div class="row"><button class="btn" id="run">▶ Start</button><button class="btn2" id="del">Letzten Block löschen</button><button class="btn2" id="clr">Alles löschen</button></div></div></div>`);
+  const cat=document.getElementById('cat'),gr=document.getElementById('gr');
+  const place=(x,y)=>{cat.style.left=`calc(4px + ${x} * ((100% - 24px)/5 + 4px))`;cat.style.top=`calc(4px + ${y} * ((100% - 8px - 12px)/4 + 4px))`};
+  const sizeTop=()=>{const c=gr.querySelector('.cell');return c};
+  const pos=(x,y)=>{const c=gr.children[y*5+x];cat.style.left=c.offsetLeft+'px';cat.style.top=c.offsetTop+'px';cat.style.width=c.offsetWidth+'px'};
+  pos(...st);window.addEventListener('resize',()=>pos(...st));
+  const pg=document.getElementById('pg');
+  const drawP=()=>{pg.innerHTML=START+prog.map(k=>blk(MV[k][2],MV[k][3])).join('')};drawP();
+  document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{if(prog.length>=16){fb('Dein Skript ist schon sehr lang. Lösche Blöcke.',false);return}prog.push(b.dataset.k);drawP()});
+  document.getElementById('del').onclick=()=>{prog.pop();drawP()};
+  document.getElementById('clr').onclick=()=>{prog=[];drawP()};
+  document.getElementById('run').onclick=()=>{
+   if(!prog.length){fb('Dein Skript ist noch leer.',false);return}
+   const btn=document.getElementById('run');btn.disabled=true;let [x,y]=st,i=0;pos(x,y);document.getElementById('fb').textContent='';
+   const t=()=>{
+    if(i>=prog.length){btn.disabled=false;fb('Das Skript ist zu Ende, aber die Katze ist noch nicht am Ziel. Baue weiter!',false);setTimeout(()=>pos(...st),800);return}
+    const [dx,dy]=MV[prog[i]];const nx=x+dx,ny=y+dy;i++;
+    if(nx<0||ny<0||nx>4||ny>3||MZ[ny][nx]==='#'){fb(`Autsch, Block ${i}! falls Wand berührt → zurück zum Start.`,false);btn.disabled=false;setTimeout(()=>pos(...st),500);return}
+    x=nx;y=ny;pos(x,y);
+    if(MZ[y][x]==='G'){fb('Geschafft! Die Katze ist durch das Labyrinth.',true);setTimeout(()=>solved(r),1200);return}
+    setTimeout(t,450)};
+   setTimeout(t,300);
+  };
+ }},
+{title:'Der Falls-Tresor',story:'Dieser Tresor stellt Fragen. Er schaut sich das Skript an, das die Katze im Labyrinth-Spiel benutzt. Beantworte alle 3 Fragen richtig!',
+ tips:['„falls … dann“ bedeutet: Nur wenn die Frage im Sechseck mit Ja beantwortet wird, passiert der Block darin.','Die Schleife „wiederhole fortlaufend“ hört nie auf. Die Katze prüft also immer wieder.'],
+ run(r){
+  const sc=`<div class="script" style="margin-bottom:16px">${START}<div class="cwrap"><div class="lbl">wiederhole fortlaufend</div><div class="inner"><div class="cwrap"><div class="lbl">falls <span class="hex">wird Farbe <span class="sw" style="background:#000"></span> berührt?</span> dann</div><div class="inner">${blk('mo','gehe zum Start')}</div></div><div class="cwrap"><div class="lbl">falls <span class="hex">wird Farbe <span class="sw" style="background:#4cbf56"></span> berührt?</span> dann</div><div class="inner">${blk('lo',`sage ${v('Gewonnen!')}`)}</div></div></div></div></div>`;
+  mc(r,[
+   {pre:sc,q:'Die Katze läuft gegen die schwarze Wand. Was passiert?',o:['Sie sagt „Gewonnen!“','Sie springt zurück zum Start.','Gar nichts.'],a:1},
+   {pre:sc,q:'Die Katze erreicht das grüne Feld. Was passiert?',o:['Sie springt zurück zum Start.','Sie sagt „Gewonnen!“','Sie läuft durch die Wand.'],a:1},
+   {pre:sc,q:'Warum steht alles in „wiederhole fortlaufend“?',o:['Damit die Katze schneller läuft.','Damit die Katze immer wieder prüft, was sie berührt.','Damit Musik spielt.'],a:1}
+  ]);
+ }},
+{title:'Die Passwort-Schatzkiste',story:'Die letzte Tür ist eine Schatzkiste mit Passwort-Schloss. Sie nimmt nur ein sicheres Passwort – genau wie unser LMS.',
+ tips:['Im LMS gilt: mindestens 10 Zeichen, ein großer Buchstabe, ein kleiner Buchstabe, eine Zahl und ein Sonderzeichen wie ! oder #.','Prüfe jedes Passwort Regel für Regel. Nur eins schafft alle 5 Regeln.'],
+ run(r){
+  const O=['katze123','Scratch2026','MeinHundBello!','Pizza4ever!','SUPERCODE#99'];
+  const miss=p=>[p.length<10&&'zu kurz (weniger als 10 Zeichen)',!/[A-ZÄÖÜ]/.test(p)&&'kein großer Buchstabe',!/[a-zäöüß]/.test(p)&&'kein kleiner Buchstabe',!/\d/.test(p)&&'keine Zahl',!/[^A-Za-z0-9ÄÖÜäöüß]/.test(p)&&'kein Sonderzeichen'].filter(Boolean);
+  const rules='<div class="tip" style="margin-top:0;margin-bottom:14px"><b>Regeln für ein sicheres Passwort:</b> mindestens 10 Zeichen · ein großer Buchstabe · ein kleiner Buchstabe · eine Zahl · ein Sonderzeichen</div>';
+  mc(r,[
+   {pre:rules,q:'Welches Passwort öffnet die Kiste?',o:O.map(o=>`<span style="font-family:monospace;font-size:18px">${o}</span>`),a:3,ok:'Richtig! „Pizza4ever!“ erfüllt alle Regeln.',why:i=>`„${O[i]}“ geht nicht: ${miss(O[i]).join(', ')}.`},
+   {q:'Was machst du mit deinem eigenen Passwort?',o:['Ich schreibe es an die Tafel.','Ich halte es geheim – auch vor meinen Freunden.','Ich sage es meiner besten Freundin.'],a:1,why:()=>'Nein! Ein Passwort ist nur sicher, wenn es niemand kennt.'}
+  ]);
+ }}
+];
+
+function finale(){
+  M.innerHTML=`<section class="card"><div class="kick">Das letzte Tor</div><h2>Das Zauberwort</h2><p class="story">Du hast alle Buchstaben gesammelt: <b style="font-family:Fredoka;font-size:24px;letter-spacing:4px">${LET.join(' ')}</b>. Sie sind durcheinander! Bring sie in die richtige Reihenfolge. Es ist der Name des Programms, mit dem wir programmieren.</p><form id="fw" class="row"><input type="text" id="wd" autocomplete="off" aria-label="Zauberwort" placeholder="Zauberwort"><button class="btn">Tor öffnen</button></form><div class="fb" id="fb"></div><div class="row"><button class="btn2" id="tipb">Tipp anzeigen</button></div><div id="tipbox"></div></section>`;
+  document.getElementById('tipb').onclick=()=>{document.getElementById('tipbox').innerHTML='<div class="tip">💡 Das Wort fängt mit S an und hat 7 Buchstaben. Die Katze wohnt darin.</div>';S.hints++;save();document.getElementById('tipb').disabled=true};
+  document.getElementById('fw').onsubmit=e=>{e.preventDefault();
+    if(document.getElementById('wd').value.trim().toUpperCase()==='SCRATCH'){S.room=8;if(!S.t1)S.t1=Date.now();save();cert()}
+    else fb('Das ist noch nicht das Zauberwort. Versuch es nochmal!',false)};
+}
+
+function cert(){
+  drawMon();
+  const min=Math.max(1,Math.round(((S.t1||Date.now())-S.t0)/60000));
+  const d=new Date(S.t1||Date.now()).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  document.getElementById('sub').textContent='Die Katze ist frei! Danke, dass du sie gerettet hast.';
+  M.innerHTML=`<section class="cert"><div class="kick">Urkunde</div><h2>Die Katze ist frei!</h2><p>Hiermit wird bestätigt, dass</p><div class="nm">${esc(S.name)}</div><p>alle 7 Türen im Informatik-Escape-Room geöffnet und die Katze aus dem Computer befreit hat.</p><div class="facts"><div>${d}<span>Datum</span></div><div>${min} Min.<span>Zeit</span></div><div>${S.hints}<span>Tipps benutzt</span></div><div>SCRATCH<span>Zauberwort</span></div></div><p style="font-family:Fredoka;font-size:22px;color:var(--org)">Du bist ein echtes Informatik-Ass! ⭐</p></section>
+  <section class="card shot"><h3 style="font-size:24px">Jetzt noch abgeben</h3><p>Mach ein Bildschirmfoto von deiner Urkunde und lade es im LMS hoch.</p><ul><li><b>Windows:</b> Windows-Taste + Shift + S</li><li><b>Mac:</b> Cmd + Shift + 4</li><li><b>iPad / Tablet / Handy:</b> Ein-Taste und Lauter-Taste gleichzeitig drücken</li></ul></section>`;
+}
+
+function welcome(){
+  M.innerHTML=`<section class="card"><div class="kick">Willkommen!</div><h2>Alarm im Computer!</h2><p class="story">Ein frecher <b>Bug</b> – so nennt man einen Fehler im Programm – hat die Katze im Computer eingesperrt. Sie sitzt hinter <b>7 verschlossenen Türen</b>. Hinter jeder Tür wartet ein Rätsel zu dem, was du in Informatik gelernt hast. Für jedes gelöste Rätsel bekommst du einen Buchstaben. Am Ende ergeben sie das Zauberwort.</p><p>Wenn du nicht weiterkommst, klicke auf <b>Tipp anzeigen</b>. Das ist erlaubt!</p><form id="fs" class="row"><input type="text" id="nm" maxlength="40" placeholder="Dein Vorname und Nachname" aria-label="Dein Name" required style="flex:1 1 260px"><button class="btn">Los geht's! ➜</button></form><div class="fb" id="fb"></div></section>`;
+  document.getElementById('fs').onsubmit=e=>{e.preventDefault();const n=document.getElementById('nm').value.trim();if(n.length<2){fb('Bitte schreib deinen Namen auf.',false);return}S.name=n;S.room=0;S.t0=Date.now();save();go()};
+}
+
+function go(){
+  drawMon();
+  if(S.room<0)return welcome();
+  if(S.room>=8)return cert();
+  if(S.room===7)return finale();
+  ROOMS[S.room].run(S.room);
+  window.scrollTo({top:document.getElementById('main').offsetTop-10,behavior:'smooth'});
+}
+
+document.getElementById('foot').innerHTML='Informatik 6 · Digi-Tag · GSG Moers <button class="btn2" id="rs">Neu starten</button>';
+let rsk=0;document.getElementById('rs').onclick=e=>{if(!rsk){rsk=1;e.target.textContent='Wirklich alles löschen? Nochmal klicken';return}S={name:'',room:-1,got:0,hints:0,t0:0,t1:0};save();rsk=0;e.target.textContent='Neu starten';document.getElementById('sub').textContent='Ein Informatik-Escape-Room für Klasse 6. Ein frecher Bug hat die Katze im Computer eingesperrt. Löse 7 Rätsel, sammle die Buchstaben und öffne das Tor!';go()};
+drawMon();
+if(S.room>=0&&S.room<8&&S.room>0){go()}else{go()}
+}
+</script>
+</body>
+</html>
