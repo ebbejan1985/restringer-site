@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Der rote Faden</title>
+<style>
+/* VOICE: ernst und spannend – Oberstufe, keine Kinderrätsel; jedes Schloss verlangt Textverständnis
+   IDEA: Ein roter Faden (Titel der Kolumba-Ausstellung aus M 7) führt durch fünf Räume zur Frage „Gibt es eine christliche Ethik?“
+   PICTURE: ein roter Faden, der sich durch fünf Knoten windet; gelöste Abschnitte werden durchgezogen
+   COLOUR and TYPE: Galeriewand-Grau, Karmin als Faden, Grün für gelöst; Saira Condensed + Atkinson Hyperlegible (gut lesbar, Inklusion)
+   LAYOUT: Kopfband mit Faden und Status, ein Raum nach dem anderen, darunter die gesammelten Beweisstücke */
+@font-face{font-family:"Saira Condensed";font-weight:600;src:url(../fonts/saira-condensed-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Saira Condensed";font-weight:800;src:url(../fonts/saira-condensed-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;src:url(../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;src:url(../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{
+  --wall:#ECEAE6; --card:#FFFFFF; --ink:#1F1D1B; --soft:#5E5953; --line:#D8D3CC;
+  --red:#B3261E; --red-soft:#F8E1DE; --ok:#2E7D4F; --ok-soft:#DDF1E4; --night:#24211F; --gold:#C79A3A;
+  --head:"Saira Condensed","Arial Narrow",sans-serif; --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --wall:#171513; --card:#221F1C; --ink:#F2EEE8; --soft:#B7AFA5; --line:#3A3530;
+  --red:#E0574C; --red-soft:#3B1F1C; --ok:#5DBB83; --ok-soft:#173022; --night:#0F0D0C;}}
+:root[data-theme=dark]{--wall:#171513;--card:#221F1C;--ink:#F2EEE8;--soft:#B7AFA5;--line:#3A3530;--red:#E0574C;--red-soft:#3B1F1C;--ok:#5DBB83;--ok-soft:#173022;--night:#0F0D0C}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+.hero{background:var(--night);color:#F2EEE8}
+.hero .wrap{padding-top:26px;padding-bottom:6px}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:999px;padding:3px 14px;font-size:14px;letter-spacing:.03em}
+.hero h1{font-size:clamp(42px,8vw,72px);font-weight:800;letter-spacing:.01em;margin:12px 0 6px}
+.hero .sub{font-size:clamp(18px,2.6vw,22px);color:#D9D2C8;margin:0 0 4px}
+.thread{width:100%;height:auto;display:block;margin:8px 0 0}
+.thread text{font-family:var(--head);font-weight:600}
+.status{display:flex;gap:10px;flex-wrap:wrap;padding:10px 0 18px}
+.pill{background:#35302C;border-radius:999px;padding:5px 14px;font-size:15px;color:#E8E1D7}
+.pill b{font-family:var(--head);font-size:18px;color:#fff;margin-left:4px}
+
+/* Raum */
+main{padding:26px 0 30px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px -20px rgba(0,0,0,.45)}
+.room h2{font-size:clamp(30px,4.6vw,42px);font-weight:800}
+.kick{font-family:var(--head);font-weight:600;color:var(--red);letter-spacing:.06em;text-transform:uppercase;font-size:15px;margin-bottom:6px}
+.meta{color:var(--soft);font-size:15px;margin:6px 0 14px}
+.mat{background:var(--wall);border-left:4px solid var(--red);border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:16px}
+.story{font-size:18px;margin:0 0 14px}
+.quote{font-size:clamp(20px,3vw,26px);font-family:var(--head);font-weight:600;border-left:5px solid var(--red);padding:6px 0 6px 16px;margin:14px 0 18px}
+.step{border-top:1px dashed var(--line);margin-top:18px;padding-top:16px}
+.step h3{font-size:24px;font-weight:600;margin-bottom:8px}
+.step.solved h3::after{content:" ✓";color:var(--ok)}
+.opts{display:grid;gap:10px;margin:10px 0}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;line-height:1.45}
+.opt .box{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--soft);display:grid;place-items:center;font-weight:700;margin-top:1px}
+.opt.radio .box{border-radius:50%}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--red-soft)}
+.opt[aria-pressed=true] .box{background:var(--red);border-color:var(--red);color:#fff}
+.opt[aria-pressed=true] .box::after{content:"✓"}
+.row{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.row .txt{line-height:1.45}
+.row .ref{font-family:var(--head);font-weight:600;color:var(--red);font-size:17px;margin-right:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 120px;min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-weight:700;font-size:15px;padding:6px 10px}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:10px 0 14px}
+.c{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--wall);font-size:15.5px;line-height:1.45}
+.c b{font-family:var(--head);font-size:19px;color:var(--red);margin-right:4px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:48px;border:0;border-radius:10px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:24px;margin-top:10px;font-weight:700}
+.msg.bad{color:var(--red)}.msg.ok{color:var(--ok)}
+.tip{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--wall);border:1px dashed var(--gold)}
+.found{margin-top:20px;background:var(--ok-soft);border-radius:12px;padding:14px 16px}
+.found h3{font-size:24px;color:var(--ok);margin-bottom:4px}
+.heft{margin-top:10px;font-weight:700}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.start input{min-height:50px;width:min(340px,100%);border:2px solid var(--line);border-radius:10px;padding:0 14px;font-size:18px;background:var(--wall)}
+.rules{padding-left:20px;margin:8px 0 14px}.rules li{margin:4px 0}
+.end-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--wall);border-radius:12px;padding:12px 14px}
+.stat span{display:block;color:var(--soft);font-size:14px}
+.stat b{font-family:var(--head);font-size:30px}
+
+/* Beweisstücke */
+.ev{padding:0 0 44px}
+.ev h2{font-size:32px;font-weight:800;margin-bottom:4px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--red)}
+.ecard h3{font-size:22px;font-weight:600;margin-bottom:6px}
+.ecard.locked{opacity:.55;border-top-style:dashed;border-top-color:var(--line)}
+.foot{color:var(--soft);font-size:13px;padding-bottom:30px}
+.foot button{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Religion · EF · Ethik</span>
+    <h1>Der rote Faden</h1>
+    <p class="sub">Ein Escape-Room zur Frage: Gibt es eine christliche Ethik?</p>
+    <svg class="thread" id="thread" viewBox="0 0 900 140" role="img" aria-label="Fortschritt: roter Faden durch fünf Räume"></svg>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+</header>
+
+<main><div class="wrap"><section class="room" id="room" aria-live="polite"></section></div></main>
+
+<section class="ev"><div class="wrap">
+  <h2>Eure Beweisstücke</h2>
+  <p class="meta">Jeder gelöste Raum liefert ein Beweisstück. Übertragt es <b>sofort ins Heft</b> – ihr braucht alle fünf für eure Stellungnahme am Ausgang.</p>
+  <div class="egrid" id="ev"></div>
+</div></section>
+<div class="wrap foot">Religion EF · Material: Schulbuch „Religion – was den Menschen unbedingt angeht“, S. 393–397 · <button id="reset" type="button">Spielstand zurücksetzen</button></div>
+
+<script>
+{
+const KEY="escRoterFaden";
+const OPT=(id,t)=>({id,t});
+/* ---------------------------------------------------------------- Räume */
+const R=[
+{ t:"Raum 1 · Das Bild", short:"Bild", time:"ca. 8 Min.", mat:"Buch S. 393: Foto M 7 · S. 397: Zusatzinfo a) und b)",
+  intro:`<p class="story">Im ersten Raum steht eine Holzfigur: Christus sitzt erschöpft auf einem Felsen, die Hand an der Wange. Sein Blick fällt auf eine Leinwand, auf der ein Video läuft. Lest die Zusatzinfo auf S. 397, bevor ihr das Schloss probiert.</p>`,
+  steps:[
+   {kind:"multi", h:"Welche Thesen passen zur Konstellation der beiden Kunstwerke?", q:"Wählt <b>alle</b> passenden Thesen aus.",
+    o:[OPT("a","Christus, erschöpft vor der Kreuzigung, „schaut“ auf Bilder aus Ruanda: Der leidende Gott steht neben den Opfern."),
+       OPT("b","Die Skulptur zeigt den auferstandenen Christus, der über das Böse triumphiert."),
+       OPT("c","Wer an den leidenden Christus glaubt, kann vor dem Leiden anderer nicht die Augen verschließen."),
+       OPT("d","Das Video zeigt die Verbrechen in Ruanda ausführlich und erklärt, wie es zum Völkermord kam."),
+       OPT("e","Die Ausstellung stellt die Frage, was aus dem Glauben für das Handeln angesichts von Gewalt folgt."),
+       OPT("f","Kunst und Religion haben mit ethischen Fragen nichts zu tun.")],
+    ok:["a","c","e"],
+    tip:"Zusatzinfo a): „Christus in der Rast“ zeigt Ermatten und Klage <i>vor</i> der Kreuzigung. Zusatzinfo b): Das Video zeigt kaum Verbrechen und erklärt nichts – auf der Tonspur läuft die Propaganda. Drei Thesen sind richtig."}
+  ],
+  ev:{h:"Glaube und Handeln", li:["Christus in der Rast: das Leiden Gottes vor der Kreuzigung","Odenbach-Video: Völkermord in Ruanda 1994, scheinbar alltägliche Szenen","These: Der Glaube an den leidenden Christus verpflichtet, auf das Leiden anderer zu schauen – die Frage nach christlicher Ethik"]},
+  heft:"Notiert im Heft eine eigene Frage, die die Konstellation aufwirft (Aufgabe 1)."
+},
+{ t:"Raum 2 · Abgeschrieben?", short:"Bibel", time:"ca. 15 Min.", mat:"Buch S. 393: Hintergrund „Autonom entwickeltes Ethos“ · Bibel: Mt 5,38–48 und die Stellen aus Aufgabe 5 (S. 397) – z. B. auf bibleserver.com, Einheitsübersetzung",
+  intro:`<p class="story">Der Kommentar behauptet: „Jesus hat nur abgeschrieben.“ Der Hintergrundtext sagt tatsächlich, auch Jesu Forderungen hätten Vorläufer. Prüft es selbst: Ordnet jeder Weisung aus der Bergpredigt die passende Stelle aus dem Alten Testament zu.</p>
+  <div class="cards">
+   <div class="c"><b>A</b>Gen 4,23–24 · Lamech prahlt: Für eine Wunde erschlägt er einen Mann – Rache siebenundsiebzigfach.</div>
+   <div class="c"><b>B</b>Ex 21,23–25 · Leben für Leben, Auge für Auge, Zahn für Zahn: Die Strafe darf den Schaden nicht übersteigen.</div>
+   <div class="c"><b>C</b>Lev 19,17–18 · Den Bruder nicht hassen, sich nicht rächen, nichts nachtragen – den Nächsten lieben wie sich selbst.</div>
+   <div class="c"><b>D</b>Sir 18,13 · Das Erbarmen des Menschen gilt dem Nächsten, das Erbarmen des Herrn gilt allen Lebewesen.</div>
+   <div class="c"><b>E</b>Sir 27,30–28,7 · Groll und Zorn sind abscheulich; wer sich rächt, erfährt Rache – vergib dem Nächsten sein Unrecht.</div>
+   <div class="c"><b>F</b>Spr 24,29 · Sag nicht: „Wie er mir getan hat, so will ich ihm tun.“</div>
+   <div class="c"><b>G</b>Spr 25,21 · Hat dein Feind Hunger, gib ihm zu essen; hat er Durst, gib ihm zu trinken.</div>
+   <div class="c"><b>H</b>Ex 22,25–26 · Nimmst du den Mantel eines Armen als Pfand, gib ihn bis Sonnenuntergang zurück – er hat nichts anderes zum Zudecken.</div>
+   <div class="c"><b>I</b>Ex 22,24 · Leihst du einem Armen Geld, verlange keinen Zins.</div>
+  </div>`,
+  steps:[
+   {kind:"match", h:"Schloss 1: Welche Stelle gehört zu welcher Weisung Jesu?", q:"Jede Weisung bekommt genau eine Stelle – oder „keine direkte Parallele“.",
+    labels:["A · Gen 4,23–24","B · Ex 21,23–25","C · Lev 19,17–18","D · Sir 18,13","E · Sir 27,30–28,7","F · Spr 24,29","G · Spr 25,21","H · Ex 22,25–26","I · Ex 22,24","– keine direkte Parallele"],
+    vals:["A","B","C","D","E","F","G","H","I","X"],
+    rows:[
+     ["Mt 5,38","„Ihr habt gehört: Auge für Auge, Zahn für Zahn.“",["B"]],
+     ["Mt 5,39","Leistet dem, der euch Böses tut, keinen Widerstand: Vergeltet nicht.",["F","E"]],
+     ["Mt 5,40","Wer dir das Hemd nehmen will, dem lass auch den Mantel.",["H"]],
+     ["Mt 5,41","Wer dich zwingt, eine Meile mitzugehen, mit dem geh zwei.",["X"]],
+     ["Mt 5,42","Wer von dir borgen will, den weise nicht ab.",["I"]],
+     ["Mt 5,43","„Ihr habt gehört: Du sollst deinen Nächsten lieben …“",["C"]],
+     ["Mt 5,44","Liebt eure Feinde!",["G"]],
+     ["Mt 5,45","Gott lässt seine Sonne aufgehen über Bösen und Guten.",["D"]]],
+    tip:"Achtet auf Stichwörter: Mantel, borgen, Feind, Sonne über allen. Für „die Meile“ (Frondienst für römische Soldaten) gibt es im AT kein Vorbild. Zwei Karten bleiben übrig."},
+   {kind:"single", h:"Schloss 2: Was zeigt der Vergleich?", q:"Wählt die treffendste Aussage.",
+    o:[OPT("a","Jesu Ethik ist völlig neu und hat keine Vorbilder."),
+       OPT("b","Jesus knüpft an das Ethos Israels an und spitzt es zu: Verzicht auf Vergeltung und Liebe sogar zum Feind."),
+       OPT("c","Das Alte Testament kennt nur Rache, das Neue Testament nur Liebe."),
+       OPT("d","Jesus übernimmt jüdische Regeln, ohne etwas zu verändern.")],
+    ok:["b"],
+    fb:{a:"Der Abgleich hat gerade gezeigt: Fast jede Weisung hat ein Vorbild.",c:"Vorsicht, ein altes antijüdisches Klischee: Schon Lev 19 und Spr 25 fordern Nächstenliebe und Hilfe für den Feind. Und „Auge um Auge“ (B) begrenzte gerade die maßlose Rache eines Lamech (A).",d:"Jesus verändert sehr wohl: Er verzichtet ganz auf Vergeltung und weitet die Liebe auf den Feind aus."},
+    tip:"Vergleicht B mit A: Wozu war „Auge um Auge“ ursprünglich da? Und was macht Jesus aus G und C?"}
+  ],
+  ev:{h:"Anknüpfung und Zuspitzung", li:["Jesu Weisungen haben Vorbilder im Ethos Israels (Hintergrundtext: autonom entwickeltes Ethos)","„Auge um Auge“ begrenzte maßlose Rache (Gen 4 → Ex 21)","Neu ist die Zuspitzung: Verzicht auf Vergeltung, Feindesliebe, Gottes Güte gilt allen (Mt 5,38–48)"]},
+  heft:"Notiert im Heft die Aussageabsicht von Mt 5,38–42 in zwei Sätzen (Aufgabe 4)."
+},
+{ t:"Raum 3 · Gibt es ein Proprium?", short:"Ernst", time:"ca. 10 Min.", mat:"Buch S. 393–394: M 8 (Stephan Ernst, Moraltheologe)",
+  intro:`<p class="story">Hinter der dritten Tür liegt eine Akte des Moraltheologen Stephan Ernst. <i>Proprium</i> heißt: das, was nur einer Sache eigen ist. Ernst wägt ab. Sortiert seine Gedanken.</p>`,
+  steps:[
+   {kind:"sort", h:"Schloss 1: Spricht der Gedanke für oder gegen ein christliches Proprium?", q:"Ordnet jede Aussage aus M 8 zu.",
+    cats:["für ein Proprium","gegen ein Proprium"],
+    rows:[
+     ["Ethische Normen werden auf die Heilige Schrift und die kirchliche Tradition gegründet.",0],
+     ["Christliche Ethik darf kein elitäres Hochethos sein, das Nichtglaubende weder nachvollziehen noch teilen können.",1],
+     ["Der Glaube umfasst auch die mitmenschliche und soziale Praxis und bestimmt sie.",0],
+     ["Christliche Handlungsoptionen lassen sich mit allgemein einsichtigen Vernunftargumenten begründen.",1],
+     ["Typisch christlich sind das Doppelgebot der Liebe, Feindesliebe, Gewaltverzicht und Demut.",0],
+     ["Das Christentum hat von Anfang an Normen der philosophischen Ethik übernommen, etwa das natürliche Sittengesetz.",1]],
+    tip:"Die erste Hälfte des Textes (bis ca. Z. 25) sammelt, was für ein Proprium spricht; ab „Andererseits“ (Z. 26) folgen die Gegengedanken. Je drei Aussagen pro Seite."},
+   {kind:"single", h:"Schloss 2: Wie endet Ernsts Gedankengang?", q:"Wählt die treffende Zusammenfassung.",
+    o:[OPT("a","Es gibt eindeutig Normen, die nur für Christen gelten."),
+       OPT("b","Christliche Ethik ist überflüssig, weil die Vernunft genügt."),
+       OPT("c","Wenn christliche Normen auch vernünftig begründbar sind, bleibt offen, worin das spezifisch christliche Profil besteht."),
+       OPT("d","Nur wer glaubt, kann überhaupt moralisch handeln.")],
+    ok:["c"],
+    fb:{a:"Das sagt Ernst gerade nicht – er zweifelt an einem „gruppenspezifischen Hochethos“.",b:"So weit geht Ernst nicht. Er stellt eine Frage, kein Urteil.",d:"Davon ist im Text keine Rede – im Gegenteil: Ethik soll für alle nachvollziehbar sein."},
+    tip:"Lest den allerletzten Satz von M 8 (Z. 44–45)."}
+  ],
+  ev:{h:"Die offene Frage", li:["Für ein Proprium: Schrift und Tradition, Glaube prägt Praxis, Doppelgebot, Feindesliebe, Gewaltverzicht","Dagegen: kein elitäres Sonderethos, Vernunftbegründung möglich, Übernahme philosophischer Ethik","Ernsts Frage: Worin besteht dann das spezifisch christliche Profil?"]},
+  heft:"Notiert im Heft eure Vermutung: Wo könnte das Besondere liegen, wenn nicht in eigenen Normen? (Aufgabe 3)"
+},
+{ t:"Raum 4 · Würde", short:"Würde", time:"ca. 12 Min.", mat:"Buch S. 394: M 9 (Isabel Meckel, mit Kant) · S. 395: M 10 (Lucio Lombardo-Radice)",
+  intro:`<p class="story">Im vierten Raum hängen Zitate an der Wand – aber die Namensschilder sind heruntergefallen. Drei Stimmen: der Philosoph Immanuel Kant (wie Meckel ihn wiedergibt), die Theologin Isabel Meckel und der Mathematiker Lucio Lombardo-Radice, der sich selbst „Rationalist und Atheist“ nennt.</p>`,
+  steps:[
+   {kind:"sort", h:"Schloss 1: Wer sagt das?", q:"Hängt jedes Namensschild wieder richtig auf.",
+    cats:["Kant","Meckel","Lombardo-Radice"],
+    rows:[
+     ["Weil der Mensch sich selbst das Gesetz geben kann, ist er Person und hat Würde.",0],
+     ["Würde gründet in der Beziehung zu Gott: Der Mensch ist sein Geschöpf und Ebenbild.",1],
+     ["Christus hat jedem Menschen einen absoluten Wert zugeschrieben – auch dem unglücklichsten.",2],
+     ["Handle so, dass du die Menschheit jederzeit zugleich als Zweck, niemals bloß als Mittel brauchst.",0],
+     ["Hinge die Würde an Freiheit und Vernunft, hätten viele Menschen sie nicht oder nur eingeschränkt.",1],
+     ["Sterbenden seine Zeit „gratis“ schenken, ohne jeden Nutzen – darin liegt etwas spezifisch Christliches.",2],
+     ["Auch wer Gott leugnet, verliert seine Würde nicht – sie ist unantastbar und unverfügbar.",1]],
+    tip:"Kant begründet Würde mit Vernunft und Autonomie (M 9, Z. 1–15). Meckel kritisiert das und begründet theologisch (Z. 16 ff.). Lombardo-Radice erzählt von Clara und spricht über den „absoluten Wert“ jedes Menschen (M 10, Z. 37 ff.)."},
+   {kind:"single", h:"Schloss 2: Was bedeutet die These, Barmherzigkeit sei „kein Privileg der Glaubenden“?", q:"Aufgabe 8b – wählt die beste Erläuterung.",
+    o:[OPT("a","Nur Christen können wirklich barmherzig sein."),
+       OPT("b","Auch ein Atheist erkennt im Christentum etwas Besonderes – den unbedingten Wert jedes Menschen – und kann danach handeln."),
+       OPT("c","Barmherzigkeit hat mit Religion nichts zu tun."),
+       OPT("d","Lombardo-Radice will zum Christentum übertreten.")],
+    ok:["b"],
+    fb:{a:"Genau das Gegenteil: Lombardo-Radice ist Atheist und empfindet dennoch mit.",c:"Er sieht gerade einen Zusammenhang: Die Grundidee stammt für ihn aus dem Christentum.",d:"Er lehnt den Glauben ausdrücklich ab („völlig fremd“) – und erkennt trotzdem den Wert der Haltung."},
+    tip:"Lest M 10, Z. 21–28 und Z. 50–60: Was lehnt er ab, und was bewundert er?"}
+  ],
+  ev:{h:"Unbedingte Würde", li:["Kant: Würde durch Vernunft und Autonomie – Selbstzweckformel","Meckel: Würde hängt nicht an Leistung oder Vernunft, sondern an der Gottebenbildlichkeit – unantastbar","Lombardo-Radice (Atheist): das Spezifische ist der absolute Wert jedes Menschen – Barmherzigkeit ist kein Privileg der Glaubenden"]},
+  heft:"Notiert im Heft: Worin stimmen Meckel und Lombardo-Radice überein, wo ergänzen sie sich? (Aufgabe 8a)"
+},
+{ t:"Raum 5 · Spuren in der Geschichte", short:"Geschichte", time:"ca. 12 Min.", mat:"Buch S. 395–396: M 11 (Arnold Angenendt, Kirchenhistoriker)",
+  intro:`<p class="story">Der letzte Raum ist ein Archiv. Der Kirchenhistoriker Arnold Angenendt behauptet: Das Christentum hat die Gesellschaft umgestaltet. Prüft zuerst seine Belege – und dann, ob er etwas weglässt.</p>`,
+  steps:[
+   {kind:"match", h:"Schloss 1: Welcher Beleg gehört zu welchem Bereich?", q:"Ordnet jedem Bereich den Beleg aus M 11 zu (Aufgabe 7).",
+    labels:["A · Kirchenväter: Kein Mensch darf wegen seiner Gottebenbildlichkeit für Geld verkauft werden","B · Burkhard von Worms: Wer einen Nichtchristen tötet, tötet ein Ebenbild Gottes","C · Augustinus: „Liebe den Sünder, aber nicht insofern er Sünder ist“","D · eine Brüderlichkeitsethik für die ganze bewohnte Welt","E · Ehe als innerer Konsens; Ehebruch auch beim Mann bestraft","F · Altersheime, Waisenhäuser, Krankenhäuser","G · Widerstand gegen die T4-Morde an Kranken"],
+    vals:["A","B","C","D","E","F","G"],
+    rows:[
+     ["Sklaverei","",["A"]],["Lebensschutz für alle","",["B"]],["Person und Schuld trennen","",["C"]],["Globalität","",["D"]],
+     ["Geschlechterbeziehung","",["E"]],["Armen- und Krankensorge","",["F"]],["Schutz der Schwächsten im 20. Jh.","",["G"]]],
+    tip:"Geht M 11 von oben nach unten durch: Die Bereiche kommen in derselben Reihenfolge vor wie im Text."},
+   {kind:"multi", h:"Schloss 2: Faktencheck – welche Einwände gegen Angenendts Bild sind historisch berechtigt?", q:"Wählt <b>alle</b> berechtigten Einwände.",
+    o:[OPT("a","Christliche Staaten und auch kirchliche Einrichtungen hielten bis in die Neuzeit Sklaven; abgeschafft wurde die Sklaverei erst im 19. Jahrhundert."),
+       OPT("b","An der Hexenverfolgung der Frühen Neuzeit waren christliche Obrigkeiten beider Konfessionen beteiligt."),
+       OPT("c","Gegen die NS-„Euthanasie“ protestierten vor allem Einzelne, etwa Bischof Clemens August von Galen 1941 – nicht die Kirchen geschlossen."),
+       OPT("d","Weil es Fehlentwicklungen gab, hat das Christentum die Gesellschaft überhaupt nicht verändert."),
+       OPT("e","Angenendt erfindet seine Belege; kein Kirchenvater hat sich je gegen die Sklaverei gewandt.")],
+    ok:["a","b","c"],
+    fb:{d:"Ein Fehlschluss: Dass Anspruch und Wirklichkeit auseinanderfallen, widerlegt nicht jede Wirkung.",e:"Zu pauschal: Einzelne Kirchenväter (etwa Gregor von Nyssa) haben die Sklaverei scharf kritisiert."},
+    tip:"Drei Einwände sind berechtigt. Misstraut Aussagen mit „überhaupt nicht“ und „kein … je“."}
+  ],
+  ev:{h:"Wirkung – und ihre Grenzen", li:["Wirkungen: Ablehnung der Sklaverei, Würde jedes Menschen, Armen- und Krankensorge, Ehe als Konsens, Universalität","Aber: Anspruch und Wirklichkeit fielen oft auseinander (Sklaverei, Hexenverfolgung, NS-Zeit)","Angenendt idealisiert – eine kritische Würdigung gehört dazu"]},
+  heft:"Notiert im Heft einen Bereich, in dem das Christentum heute noch werteprägend wirken kann – mit Beispiel (Aufgabe 12)."
+}
+];
+const FINAL={kind:"single", h:"Das letzte Schloss: Welche Antwort auf den Kommentar ist am besten belegt?", q:"Nutzt eure fünf Beweisstücke.",
+ o:[OPT("a","Nein – christliche Ethik ist abgeschrieben; Christen haben nichts Eigenes."),
+    OPT("b","Ja – es gibt Normen, die nur für Christen gelten und für andere nicht verbindlich sind."),
+    OPT("c","Ja und nein: Die meisten Normen teilt das Christentum mit anderen und mit der Vernunft. Das Eigene liegt in der Begründung (Gottebenbildlichkeit), der Motivation (Liebe Gottes) und der Zuspitzung (Feindesliebe, unbedingte Würde jedes Menschen)."),
+    OPT("d","Die Frage lässt sich nicht beantworten, weil jede Religion etwas anderes sagt.")],
+ ok:["c"],
+ fb:{a:"Raum 2 und 4 zeigen: Anknüpfen ist nicht Abschreiben – und selbst ein Atheist erkennt etwas Spezifisches.",b:"Raum 3: Ernst warnt vor einem elitären Sonderethos; Lombardo-Radice zeigt, dass andere die Haltung teilen können.",d:"Ihr habt fünf Beweisstücke – sie erlauben ein begründetes Urteil."},
+ tip:"Verbindet Raum 2 (Zuspitzung), Raum 3 (offene Frage) und Raum 4 (Würde)."};
+
+/* ---------------------------------------------------------------- Zustand */
+let S={team:"",start:0,end:0,solved:{},room:0,tips:0,errors:0,sel:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&typeof x==="object"&&x.solved)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sid=(r,s)=>r+"_"+s;
+const roomDone=r=>r<R.length?R[r].steps.every((_,i)=>S.solved[sid(r,i)]):!!S.solved.final;
+const doneCount=()=>R.filter((_,i)=>roomDone(i)).length;
+const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000));return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+
+/* Faden */
+function drawThread(){
+  const pts=[[40,80],[190,46],[340,94],[490,48],[640,92],[790,56],[870,80]];
+  const labels=R.map(r=>r.short).concat(["Ausgang"]);
+  let d="",segs="";
+  for(let i=0;i<pts.length-1;i++){
+    const [x1,y1]=pts[i],[x2,y2]=pts[i+1],mx=(x1+x2)/2;
+    const path=`M${x1} ${y1} C${mx} ${y1-34} ${mx} ${y2+34} ${x2} ${y2}`;
+    const on=i===0?true:roomDone(i-1);
+    const lit=i<pts.length-2?roomDone(i):roomDone(R.length);
+    segs+=`<path d="${path}" fill="none" stroke="${lit?"#D23B30":"#5A524B"}" stroke-width="${lit?5:3}" ${lit?"":'stroke-dasharray="7 7"'} stroke-linecap="round"/>`;
+  }
+  let knots="";
+  for(let i=1;i<pts.length;i++){
+    const [x,y]=pts[i],idx=i-1,done=idx<R.length?roomDone(idx):!!S.solved.final,cur=S.room===idx&&S.team;
+    knots+=`<circle cx="${x}" cy="${y}" r="${cur?15:12}" fill="${done?"#D23B30":"#2E2A27"}" stroke="${cur?"#C79A3A":"#8C8279"}" stroke-width="${cur?4:2}"/>
+      <text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" fill="#fff">${done?"✓":(idx<R.length?idx+1:"→")}</text>
+      <text x="${x}" y="${y>70?y+36:y-22}" text-anchor="middle" font-size="16" fill="#D9D2C8">${labels[idx]}</text>`;
+  }
+  $("thread").innerHTML=`<circle cx="40" cy="80" r="7" fill="#D23B30"/>`+segs+knots;
+}
+function drawStatus(){
+  if(!S.team){$("status").innerHTML="";return}
+  const t=S.end?S.end-S.start:Date.now()-S.start;
+  $("status").innerHTML=`<span class="pill">Team<b>${esc(S.team)}</b></span><span class="pill">Zeit<b id="clock">${fmt(t)}</b></span><span class="pill">Räume<b>${doneCount()}/5</b></span><span class="pill">Tipps<b>${S.tips}</b></span><span class="pill">Fehlversuche<b>${S.errors}</b></span>`;
+}
+setInterval(()=>{if(S.team&&!S.end){const c=$("clock");if(c)c.textContent=fmt(Date.now()-S.start)}},1000);
+
+function drawEv(){
+  $("ev").innerHTML=R.map((r,i)=>roomDone(i)
+    ?`<div class="ecard"><h3>${i+1} · ${r.ev.h}</h3><ul>${r.ev.li.map(x=>`<li>${x}</li>`).join("")}</ul></div>`
+    :`<div class="ecard locked"><h3>Beweisstück ${i+1}</h3><p>Noch verschlossen.</p></div>`).join("");
+}
+
+/* ---------------------------------------------------------------- Rätsel-Bausteine */
+function stepHTML(st,key,solved){
+  const sel=S.sel[key]||{};
+  let body="";
+  if(st.kind==="multi"||st.kind==="single"){
+    body=`<div class="opts">${st.o.map(o=>`<button type="button" class="opt ${st.kind==="single"?"radio":""}" data-o="${o.id}" aria-pressed="${!!sel[o.id]||(solved&&st.ok.includes(o.id))}" ${solved?"disabled":""}><span class="box"></span><span>${o.t}</span></button>`).join("")}</div>`;
+  }else if(st.kind==="match"){
+    body=`<div class="opts">${st.rows.map((r,i)=>`<div class="row"><div class="txt"><span class="ref">${r[0]}</span>${r[1]}</div>
+      <select data-r="${i}" ${solved?"disabled":""} aria-label="Zuordnung für ${esc(r[0])}"><option value="">– wählen –</option>${st.labels.map((l,j)=>`<option value="${st.vals[j]}" ${(sel[i]||(solved?r[2][0]:""))===st.vals[j]?"selected":""}>${l}</option>`).join("")}</select></div>`).join("")}</div>`;
+  }else if(st.kind==="sort"){
+    body=`<div class="opts">${st.rows.map((r,i)=>`<div class="row"><div class="txt">${r[0]}</div><div class="seg">${st.cats.map((c,j)=>`<button type="button" data-r="${i}" data-c="${j}" aria-pressed="${(sel[i]!==undefined?sel[i]:(solved?r[1]:-1))===j}" ${solved?"disabled":""}>${c}</button>`).join("")}</div></div>`).join("")}</div>`;
+  }
+  return `<div class="step ${solved?"solved":""}" data-key="${key}"><h3>${st.h}</h3><p class="meta" style="margin-top:0">${st.q}</p>${body}
+    ${solved?`<p class="msg ok">Schloss geöffnet.</p>`:`<div class="act"><button class="btn" type="button" data-check>Schloss prüfen</button><button class="btn ghost" type="button" data-tip>Tipp (zählt mit)</button></div><div class="msg" data-msg></div><div class="tip" data-tipbox hidden>${st.tip}</div>`}</div>`;
+}
+function check(st,key){
+  const sel=S.sel[key]||{};
+  if(st.kind==="multi"){const chosen=Object.keys(sel).filter(k=>sel[k]).sort();return {ok:chosen.join()===st.ok.slice().sort().join(),hint:chosen.length?`${chosen.filter(c=>st.ok.includes(c)).length} eurer Auswahl passen – aber noch nicht genau die richtige Kombination.`:"Wählt zuerst aus."}}
+  if(st.kind==="single"){const c=Object.keys(sel).find(k=>sel[k]);return {ok:c&&st.ok.includes(c),hint:c?(st.fb&&st.fb[c])||"Noch nicht die beste Antwort.":"Wählt zuerst eine Antwort."}}
+  if(st.kind==="match"){let n=0,miss=0;st.rows.forEach((r,i)=>{if(!sel[i])miss++;else if(r[2].includes(sel[i]))n++});return {ok:n===st.rows.length,hint:miss?`Noch ${miss} Zuordnung(en) offen.`:`${n} von ${st.rows.length} Zuordnungen stimmen.`}}
+  if(st.kind==="sort"){let n=0,miss=0;st.rows.forEach((r,i)=>{if(sel[i]===undefined)miss++;else if(sel[i]===r[1])n++});return {ok:n===st.rows.length,hint:miss?`Noch ${miss} Aussage(n) ohne Zuordnung.`:`${n} von ${st.rows.length} Zuordnungen stimmen.`}}
+}
+function wire(container,st,key){
+  const box=container.querySelector(`[data-key="${key}"]`);if(!box)return;
+  box.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    S.sel[key]=S.sel[key]||{};
+    if(st.kind==="single")S.sel[key]={};
+    S.sel[key][b.dataset.o]=!(S.sel[key][b.dataset.o]);save();
+    box.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",!!S.sel[key][x.dataset.o]));
+  }));
+  box.querySelectorAll("select").forEach(s=>s.addEventListener("change",()=>{S.sel[key]=S.sel[key]||{};S.sel[key][s.dataset.r]=s.value;save()}));
+  box.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+    S.sel[key]=S.sel[key]||{};S.sel[key][b.dataset.r]=+b.dataset.c;save();
+    box.querySelectorAll(`.seg button[data-r="${b.dataset.r}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));
+  }));
+  const cb=box.querySelector("[data-check]");
+  if(cb)cb.addEventListener("click",()=>{
+    const r=check(st,key),m=box.querySelector("[data-msg]");
+    if(r.ok){S.solved[key]=true;if(key==="final"){S.end=Date.now()}save();render();}
+    else{S.errors++;save();drawStatus();m.className="msg bad";m.textContent=r.hint;box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");}
+  });
+  const tb=box.querySelector("[data-tip]");
+  if(tb)tb.addEventListener("click",()=>{const t=box.querySelector("[data-tipbox]");if(t.hidden){t.hidden=false;S.tips++;save();drawStatus()}});
+}
+
+/* ---------------------------------------------------------------- Bildschirme */
+function drawStart(){
+  $("room").innerHTML=`<div class="kick">Der Fall</div><h2>Ein Kommentar mit 2 000 Likes</h2>
+   <p class="story" style="margin-top:12px">Unter einem Video über ein kirchliches Hospiz steht ein Kommentar:</p>
+   <p class="quote">„Christliche Ethik? Gibt’s nicht. Die Gebote sind abgeschrieben, und Nächstenliebe hat jeder.“</p>
+   <p class="story">Ihr folgt einem roten Faden durch fünf Räume einer Ausstellung. Jede Tür öffnet sich nur, wenn ihr ein Material wirklich verstanden habt. Am Ausgang schreibt ihr eure begründete Antwort.</p>
+   <ul class="rules"><li><b>Ihr braucht:</b> das Religionsbuch S. 393–397, euer Heft, eine Bibel(-App).</li>
+   <li><b>Zeit:</b> ca. 60 Minuten. Die Uhr läuft ab dem Start.</li>
+   <li><b>Tipps</b> gibt es in jedem Raum – sie werden gezählt, ebenso Fehlversuche.</li>
+   <li>Jedes Beweisstück übertragt ihr <b>ins Heft</b>.</li></ul>
+   <form class="start act" id="sf"><label for="tn" class="meta" style="width:100%;margin:0">Teamname</label>
+   <input id="tn" maxlength="24" autocomplete="off" required placeholder="z. B. Team Kolumba"><button class="btn" type="submit">Start</button></form>`;
+  $("sf").addEventListener("submit",e=>{e.preventDefault();const v=$("tn").value.trim();if(!v)return;S.team=v;S.start=Date.now();S.room=0;save();render()});
+}
+function drawRoom(){
+  const i=S.room;
+  if(i>=R.length){drawExit();return}
+  const r=R[i];
+  let firstOpen=r.steps.findIndex((_,k)=>!S.solved[sid(i,k)]);if(firstOpen<0)firstOpen=r.steps.length;
+  const steps=r.steps.slice(0,Math.min(firstOpen+1,r.steps.length)).map((st,k)=>stepHTML(st,sid(i,k),!!S.solved[sid(i,k)])).join("");
+  const done=roomDone(i);
+  $("room").innerHTML=`<div class="kick">${r.time}</div><h2>${r.t}</h2><div class="mat" style="margin-top:12px"><b>Material:</b> ${r.mat}</div>${r.intro}${steps}
+   ${done?`<div class="found"><h3>Beweisstück ${i+1}: ${r.ev.h}</h3><ul>${r.ev.li.map(x=>`<li>${x}</li>`).join("")}</ul><p class="heft">✎ ${r.heft}</p></div>`:""}
+   <div class="act" style="justify-content:space-between;margin-top:20px">${i>0?`<button class="btn ghost" type="button" id="back">← Zurück</button>`:"<span></span>"}${done?`<button class="btn" type="button" id="next">${i===R.length-1?"Zum Ausgang →":"Nächster Raum →"}</button>`:""}</div>`;
+  r.steps.forEach((st,k)=>wire($("room"),st,sid(i,k)));
+  const n=$("next");if(n)n.addEventListener("click",()=>{S.room++;save();render();window.scrollTo({top:0,behavior:"smooth"})});
+  const b=$("back");if(b)b.addEventListener("click",()=>{S.room--;save();render()});
+}
+function drawExit(){
+  if(doneCount()<R.length){S.room=R.findIndex((_,i)=>!roomDone(i));save();drawRoom();return}
+  const fin=!!S.solved.final;
+  $("room").innerHTML=`<div class="kick">Ausgang</div><h2>${fin?"Der Faden ist zu Ende – ihr seid frei!":"Der Ausgang"}</h2>
+   ${stepHTML(FINAL,"final",fin)}
+   ${fin?`<div class="end-stats"><div class="stat"><span>Team</span><b>${esc(S.team)}</b></div><div class="stat"><span>Zeit</span><b>${fmt(S.end-S.start)}</b></div><div class="stat"><span>Tipps</span><b>${S.tips}</b></div><div class="stat"><span>Fehlversuche</span><b>${S.errors}</b></div></div>
+   <p><b>Zeigt diesen Bildschirm eurer Lehrkraft</b> – sie trägt euch in die Rekordtafel ein.</p>
+   <div class="found"><h3>Euer Abschlussauftrag (ins Heft)</h3>
+   <p>Antwortet dem Kommentar in einer <b>begründeten Stellungnahme</b> (ca. ½ Seite):</p>
+   <ol class="rules"><li>Gebt dem Kommentar recht, wo er recht hat (Raum 2, 3).</li><li>Zeigt, wo er zu kurz greift (Raum 2, 4).</li><li>Bezieht kritisch die Geschichte ein (Raum 5).</li><li>Formuliert euer Urteil: Gibt es eine christliche Ethik?</li></ol>
+   <p class="heft">✎ Fotografiert die Heftseite und ladet sie in LOGINEO hoch.</p></div>`:""}`;
+  wire($("room"),FINAL,"final");
+}
+function render(){drawThread();drawStatus();drawEv();if(!S.team)drawStart();else drawRoom()}
+$("reset").addEventListener("click",()=>{if(confirm("Spielstand wirklich löschen? Zeit, Tipps und Fortschritt gehen verloren.")){try{localStorage.removeItem(KEY)}catch(e){}S={team:"",start:0,end:0,solved:{},room:0,tips:0,errors:0,sel:{}};render()}});
+render();
+}
+</script>
+</body>
+</html>
