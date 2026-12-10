@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Das Geheimnis der Klosterbibliothek – Bibel-Escape</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("../fonts/saira-condensed-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+:root {
+  --ink: #2b1d12; --wood: #4a2e1a; --wood2: #6b4426; --parch: #f6ecd6; --parch2: #ecdcb8;
+  --gold: #d9a83b; --gold2: #f3cf6b; --red: #b3412f; --green: #2f7a4f; --blue: #1f5f86; --muted: #7a6650;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Atkinson", system-ui, sans-serif; color: var(--ink); font-size: 19px; line-height: 1.45;
+  background: radial-gradient(ellipse at top, #6b4426 0%, #3a2414 60%, #24160c 100%) fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 60px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--parch); margin-bottom: 14px; flex-wrap: wrap; }
+.brand { font-family: "Saira", sans-serif; font-weight: 800; font-size: 24px; letter-spacing: .5px; text-transform: uppercase; color: var(--gold2); }
+.stat { display: flex; gap: 10px; align-items: center; font-weight: 700; }
+.pill { background: rgba(0,0,0,.3); border: 1px solid rgba(243,207,107,.4); border-radius: 99px; padding: 6px 14px; }
+.card { background: var(--parch); border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 60px rgba(160,120,60,.18); }
+h1, h2 { font-family: "Saira", sans-serif; font-weight: 800; line-height: 1.05; margin: 0 0 12px; color: var(--wood); }
+h1 { font-size: 40px; } h2 { font-size: 32px; }
+.story { font-size: 20px; }
+.monk { display: flex; gap: 16px; align-items: flex-start; background: var(--parch2); border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+.monk .face { font-size: 42px; line-height: 1; flex: none; }
+.btn { background: var(--wood); color: var(--parch); border: none; border-radius: 12px; padding: 14px 22px; font-weight: 700; font-size: 19px; box-shadow: 0 4px 0 #24160c; transition: transform .05s; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #24160c; }
+.btn.gold { background: var(--gold); color: var(--ink); box-shadow: 0 4px 0 #8a6416; }
+.btn.ghost { background: transparent; color: var(--wood); border: 2px solid var(--wood2); box-shadow: none; }
+.btn.small { padding: 8px 14px; font-size: 16px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.field { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--wood2); background: #fffaf0; font-size: 20px; }
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 700px) { .doors { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 32px; } }
+.door { position: relative; border: none; border-radius: 80px 80px 14px 14px; padding: 26px 14px 18px; min-height: 190px; background: linear-gradient(#7a4b28, #4a2e1a); color: var(--parch); text-align: center; box-shadow: inset 0 0 0 6px #3a2414, 0 8px 18px rgba(0,0,0,.4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.door .ico { font-size: 44px; }
+.door .t { font-weight: 700; font-size: 19px; line-height: 1.2; }
+.door .p { font-size: 14px; opacity: .8; }
+.door.done { background: linear-gradient(#3d7a52, #24503a); }
+.door .badge { position: absolute; top: 10px; right: 14px; width: 40px; height: 40px; border-radius: 50%; background: var(--gold2); color: var(--ink); font-family: "Saira"; font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.code { display: flex; gap: 10px; justify-content: center; margin: 8px 0 18px; }
+.code span { width: 56px; height: 66px; border-radius: 12px; background: rgba(0,0,0,.35); border: 2px dashed rgba(243,207,107,.55); color: var(--gold2); font-family: "Saira"; font-weight: 800; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+.code span.on { border-style: solid; background: rgba(217,168,59,.18); }
+.task { font-weight: 700; font-size: 20px; margin: 6px 0 14px; }
+.hint { display: none; background: #fff6d8; border: 2px dashed var(--gold); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.hint.show { display: block; }
+.msg { margin-top: 14px; font-weight: 700; min-height: 28px; }
+.msg.ok { color: var(--green); } .msg.no { color: var(--red); }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; align-items: center; gap: 12px; background: #fffaf0; border: 2px solid var(--parch2); border-radius: 12px; padding: 10px 12px; flex-wrap: wrap; }
+.item .name { flex: 1; min-width: 150px; font-weight: 700; }
+.item.right { border-color: var(--green); background: #eaf6ee; } .item.wrong { border-color: var(--red); background: #fbeae6; }
+.seg { display: flex; gap: 8px; }
+.seg button { border: 2px solid var(--wood2); background: #fff; border-radius: 10px; padding: 8px 18px; font-weight: 700; min-width: 64px; }
+.seg button.sel { background: var(--wood); color: var(--parch); }
+select.field { padding: 10px; font-size: 18px; width: auto; min-width: 250px; }
+.pool { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.chip { background: #fff; border: 2px solid var(--wood2); border-radius: 12px; padding: 10px 14px; font-weight: 700; text-align: left; }
+.chip.used { opacity: .25; pointer-events: none; }
+.line { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; position: relative; padding-bottom: 46px; }
+.line::after { content: ""; position: absolute; left: 0; right: 0; bottom: 18px; height: 6px; background: linear-gradient(90deg, var(--gold), var(--wood)); border-radius: 3px; }
+@media (max-width: 700px) { .line { grid-template-columns: 1fr; padding-bottom: 0; } .line::after { display: none; } }
+.slot { min-height: 120px; border: 2px dashed var(--wood2); border-radius: 12px; padding: 8px; background: #fffaf0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.slot .yr { font-family: "Saira"; font-weight: 800; font-size: 22px; color: var(--wood); }
+.slot .ev { font-size: 15px; font-weight: 700; }
+.slot.filled { border-style: solid; }
+.slot.right { border-color: var(--green); background: #eaf6ee; } .slot.wrong { border-color: var(--red); background: #fbeae6; }
+.gaptext { font-size: 20px; line-height: 2.3; }
+.gaptext select { font-size: 18px; padding: 4px 6px; border-radius: 8px; border: 2px solid var(--wood2); background: #fffaf0; margin: 0 4px; }
+.gaptext select.right { border-color: var(--green); background: #eaf6ee; } .gaptext select.wrong { border-color: var(--red); background: #fbeae6; }
+.safe { display: grid; gap: 12px; }
+.safe .item input { width: 84px; padding: 10px; font-size: 22px; text-align: center; border-radius: 10px; border: 2px solid var(--wood2); font-weight: 700; }
+.safe .lab { font-size: 15px; color: var(--muted); }
+.mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 700px) { .mem { grid-template-columns: repeat(3, 1fr); } }
+.mc { min-height: 108px; border-radius: 12px; border: none; background: linear-gradient(#6b4426, #4a2e1a); color: var(--gold2); font-weight: 700; padding: 8px; font-size: 16px; box-shadow: 0 3px 0 #24160c; }
+.mc.open { background: #fffaf0; color: var(--ink); border: 2px solid var(--gold); }
+.mc.found { background: #eaf6ee; color: var(--green); border: 2px solid var(--green); opacity: .85; }
+.mc .q { font-size: 30px; }
+.chest { font-size: 110px; text-align: center; margin: 10px 0; animation: pop 1s ease; }
+@keyframes pop { 0% { transform: scale(.3) rotate(-10deg); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+.urkunde { border: 6px double var(--gold); border-radius: 16px; padding: 24px; text-align: center; background: #fffaf0; }
+.urkunde .big { font-family: "Saira"; font-weight: 800; font-size: 46px; color: var(--wood); margin: 6px 0; }
+.urkunde .names { font-size: 26px; font-weight: 700; }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.solved-banner { background: var(--green); color: #fff; border-radius: 12px; padding: 14px 18px; margin-top: 16px; display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 20px; }
+.solved-banner .L { background: var(--gold2); color: var(--ink); font-family: "Saira"; font-size: 34px; width: 54px; height: 54px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; }
+.foot { text-align: center; color: rgba(246,236,214,.6); font-size: 14px; margin-top: 18px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">📜 Das Geheimnis der Klosterbibliothek</div>
+    <div class="stat"><span class="pill" id="teamPill">–</span><span class="pill">⏱ <span id="clock">00:00</span></span></div>
+  </div>
+  <div id="view"></div>
+  <div class="foot">Religion Klasse 6 · Abschluss der Reihe „Die Bibel“ · Buch S. 68–79</div>
+</div>
+
+<script>
+const LETTERS = ["S", "C", "H", "A", "T", "Z"];
+const ROOMS = [
+  { ico: "📚", t: "Das Bücherregal", p: "Buch S. 70/71" },
+  { ico: "🗂️", t: "Die Abteilungen", p: "Buch S. 70/71" },
+  { ico: "⏳", t: "Die Zeitreise", p: "Buch S. 74/75" },
+  { ico: "🪶", t: "Die Schreibstube", p: "Buch S. 76" },
+  { ico: "🔐", t: "Der Bibel-Tresor", p: "Buch S. 77" },
+  { ico: "🃏", t: "Das Memory", p: "Buch S. 78/79" },
+];
+const KEY = "bibelEscape_v1";
+let S = load() || { team: "", start: 0, end: 0, solved: [false, false, false, false, false, false] };
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const $ = (s, r = document) => r.querySelector(s);
+const view = $("#view");
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+setInterval(() => { $("#clock").textContent = S.start ? fmt((S.end || Date.now()) - S.start) : "00:00"; }, 500);
+function showTeam() { $("#teamPill").textContent = S.team ? "👥 " + S.team : "Kein Team"; }
+
+function codeBar() { return `<div class="code">${LETTERS.map((l, i) => `<span class="${S.solved[i] ? "on" : ""}">${S.solved[i] ? l : "?"}</span>`).join("")}</div>`; }
+
+// ---------- Start ----------
+function start() {
+  showTeam();
+  view.innerHTML = `<div class="card">
+    <h1>Das Geheimnis der Klosterbibliothek</h1>
+    <div class="monk"><div class="face">🧔</div><div class="story">
+      Willkommen im Kloster! Ich bin <b>Bruder Anselm</b>, der Bibliothekar. Ich schreibe hier seit vielen Jahren die Bibel ab.
+      Unsere kostbarste Bibel liegt in einer Schatzkiste. Die Kiste hat ein Schloss mit einem <b>Lösungswort aus sechs Buchstaben</b>.
+      Hinter jeder der sechs Türen wartet ein Rätsel. Für jedes gelöste Rätsel bekommt ihr einen Buchstaben.
+      Nur echte <b>Bibel-Profis</b> öffnen die Kiste. Seid ihr bereit?</div></div>
+    <p class="task">Tragt eure Namen ein:</p>
+    <input class="field" id="teamIn" maxlength="40" placeholder="z. B. Mia und Ali" value="${esc(S.team)}">
+    <div class="row" style="margin-top:18px">
+      <button class="btn gold" id="go">${S.start ? "Weiterspielen ➜" : "Los geht's ➜"}</button>
+      ${S.start ? `<button class="btn ghost small" id="reset">Neues Team (alles zurücksetzen)</button>` : ""}
+    </div>
+    <p style="margin-top:18px;color:var(--muted)">Tipp: Euer Buch (S. 68–79) hilft euch bei allen Rätseln. Ihr dürft die Türen in jeder Reihenfolge öffnen.</p>
+  </div>`;
+  $("#go").onclick = () => {
+    const v = $("#teamIn").value.trim();
+    if (!v) { $("#teamIn").classList.add("shake"); setTimeout(() => $("#teamIn").classList.remove("shake"), 450); $("#teamIn").focus(); return; }
+    S.team = v; if (!S.start) S.start = Date.now(); save(); map();
+  };
+  const r = $("#reset");
+  if (r) r.onclick = () => {
+    if (r.dataset.sure) { S = { team: "", start: 0, end: 0, solved: [false, false, false, false, false, false] }; save(); start(); }
+    else { r.dataset.sure = "1"; r.textContent = "Wirklich zurücksetzen? Nochmal tippen"; }
+  };
+}
+
+// ---------- Map ----------
+function map() {
+  showTeam();
+  const all = S.solved.every(Boolean);
+  view.innerHTML = `<div class="card" style="background:transparent;box-shadow:none;padding:0">
+    ${codeBar()}
+    <div class="doors">${ROOMS.map((r, i) => `<button class="door ${S.solved[i] ? "done" : ""}" data-i="${i}">
+      ${S.solved[i] ? `<span class="badge">${LETTERS[i]}</span>` : ""}
+      <span class="ico">${S.solved[i] ? "✅" : r.ico}</span><span class="t">Tür ${i + 1}<br>${r.t}</span><span class="p">${r.p}</span></button>`).join("")}</div>
+    <div class="row" style="justify-content:center;margin-top:22px">
+      ${all ? `<button class="btn gold" id="final">🗝️ Zur Schatzkiste</button>` : `<span style="color:var(--parch)">Löst alle sechs Rätsel, dann öffnet sich die Schatzkiste.</span>`}
+    </div></div>`;
+  view.querySelectorAll(".door").forEach(b => b.onclick = () => room(+b.dataset.i));
+  if (all) $("#final").onclick = finale;
+}
+
+// ---------- Room frame ----------
+function frame(i, intro, task, body, hint) {
+  showTeam();
+  view.innerHTML = `<div class="card">
+    <div class="row" style="justify-content:space-between"><h2>${ROOMS[i].ico} Tür ${i + 1}: ${ROOMS[i].t}</h2><button class="btn ghost small" id="back">⬅ Zurück zum Flur</button></div>
+    <div class="monk"><div class="face">🧔</div><div>${intro}</div></div>
+    <div class="task">${task}</div>
+    <div id="body">${body}</div>
+    <div class="row" style="margin-top:18px"><button class="btn" id="check">Prüfen ✔</button><button class="btn ghost small" id="hintBtn">💡 Tipp</button></div>
+    <div class="hint" id="hint">${hint}</div>
+    <div class="msg" id="msg"></div>
+    <div id="win"></div>
+  </div>`;
+  $("#back").onclick = map;
+  $("#hintBtn").onclick = () => $("#hint").classList.toggle("show");
+  if (S.solved[i]) solvedBanner(i, true);
+}
+function say(ok, t) { const m = $("#msg"); m.className = "msg " + (ok ? "ok" : "no"); m.textContent = t; if (!ok) { m.classList.add("shake"); setTimeout(() => m.classList.remove("shake"), 450); } }
+function solvedBanner(i, already) {
+  S.solved[i] = true; save();
+  $("#win").innerHTML = `<div class="solved-banner"><span class="L">${LETTERS[i]}</span><span>${already ? "Schon gelöst!" : "Super, gelöst!"} Euer Buchstabe ist <b>${LETTERS[i]}</b>. Er steht an Stelle ${i + 1} im Lösungswort.</span></div>
+    <div class="row" style="margin-top:14px"><button class="btn gold" id="toMap">Zurück zum Flur ➜</button></div>`;
+  $("#toMap").onclick = map;
+  const c = $("#check"); if (c) c.disabled = true;
+}
+
+function room(i) { [r1, r2, r3, r4, r5, r6][i](); }
+
+// ---------- Tür 1: AT oder NT ----------
+function r1() {
+  const books = shuffle([["Psalmen", "AT"], ["Markus", "NT"], ["Jesaja", "AT"], ["Römerbrief", "NT"], ["1. Mose", "AT"], ["Offenbarung", "NT"], ["Rut", "AT"], ["Apostelgeschichte", "NT"]]);
+  frame(0, "Hilfe! Jemand hat Bücher aus meinem Regal genommen. Die Bibel hat zwei große Teile: das <b>Alte Testament</b> und das <b>Neue Testament</b>.",
+    "Gehört das Buch ins Alte Testament (AT) oder ins Neue Testament (NT)? Tippt die richtige Antwort an.",
+    `<div class="list">${books.map(([b, a], k) => `<div class="item" data-a="${a}"><span class="name">📕 ${b}</span><div class="seg"><button data-v="AT">AT</button><button data-v="NT">NT</button></div></div>`).join("")}</div>`,
+    "Schaut euch das Bücherregal auf S. 70 an. Die Schilder oben zeigen „Altes Testament“ und „Neues Testament“. Tipp: Alles, was von Jesus und den ersten Christen erzählt, steht im NT.");
+  view.querySelectorAll(".seg").forEach(seg => seg.querySelectorAll("button").forEach(b => b.onclick = () => { seg.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); b.closest(".item").classList.remove("right", "wrong"); }));
+  $("#check").onclick = () => {
+    let ok = 0, open = 0;
+    view.querySelectorAll(".item").forEach(it => { const s = it.querySelector(".sel"); it.classList.remove("right", "wrong"); if (!s) { open++; return; } if (s.dataset.v === it.dataset.a) { ok++; it.classList.add("right"); } else it.classList.add("wrong"); });
+    if (open) return say(false, `Ihr habt noch ${open} Buch/Bücher nicht zugeordnet.`);
+    if (ok === 8) { say(true, "Alle Bücher stehen wieder im richtigen Regal!"); solvedBanner(0); }
+    else say(false, `${ok} von 8 sind richtig. Die roten Bücher stehen noch falsch.`);
+  };
+}
+
+// ---------- Tür 2: Abteilungen ----------
+function r2() {
+  const ab = ["Geschichtsbücher (AT)", "Lehrbücher (AT)", "Prophetenbücher (AT)", "Evangelien + Apostelgeschichte (NT)", "Briefe (NT)", "Offenbarung (NT)"];
+  const books = shuffle([["Hiob", 1], ["Jesaja", 2], ["1. Buch Samuel", 0], ["Lukasevangelium", 3], ["Hebräerbrief", 4], ["Psalmen", 1], ["4. Buch Mose", 0], ["Brief an die Römer", 4]]);
+  frame(1, "In meiner Bibliothek hat jedes Buch seinen Platz. Das AT und das NT haben jeweils <b>drei Abteilungen</b>.",
+    "In welche Abteilung gehört das Buch? Wählt aus.",
+    `<div class="list">${books.map(([b, a]) => `<div class="item" data-a="${a}"><span class="name">📗 ${b}</span><select class="field"><option value="">– Abteilung wählen –</option>${ab.map((x, k) => `<option value="${k}">${x}</option>`).join("")}</select></div>`).join("")}</div>`,
+    "Auf S. 70 hängen an jedem Regalbrett Schilder: Geschichtsbücher, Lehrbücher, Prophetenbücher, Evangelien/Geschichtsbuch, Briefe, Offenbarung. Sucht das Buch im Regal und schaut, auf welchem Brett es steht.");
+  view.querySelectorAll("select").forEach(s => s.onchange = () => s.closest(".item").classList.remove("right", "wrong"));
+  $("#check").onclick = () => {
+    let ok = 0, open = 0;
+    view.querySelectorAll(".item").forEach(it => { const v = it.querySelector("select").value; it.classList.remove("right", "wrong"); if (v === "") { open++; return; } if (v === it.dataset.a) { ok++; it.classList.add("right"); } else it.classList.add("wrong"); });
+    if (open) return say(false, `Bei ${open} Büchern fehlt noch die Abteilung.`);
+    if (ok === 8) { say(true, "Perfekt sortiert – wie ein echter Bibliothekar!"); solvedBanner(1); }
+    else say(false, `${ok} von 8 sind richtig. Schaut euch die roten noch einmal an.`);
+  };
+}
+
+// ---------- Tür 3: Zeitreise NT ----------
+function r3() {
+  const steps = [["Jesus lebt, predigt und tut Wunder.", "27–30"], ["Menschen erzählen von ihren Erlebnissen mit Jesus.", "30–50"], ["Paulus schreibt Briefe an verschiedene Gemeinden.", "50–65"], ["Die vier Evangelien werden aufgeschrieben.", "70–100"], ["Evangelien und Briefe werden zum Neuen Testament zusammengestellt.", "nach 100"]];
+  const pool = shuffle(steps.map((s, k) => [s[0], k]));
+  let fill = [null, null, null, null, null];
+  frame(2, "Ich habe eine Zeitmaschine gebaut! Sie bringt euch zurück in die Zeit, als das <b>Neue Testament</b> entstanden ist. Aber die Ereignisse sind durcheinander geraten.",
+    "Tippt zuerst ein Ereignis an. Es landet im nächsten freien Feld auf dem Zeitstrahl. Ein Feld nochmal antippen = Ereignis zurücklegen.",
+    `<div class="pool" id="pool">${pool.map(([t, k]) => `<button class="chip" data-k="${k}">${t}</button>`).join("")}</div>
+     <div class="line" id="line">${steps.map((s, k) => `<button class="slot" data-s="${k}"><span class="yr">${s[1]}</span><span class="ev"></span></button>`).join("")}</div>
+     <p style="color:var(--muted);margin:6px 0 0">Alle Jahreszahlen sind nach Christus.</p>`,
+    "Auf S. 74/75 seht ihr fünf Bilder über einem Zeitstrahl. Die Texte unter den Bildern stehen in der richtigen Reihenfolge – von links nach rechts.");
+  const draw = () => {
+    view.querySelectorAll("#pool .chip").forEach(c => c.classList.toggle("used", fill.includes(+c.dataset.k)));
+    view.querySelectorAll("#line .slot").forEach((sl, k) => { sl.classList.remove("right", "wrong"); sl.classList.toggle("filled", fill[k] !== null); sl.querySelector(".ev").textContent = fill[k] === null ? "" : steps[fill[k]][0]; });
+  };
+  view.querySelectorAll("#pool .chip").forEach(c => c.onclick = () => { const f = fill.indexOf(null); if (f < 0) return; fill[f] = +c.dataset.k; draw(); });
+  view.querySelectorAll("#line .slot").forEach((sl, k) => sl.onclick = () => { fill[k] = null; draw(); });
+  $("#check").onclick = () => {
+    if (fill.includes(null)) return say(false, "Legt erst alle fünf Ereignisse auf den Zeitstrahl.");
+    let ok = 0; view.querySelectorAll("#line .slot").forEach((sl, k) => { if (fill[k] === k) { ok++; sl.classList.add("right"); } else sl.classList.add("wrong"); });
+    if (ok === 5) { say(true, "Die Zeitmaschine funktioniert! Ihr kennt die Entstehung des Neuen Testaments."); solvedBanner(2); }
+    else say(false, `${ok} von 5 Ereignissen liegen richtig. Tippt die roten Felder an, um sie zurückzulegen.`);
+  };
+}
+
+// ---------- Tür 4: Schreibstube (Lückentext) ----------
+function r4() {
+  const gaps = [
+    ["Das Alte Testament war zuerst in ", ["Hebräisch", "Latein", "Deutsch"], 0, " geschrieben, das Neue Testament in ", ["Englisch", "Griechisch", "Hebräisch"], 1, "."],
+    ["Vor der Erfindung des Buchdrucks schrieben ", ["Könige", "Mönche", "Kinder"], 1, " in Klöstern die Bibel immer wieder ab."],
+    ["Bis zum Jahr 1500 konnten fast nur ", ["Bauern", "Gelehrte", "Kinder"], 1, " in der Bibel lesen."],
+    ["Damit alle Menschen die Bibel lesen können, übersetzte ", ["Martin Luther", "Paulus", "Mose"], 0, " sie ins Deutsche."],
+    ["Heute kann man die Bibel in ", ["25", "250", "2500"], 2, " Sprachen auf der ganzen Welt lesen."],
+  ];
+  const sel = (opts, right) => `<select data-r="${right}"><option value="">?</option>${opts.map((o, k) => `<option value="${k}">${o}</option>`).join("")}</select>`;
+  const html = gaps.map(g => { let out = ""; for (let k = 0; k < g.length; k++) { if (Array.isArray(g[k])) { out += sel(g[k], g[k + 1]); k++; } else out += esc(g[k]); } return `<p>${out}</p>`; }).join("");
+  frame(3, "Willkommen in meiner Schreibstube! Hier habe ich die Bibel mit Feder und Tinte abgeschrieben. Aber meine Notizen sind verwischt.",
+    "Wählt in jeder Lücke das richtige Wort aus.",
+    `<div class="gaptext">${html}</div>`,
+    "Lest den Text oben auf S. 76 („Der Weg der Bibel zu uns“). Dort stehen alle Antworten.");
+  view.querySelectorAll(".gaptext select").forEach(s => s.onchange = () => s.classList.remove("right", "wrong"));
+  $("#check").onclick = () => {
+    const all = view.querySelectorAll(".gaptext select"); let ok = 0, open = 0;
+    all.forEach(s => { s.classList.remove("right", "wrong"); if (s.value === "") { open++; return; } if (s.value === s.dataset.r) { ok++; s.classList.add("right"); } else s.classList.add("wrong"); });
+    if (open) return say(false, `Es fehlen noch ${open} Wörter.`);
+    if (ok === all.length) { say(true, "Meine Notizen sind wieder lesbar – danke!"); solvedBanner(3); }
+    else say(false, `${ok} von ${all.length} Wörtern sind richtig.`);
+  };
+}
+
+// ---------- Tür 5: Bibel-Tresor ----------
+function r5() {
+  const st = [["Markus 4,5", 4, 5], ["Römer 5,14", 5, 14], ["1. Könige 19,19", 19, 19], ["Jesaja 43,1", 43, 1]];
+  frame(4, "Mein Tresor öffnet sich nur, wenn ihr Bibelstellen richtig lesen könnt. Denkt daran: <b>Lukas 2,10</b> heißt „Lukasevangelium, <b>Kapitel 2</b>, <b>Vers 10</b>“.",
+    "Tragt für jede Bibelstelle das Kapitel und den Vers ein.",
+    `<div class="safe">${st.map(([b, k, v]) => `<div class="item" data-k="${k}" data-v="${v}"><span class="name">📖 ${b}</span>
+      <label><span class="lab">Kapitel</span><br><input inputmode="numeric" pattern="[0-9]*" maxlength="3" class="k"></label>
+      <label><span class="lab">Vers</span><br><input inputmode="numeric" pattern="[0-9]*" maxlength="3" class="v"></label></div>`).join("")}</div>`,
+    "Vor dem Komma steht das Kapitel, nach dem Komma der Vers. Beispiel: Römer 5,14 → Kapitel 5, Vers 14. Lest dazu S. 77 („Vier Schritte zum Finden einer Bibelstelle“).");
+  view.querySelectorAll(".safe input").forEach(x => x.oninput = () => x.closest(".item").classList.remove("right", "wrong"));
+  $("#check").onclick = () => {
+    let ok = 0, open = 0;
+    view.querySelectorAll(".safe .item").forEach(it => { const k = it.querySelector(".k").value.trim(), v = it.querySelector(".v").value.trim(); it.classList.remove("right", "wrong"); if (!k || !v) { open++; return; } if (+k === +it.dataset.k && +v === +it.dataset.v) { ok++; it.classList.add("right"); } else it.classList.add("wrong"); });
+    if (open) return say(false, `Bei ${open} Bibelstellen fehlt noch eine Zahl.`);
+    if (ok === st.length) { say(true, "Klick! Der Tresor ist offen."); solvedBanner(4); }
+    else say(false, `${ok} von ${st.length} Bibelstellen sind richtig.`);
+  };
+}
+
+// ---------- Tür 6: Memory ----------
+function r6() {
+  const pairs = [["Das bedeutet das Wort Bibel.", "Buch"], ["So viele Bücher hat das AT.", "39"], ["So viele Bücher hat das NT.", "27"], ["Das ist das erste Buch der Bibel.", "1. Buch Mose"], ["Das ist das letzte Buch der Bibel.", "Offenbarung"], ["Er übersetzte die Bibel ins Deutsche.", "Martin Luther"]];
+  const cards = shuffle(pairs.flatMap((p, k) => [{ t: p[0], k }, { t: p[1], k }]));
+  let open = [], found = new Set(), lock = false;
+  frame(5, "Zum Schluss mein Lieblingsspiel: das <b>Bibel-Memory</b>! Findet die Paare aus Frage und Antwort.",
+    "Deckt immer zwei Karten auf. Passen Frage und Antwort zusammen, bleiben sie offen.",
+    `<div class="mem">${cards.map((c, n) => `<button class="mc" data-n="${n}"><span class="q">?</span></button>`).join("")}</div>`,
+    "Alle Antworten findet ihr im Kasten „Das weiß ich“ auf S. 78 und im Regal auf S. 70/71.");
+  $("#check").classList.add("hidden");
+  const btns = view.querySelectorAll(".mc");
+  btns.forEach(b => b.onclick = () => {
+    const n = +b.dataset.n; if (lock || open.includes(n) || found.has(cards[n].k)) return;
+    b.classList.add("open"); b.textContent = cards[n].t; open.push(n);
+    if (open.length === 2) {
+      lock = true; const [a, c] = open;
+      if (cards[a].k === cards[c].k) {
+        found.add(cards[a].k); [a, c].forEach(x => { btns[x].classList.remove("open"); btns[x].classList.add("found"); }); open = []; lock = false;
+        say(true, `Paar gefunden! (${found.size} von 6)`);
+        if (found.size === 6) solvedBanner(5);
+      } else {
+        setTimeout(() => { [a, c].forEach(x => { btns[x].classList.remove("open"); btns[x].innerHTML = '<span class="q">?</span>'; }); open = []; lock = false; }, 1300);
+      }
+    }
+  });
+  if (S.solved[5]) { btns.forEach((b, n) => { b.classList.add("found"); b.textContent = cards[n].t; }); }
+}
+
+// ---------- Finale ----------
+function finale() {
+  showTeam();
+  view.innerHTML = `<div class="card">
+    <h2>🗝️ Die Schatzkiste</h2>
+    <div class="monk"><div class="face">🧔</div><div>Ihr habt alle sechs Buchstaben! Setzt sie in der richtigen Reihenfolge zusammen und gebt das Lösungswort ein.</div></div>
+    ${codeBar().replace('class="code"', 'class="code" style="filter:brightness(.6)"')}
+    <input class="field" id="word" maxlength="10" placeholder="Lösungswort" autocomplete="off" autocapitalize="characters" style="text-align:center;font-size:28px;letter-spacing:6px;text-transform:uppercase">
+    <div class="row" style="margin-top:16px"><button class="btn gold" id="open">Kiste öffnen</button><button class="btn ghost small" id="back">⬅ Zurück zum Flur</button></div>
+    <div class="msg" id="msg"></div>
+  </div>`;
+  $("#back").onclick = map;
+  const tryOpen = () => { if ($("#word").value.trim().toUpperCase() === LETTERS.join("")) { if (!S.end) S.end = Date.now(); save(); urkunde(); } else say(false, "Das Schloss bleibt zu. Schaut euch die Buchstaben noch einmal an."); };
+  $("#open").onclick = tryOpen;
+  $("#word").onkeydown = (e) => { if (e.key === "Enter") tryOpen(); };
+}
+function urkunde() {
+  showTeam();
+  const d = new Date(S.end);
+  view.innerHTML = `<div class="card">
+    <div class="chest">🧰✨</div>
+    <div class="urkunde">
+      <div>Urkunde</div>
+      <div class="big">BIBEL-PROFIS</div>
+      <div class="names">${esc(S.team)}</div>
+      <p>haben das Geheimnis der Klosterbibliothek gelöst<br>und die Schatzkiste in <b>${fmt(S.end - S.start)} Minuten</b> geöffnet.</p>
+      <p style="font-size:22px"><i>„Die Bibel ist für mich … wie eine Schatzinsel.“</i></p>
+      <p style="color:var(--muted)">${d.toLocaleDateString("de-DE")} · Bruder Anselm, Bibliothekar 🧔</p>
+    </div>
+    <div class="monk" style="margin-top:16px"><div class="face">📝</div><div><b>Letzte Aufgabe:</b> Zeigt diese Urkunde eurem Lehrer. Schreibt dann ins Heft: <b>„Die Bibel ist für mich wie …, weil …“</b></div></div>
+    <div class="row"><button class="btn ghost small" id="back">⬅ Zurück zum Flur</button></div>
+  </div>`;
+  $("#back").onclick = map;
+}
+
+if (S.end) urkunde(); else if (S.start && S.team) map(); else start();
+</script>
+</body>
+</html>
