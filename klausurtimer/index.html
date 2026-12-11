@@ -52,10 +52,15 @@ body.fs .wrap{padding:8px}
     </div>
     <div class="tabs">
       <button class="btn on" id="tabDur">Dauer in Minuten</button>
+      <button class="btn" id="tabSD">Startzeit + Dauer</button>
       <button class="btn" id="tabClock">Start &amp; Ende (Uhrzeit)</button>
     </div>
     <div class="row" id="rowDur">
       <label>Klausurdauer (Min.)<input type="number" id="minutes" min="1" max="600" value="90"></label>
+    </div>
+    <div class="row" id="rowSD" hidden>
+      <label>Start<input type="time" id="sdStart"></label>
+      <label>Dauer (Min.)<input type="number" id="sdMin" min="1" max="600" value="90"></label>
     </div>
     <div class="row" id="rowClock" hidden>
       <label>Start<input type="time" id="tStart"></label>
@@ -125,11 +130,14 @@ body.fs .wrap{padding:8px}
   function setMode(m){
     mode=m;
     $('tabDur').classList.toggle('on',m==='dur');
+    $('tabSD').classList.toggle('on',m==='sd');
     $('tabClock').classList.toggle('on',m==='clock');
+    $('rowSD').hidden = m!=='sd';
     $('rowDur').hidden = m!=='dur';
     $('rowClock').hidden = m!=='clock';
   }
   $('tabDur').onclick=function(){setMode('dur')};
+  $('tabSD').onclick=function(){setMode('sd')};
   $('tabClock').onclick=function(){setMode('clock')};
 
   function todayAt(hm){
@@ -142,6 +150,11 @@ body.fs .wrap{padding:8px}
       var min=parseFloat($('minutes').value);
       if(!(min>0)){alert('Bitte eine Dauer in Minuten eingeben.');return}
       start=now; end=now+min*60000;
+    } else if(mode==='sd'){
+      var dm=parseFloat($('sdMin').value);
+      if(!$('sdStart').value||!(dm>0)){alert('Bitte Startzeit und Dauer in Minuten eingeben.');return}
+      start=todayAt($('sdStart').value); end=start+dm*60000;
+      if(end<=now){alert('Die Endzeit liegt schon in der Vergangenheit.');return}
     } else {
       if(!$('tStart').value||!$('tEnd').value){alert('Bitte Start- und Endzeit eingeben.');return}
       start=todayAt($('tStart').value); end=todayAt($('tEnd').value);
@@ -227,7 +240,7 @@ body.fs .wrap{padding:8px}
   }
 
   // Standardwerte für Uhrzeitmodus: nächste volle Stunde
-  (function(){var d=new Date();$('tStart').value=pad(d.getHours())+':'+pad(d.getMinutes());d.setMinutes(d.getMinutes()+90);$('tEnd').value=pad(d.getHours())+':'+pad(d.getMinutes());})();
+  (function(){var d=new Date();$('sdStart').value=pad(d.getHours())+':'+pad(d.getMinutes());$('tStart').value=pad(d.getHours())+':'+pad(d.getMinutes());d.setMinutes(d.getMinutes()+90);$('tEnd').value=pad(d.getHours())+':'+pad(d.getMinutes());})();
 
   // URL-Parameter: ?min=90&titel=Erdkunde  (Dauer startet beim Klick auf Start)
   var q=new URLSearchParams(location.search);
