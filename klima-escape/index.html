@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mission Planet – Klima-Escape-Room</title>
+<meta name="description" content="Digitaler Escape Room für Klasse 5 zum Klimaschutz: Sechs Stationen, ein Bösewicht namens Graf Qualm und ein Thermostat, das zurück auf 1,5 Grad muss.">
+<style>
+/* Idee: Klima-Kontrollzentrale. Graf Qualm hat das Erd-Thermostat gekapert, das Team knackt 6 Stationen und sammelt das Codewort.
+   Farben: helles Laborgrün als Grund, Weiß für Karten, Tiefgrün als Tinte, Qualm-Grau und Hitze-Orange als Gegenspieler. */
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("../fonts/saira-condensed-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("../fonts/saira-condensed-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --bg: #e7f4ec; --bg2: #d3ebdd; --card: #ffffff; --ink: #0f3b2e; --muted: #4f6f63; --line: #b9d8c6;
+  --moss: #2e9b5f; --moss-d: #1f7a49; --qualm: #5b6670; --heat: #f2662d; --sun: #f6b73c; --sky: #3a86c8;
+  --ok: #2e9b5f; --bad: #d94a3a;
+  --f-display: "Saira", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Atkinson", Verdana, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 18px; line-height: 1.45;
+  padding: 0 max(14px, env(safe-area-inset-left)) 60px max(14px, env(safe-area-inset-right)); overflow-x: clip; }
+.wrap { max-width: 900px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; line-height: 1.02; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); }
+h2 { font-size: clamp(1.7rem, 5vw, 2.5rem); }
+h3 { font-size: 1.35rem; font-weight: 600; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--heat); outline-offset: 2px; }
+.btn { min-height: 52px; padding: 10px 22px; border-radius: 14px; border: 0; background: var(--moss); color: #fff; font-weight: 700; font-size: 1.05rem;
+  box-shadow: 0 4px 0 var(--moss-d); transition: transform .08s; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--moss-d); }
+.btn.alt { background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--line); border: 2px solid var(--line); }
+.btn.hot { background: var(--heat); box-shadow: 0 4px 0 #b9441a; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.card { background: var(--card); border-radius: 18px; padding: 20px 22px; box-shadow: 0 2px 0 var(--line), 0 10px 24px rgba(15,59,46,.08); }
+.eyebrow { font-family: var(--f-display); font-weight: 600; font-size: 1rem; letter-spacing: .06em; color: var(--moss-d); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Kopfleiste */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 2px solid var(--line); padding: 10px 0;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px 18px; align-items: center; }
+.bar .team { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; }
+.bar .team small { display: block; font-family: var(--f-body); font-weight: 400; font-size: .78rem; color: var(--muted); }
+.thermo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.thermo .tube { flex: 1; height: 16px; border-radius: 10px; background: #fff; border: 2px solid var(--line); overflow: hidden; position: relative; }
+.thermo .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--sun), var(--heat)); border-radius: 10px; transition: width 1s; }
+.thermo .goal { position: absolute; top: -2px; bottom: -2px; width: 3px; background: var(--moss); }
+.thermo .t { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; color: var(--heat); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.clock { font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; text-align: right; }
+.clock small { display: block; font-family: var(--f-body); font-weight: 400; font-size: .75rem; color: var(--muted); }
+.clock.over { color: var(--heat); }
+.slots { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: center; }
+.slot { width: 40px; height: 46px; border: 2px dashed var(--line); border-radius: 8px; display: grid; place-items: center;
+  font-family: var(--f-display); font-weight: 800; font-size: 1.6rem; background: rgba(255,255,255,.5); }
+.slot.got { border: 0; background: var(--moss); color: #fff; animation: pop .5s; }
+@keyframes pop { 0% { transform: scale(.3) rotate(-20deg); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (max-width: 560px) { .bar { grid-template-columns: 1fr auto; } .thermo { grid-column: 1 / -1; grid-row: 2; } }
+
+/* Figuren */
+.say { display: grid; grid-template-columns: 86px 1fr; gap: 14px; align-items: center; margin: 16px 0; }
+.say svg { width: 86px; height: 86px; }
+.bubble { position: relative; background: var(--card); border-radius: 16px; padding: 12px 16px; box-shadow: 0 2px 0 var(--line); }
+.bubble::before { content: ""; position: absolute; left: -10px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right-color: var(--card); border-left: 0; }
+.bubble b { font-family: var(--f-display); font-weight: 600; font-size: 1.05rem; display: block; }
+.say.qualm .bubble { background: #eef0f2; }
+.say.qualm .bubble::before { border-right-color: #eef0f2; }
+.wobble { animation: wob 3s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes wob { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* Start */
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; padding: 34px 0 10px; }
+.hero svg.scene { width: 100%; height: auto; }
+.hero p.lead { font-size: 1.15rem; margin: 14px 0 20px; max-width: 34ch; }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .hero svg.scene { max-width: 360px; justify-self: center; } }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field input { font: inherit; font-size: 1.1rem; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; max-width: 380px; }
+.rules { margin: 18px 0 0; padding-left: 1.2em; color: var(--muted); font-size: 1rem; }
+.rules li { margin: 4px 0; }
+
+/* Zentrale */
+.hub h2 { margin: 26px 0 6px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 16px; }
+@media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.st { text-align: left; border: 0; background: var(--card); border-radius: 18px; padding: 16px; min-height: 160px; display: flex; flex-direction: column; gap: 8px;
+  box-shadow: 0 4px 0 var(--line); transition: transform .12s; position: relative; }
+.st:hover { transform: translateY(-2px); }
+.st .ico { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; }
+.st .ico svg { width: 30px; height: 30px; }
+.st .n { font-family: var(--f-display); font-weight: 600; color: var(--muted); font-size: .95rem; }
+.st .ti { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; line-height: 1.05; }
+.st.done { background: #dff1e6; box-shadow: 0 4px 0 #a9d6ba; }
+.st.done::after { content: attr(data-l); position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 10px; background: var(--moss); color: #fff;
+  font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; display: grid; place-items: center; }
+
+/* Station */
+.back { margin: 18px 0 6px; }
+.infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0; }
+.info { background: #fff8e6; border-radius: 14px; padding: 14px 16px; border: 2px solid #f3dfae; font-size: 1.02rem; }
+.info h3 { font-size: 1.15rem; margin-bottom: 4px; color: #8a5a00; }
+.task { margin-top: 16px; }
+.task > p.q { font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; }
+.opt { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 14px; text-align: left; min-height: 48px; }
+.opt:hover { border-color: var(--moss); }
+.pool, .chain { display: flex; flex-direction: column; gap: 8px; }
+.chain { min-height: 60px; padding: 10px; border: 2px dashed var(--line); border-radius: 14px; margin-bottom: 12px; counter-reset: c; }
+.chain .opt { background: #e9f6ef; border-color: var(--moss); counter-increment: c; display: flex; gap: 10px; }
+.chain .opt::before { content: counter(c); font-family: var(--f-display); font-weight: 800; color: var(--moss-d); min-width: 1.2em; }
+.chain:empty::after { content: "Tippt unten die Karten in der richtigen Reihenfolge an."; color: var(--muted); font-style: italic; }
+.sortrow, .tfrow, .matchrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.seg { display: flex; gap: 6px; }
+.seg button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; min-height: 46px; font-weight: 700; font-size: .95rem; }
+.seg button.on.a { background: var(--qualm); border-color: var(--qualm); color: #fff; }
+.seg button.on.b { background: var(--moss); border-color: var(--moss); color: #fff; }
+@media (max-width: 560px) { .sortrow, .tfrow, .matchrow { grid-template-columns: 1fr; } }
+.matchrow select { font: inherit; font-size: 1rem; padding: 10px; border-radius: 10px; border: 2px solid var(--line); background: #fff; max-width: 100%; }
+.lock { display: grid; gap: 12px; }
+.lock label { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: center; font-weight: 700; }
+.lock input { font-family: var(--f-display); font-weight: 800; font-size: 1.8rem; text-align: center; padding: 6px; border-radius: 12px; border: 3px solid var(--ink); background: #1b2a26; color: #7cf0a6; width: 150px; }
+.ana { margin-bottom: 18px; }
+.ana .scr { font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; color: var(--qualm); text-decoration: line-through; text-decoration-color: var(--heat); }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tile { width: 46px; height: 50px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; }
+.tile.used { visibility: hidden; }
+.built { min-height: 54px; display: flex; gap: 6px; padding: 4px; border-bottom: 3px solid var(--ink); margin-top: 6px; }
+.built .tile { background: #e9f6ef; border-color: var(--moss); }
+.fb { margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-weight: 700; }
+.fb.no { background: #fde6e3; color: #8d2318; animation: shake .4s; }
+.fb.yes { background: #dff1e6; color: var(--moss-d); }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.hint { margin-top: 12px; background: #fff8e6; border-radius: 12px; padding: 12px 16px; border: 2px solid #f3dfae; }
+.win { text-align: center; }
+.win .big { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1; }
+.cert { border: 4px double var(--moss); border-radius: 18px; padding: 24px; background: #fff; margin-top: 18px; }
+.stats { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 14px; }
+.stats div { font-size: .95rem; color: var(--muted); }
+.stats b { display: block; font-family: var(--f-display); font-size: 2rem; color: var(--ink); }
+.dial { width: 220px; height: 220px; margin: 10px auto; }
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+.teacher table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.teacher td, .teacher th { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+.small { font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+{
+const GAME_MIN = 45;      // Spielzeit in Minuten
+const HINT_COST = 3;      // Strafminuten pro Tipp
+const KEY = 'klima-escape-v1';
+const WORD = 'PLANET';
+
+// ---------- Figuren (eigene Zeichnungen)
+const QUALM = `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wobble">
+<ellipse cx="50" cy="62" rx="38" ry="28" fill="#5b6670"/><circle cx="28" cy="50" r="18" fill="#6c7782"/><circle cx="52" cy="42" r="22" fill="#6c7782"/><circle cx="74" cy="52" r="16" fill="#6c7782"/>
+<rect x="34" y="6" width="32" height="24" rx="3" fill="#1d2329"/><rect x="26" y="27" width="48" height="6" rx="3" fill="#1d2329"/><rect x="34" y="22" width="32" height="4" fill="#f2662d"/>
+<path d="M34 52 l12 5 M66 52 l-12 5" stroke="#1d2329" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="60" r="4" fill="#fff"/><circle cx="59" cy="60" r="4" fill="#fff"/>
+<circle cx="42" cy="61" r="2" fill="#1d2329"/><circle cx="58" cy="61" r="2" fill="#1d2329"/>
+<path d="M36 74 q7 -6 14 0 q7 -6 14 0" stroke="#1d2329" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>`;
+const MOOSI = `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wobble">
+<path d="M14 78 q-6 -30 18 -40 q4 -22 26 -20 q24 0 26 24 q16 8 8 36 z" fill="#2e9b5f"/><path d="M20 78 h66" stroke="#1f7a49" stroke-width="6" stroke-linecap="round"/>
+<circle cx="30" cy="40" r="5" fill="#5bc283"/><circle cx="70" cy="34" r="4" fill="#5bc283"/><circle cx="56" cy="24" r="3" fill="#5bc283"/>
+<circle cx="40" cy="56" r="7" fill="#fff"/><circle cx="62" cy="56" r="7" fill="#fff"/><circle cx="41" cy="57" r="3.5" fill="#0f3b2e"/><circle cx="63" cy="57" r="3.5" fill="#0f3b2e"/>
+<path d="M42 68 q9 8 18 0" stroke="#0f3b2e" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M50 18 q-2 -8 4 -12" stroke="#1f7a49" stroke-width="3" fill="none"/><circle cx="55" cy="6" r="3" fill="#7cd6a0"/></g></svg>`;
+const say = (who, name, text) => `<div class="say ${who}">${who === 'qualm' ? QUALM : MOOSI}<div class="bubble"><b>${name}</b>${text}</div></div>`;
+
+const ICON = {
+  house: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>`,
+  radar: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 19 6"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>`,
+  drop: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" fill="#fff"><path d="m12 2 3 7 7 .6-5.3 4.6 1.7 7.3L12 17.6 5.6 21.5l1.7-7.3L2 9.6 9 9z"/></svg>`,
+};
+
+// ---------- Stationen
+const ST = [
+  { id: 'treibhaus', letter: 'P', icon: 'house', col: '#f2662d', title: 'Das Treibhaus von Graf Qualm',
+    info: [['Das Glasdach der Erde', 'Um die Erde liegt eine Schicht aus Gasen. Sie wirkt wie das Glasdach eines Gewächshauses: Sonnenstrahlen kommen herein, ein Teil der Wärme bleibt drinnen. Ohne diese Schicht wäre die Erde komplett vereist.'],
+           ['Zu viel des Guten', 'Autos, Fabriken und Flugzeuge pusten zusätzlich CO2 in die Luft. Die Gasschicht wird dichter. Dann kann immer weniger Wärme ins Weltall entweichen, und die Erde heizt sich auf.']],
+    qualm: 'Muahaha! Ich habe die Erklär-Karten durcheinandergewirbelt. Jetzt versteht keiner mehr, warum es wärmer wird!',
+    pz: { type: 'order', q: 'Bringt die Karten in die richtige Reihenfolge.',
+      items: ['Sonnenstrahlen kommen durch die Gasschicht.', 'Die Strahlen wärmen die Erde auf.', 'Die Erde gibt Wärme ab.', 'Die Gasschicht hält einen Teil der Wärme fest.', 'Mehr CO2 macht die Schicht dichter. Es wird immer wärmer.'],
+      hint: 'Fangt bei der Sonne an. Ganz am Ende steht das, was wir Menschen zusätzlich machen.' } },
+  { id: 'detektor', letter: 'L', icon: 'radar', col: '#5b6670', title: 'Der CO2-Detektor',
+    info: [['Wo kommt CO2 her?', 'CO2 entsteht, wenn Benzin, Öl, Kohle oder Gas verbrannt werden. Das passiert in Autos, Flugzeugen, Kraftwerken und vielen Heizungen.'],
+           ['Ohne Qualm unterwegs', 'Wer läuft, Rad oder Roller fährt, verbrennt nichts davon. Dabei entsteht fast kein CO2.']],
+    qualm: 'Mein Detektor piept bei allem, was qualmt. Herrlich! Aber ihr findet sicher nicht heraus, was wirklich qualmt …',
+    pz: { type: 'sort', q: 'Sortiert: Was pustet viel CO2 in die Luft, was fast keins?', bins: ['Viel CO2', 'Kaum CO2'],
+      items: [['Elterntaxi zur Schule', 0], ['Mit dem Rad zur Schule', 1], ['Flug nach Mallorca', 0], ['Fußball im Park', 1], ['Kohlekraftwerk', 0], ['Mit dem Roller zur Schule', 1], ['Heizen bei offenem Fenster', 0], ['Zu Fuß zur Schule', 1]],
+      hint: 'Fragt bei jeder Karte: Wird hier Benzin, Öl, Kohle oder Gas verbrannt? Dann gehört sie zu „Viel CO2“.' } },
+  { id: 'tresor', letter: 'A', icon: 'lock', col: '#1b2a26', title: 'Der Zahlen-Tresor',
+    info: [['Die Erde im Durchschnitt', 'Nimmt man alle Orte der Welt zusammen, ist es auf der Erde im Durchschnitt etwa 15 °C warm.'],
+           ['Ein flaches Land', 'Der Inselstaat Tuvalu im Pazifik ist sehr flach. Sein höchster Punkt liegt nur knapp 5 Meter über dem Meer.'],
+           ['Das große Ziel', 'Deutschland will bis zum Jahr 2045 klimaneutral sein. Die ganze Welt will das bis 2050 schaffen.']],
+    qualm: 'Mein Tresor hat drei Zahlen. Die stehen zwar irgendwo hier herum, aber Zahlen lesen ist sooo langweilig, oder?',
+    pz: { type: 'lock', q: 'Knackt den Tresor. Tragt die drei Zahlen ein.',
+      fields: [['Durchschnittstemperatur der Erde in °C', 15], ['Höchster Punkt von Tuvalu in Metern', 5], ['Deutschland klimaneutral bis zum Jahr', 2045]],
+      hint: 'Alle drei Zahlen stehen in den gelben Infokarten. Achtung: Für Deutschland gilt ein anderes Jahr als für die ganze Welt.' } },
+  { id: 'weltreise', letter: 'N', icon: 'globe', col: '#3a86c8', title: 'Weltreise der Folgen',
+    info: [['Wasser steigt', 'In Grönland schmilzt Eis, und der Meeresspiegel steigt. Flache Inseln wie Tuvalu versinken langsam. An der Nordseeküste werden die Deiche erhöht.'],
+           ['Zu trocken, zu nass', 'Im Süden von Madagaskar ist es so trocken, dass zu wenig zu essen wächst. Im Ahrtal fiel im Juli 2021 an einem Tag mehr Regen als sonst in einem Monat.']],
+    qualm: 'Ich habe die Reisetickets vertauscht! Keiner weiß mehr, was wo passiert. Gute Reise, haha!',
+    pz: { type: 'match', q: 'Ordnet jedem Ort zu, was dort passiert.',
+      rows: ['Grönland', 'Tuvalu', 'Nordseeküste', 'Süd-Madagaskar', 'Ahrtal'],
+      opts: ['Das Eis schmilzt.', 'Inseln versinken im Meer.', 'Die Deiche werden erhöht.', 'Es ist zu trocken, es wächst zu wenig.', 'Starkregen und Hochwasser im Juli 2021.'],
+      hint: 'Jeder Satz passt genau zu einem Ort. Fangt mit dem leichtesten an: Wo gibt es viel Eis?' } },
+  { id: 'moor', letter: 'E', icon: 'drop', col: '#2e9b5f', title: 'Sams Moor-Labor',
+    info: [['Der Schwamm', 'Ein nasses Moor besteht aus Torf und Torfmoos. Das Moos saugt Wasser auf wie ein Schwamm. Bei Starkregen laufen Flüsse dann nicht so schnell über.'],
+           ['Die Schatzkiste', 'Im nassen Moor verrotten tote Pflanzen nicht. Ihr CO2 bleibt hunderte Jahre im Boden. Trockene Moore geben es wieder ab. Mit einem Damm aus Holzbrettern wird ein Moor wieder nass.']],
+    qualm: 'Ich habe die wichtigsten Wörter durch meinen Rauch gejagt. Jetzt sind die Buchstaben ganz verdreht. Hust, hust!',
+    pz: { type: 'ana', q: 'Entwirrt die drei Wörter. Tippt die Buchstaben in der richtigen Reihenfolge an.',
+      words: [['MOOR', 'Ein nasser Boden aus Torf'], ['SCHWAMM', 'Saugt Wasser auf'], ['DAMM', 'Macht ein Moor wieder nass']],
+      hint: 'Alle drei Wörter stehen in den Infokarten. Die kleinen grauen Hinweise helfen euch zusätzlich.' } },
+  { id: 'alltag', letter: 'T', icon: 'star', col: '#f6b73c', title: 'Wahr oder Qualm?',
+    info: [['Wer muss was tun?', 'Die großen Entscheidungen trifft die Politik: weniger Kohle, Öl und Gas verbrennen, Moore und Wälder schützen.'],
+           ['Und wir?', 'Jeder kann im Alltag mithelfen: zu Fuß oder mit dem Rad fahren, Energie sparen und anderen erzählen, was er weiß.']],
+    qualm: 'Ich habe ein paar Lügen unter die Klima-Tipps gemischt. Mal sehen, ob ihr auf mich reinfallt!',
+    pz: { type: 'tf', q: 'Wahr oder Qualm? Entscheidet bei jedem Satz.',
+      items: [['Wenn ich zu Fuß zur Schule gehe, spare ich CO2.', 1], ['Wenn ich die Kühlschranktür offen lasse, kühlt das die Erde ab.', 0], ['Licht aus, wenn keiner im Raum ist, spart Energie.', 1],
+        ['Moore trockenlegen ist gut für das Klima.', 0], ['Ein einzelnes Kind kann nichts tun, also ist alles egal.', 0], ['Kinder können anderen erzählen, was sie über das Klima wissen.', 1]],
+      hint: 'Graf Qualm mag alles, was Energie verschwendet, Moore austrocknet oder Leute entmutigt.' } },
+];
+
+// ---------- Zustand
+const fresh = () => ({ screen: 'start', team: '', start: null, end: null, hints: 0, hinted: [], done: [] });
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = (q) => document.querySelector(q);
+const app = $('#app');
+const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+function shuffle(a, avoid) { const b = a.slice(); for (let k = 0; k < 20; k++) { for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } if (!avoid || b.join('|') !== avoid.join('|')) break; } return b; }
+const minsUsed = () => { if (!S.start) return 0; const end = S.end || Date.now(); return (end - S.start) / 60000 + S.hints * HINT_COST; };
+const fmt = (m) => { const s = Math.max(0, Math.round(Math.abs(m) * 60)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const temp = () => S.end ? 1.5 : Math.min(3, 1.2 + 1.8 * minsUsed() / GAME_MIN);
+
+function bar() {
+  const left = GAME_MIN - minsUsed(), t = temp();
+  const slots = WORD.split('').map((_, i) => { const st = ST.find((s) => S.done.includes(s.id) && s.letter === WORD[i]); return `<div class="slot ${st ? 'got' : ''}">${st ? WORD[i] : ''}</div>`; }).join('');
+  return `<div class="bar">
+    <div class="team">${esc(S.team || 'Team')}<small>Klima-Checker</small></div>
+    <div class="thermo" title="Erderwärmung"><span class="small">Erde</span><div class="tube"><div class="fill" style="width:${(t / 3) * 100}%"></div><div class="goal" style="left:50%"></div></div><span class="t" id="tt">+${t.toFixed(1).replace('.', ',')} °C</span></div>
+    <div class="clock ${left < 0 ? 'over' : ''}" id="clk">${left < 0 ? '+' : ''}${fmt(left)}<small>${left < 0 ? 'Nachspielzeit' : 'Restzeit'}</small></div>
+    <div class="slots" aria-label="Gesammelte Buchstaben">${slots}</div></div>`;
+}
+setInterval(() => {
+  if (!S.start || S.end) return;
+  const c = $('#clk'), t = $('#tt'), f = document.querySelector('.thermo .fill');
+  if (!c) return;
+  const left = GAME_MIN - minsUsed();
+  c.className = 'clock' + (left < 0 ? ' over' : '');
+  c.innerHTML = `${left < 0 ? '+' : ''}${fmt(left)}<small>${left < 0 ? 'Nachspielzeit' : 'Restzeit'}</small>`;
+  t.textContent = `+${temp().toFixed(1).replace('.', ',')} °C`; f.style.width = (temp() / 3 * 100) + '%';
+}, 1000);
+
+// ---------- Bildschirme
+function render() {
+  window.scrollTo(0, 0);
+  if (location.hash === '#lehrer') return teacher();
+  if (S.screen === 'start') return start();
+  if (S.screen === 'hub') return hub();
+  if (S.screen === 'final') return finale();
+  if (S.screen === 'win') return win();
+  const st = ST.find((s) => s.id === S.screen); if (st) return station(st);
+  S.screen = 'hub'; render();
+}
+
+function start() {
+  app.innerHTML = `<section class="hero">
+    <div><p class="eyebrow">Digitaler Escape Room · ca. 45 Minuten</p><h1>Mission Planet</h1>
+      <p class="lead">Graf Qualm hat das Thermostat der Erde gekapert und dreht die Hitze immer weiter hoch. Knackt seine sechs Stationen, sammelt das Codewort und dreht die Erde zurück auf 1,5 Grad!</p>
+      <div class="field"><label for="team"><b>Wie heißt euer Team?</b></label><input id="team" maxlength="24" placeholder="z. B. Die Moor-Monster" value="${esc(S.team)}"></div>
+      <div class="row"><button class="btn hot" id="go">Mission starten</button></div>
+      <ul class="rules"><li>Jede Station hat gelbe Infokarten. Lest sie zuerst!</li><li>Für jede gelöste Station bekommt ihr einen Buchstaben.</li><li>Ein Tipp hilft euch, kostet aber ${HINT_COST} Minuten.</li><li>Die Reihenfolge der Stationen ist egal.</li></ul></div>
+    <svg class="scene" viewBox="0 0 320 300" aria-hidden="true">
+      <circle cx="160" cy="170" r="110" fill="#3a86c8"/><path d="M90 120 q30 -30 60 -6 q20 18 -6 40 q-30 22 -54 -6z M178 196 q34 -22 64 4 q10 30 -24 40 q-34 4 -40 -44z M120 230 q20 -6 30 10 q-10 18 -30 -10z" fill="#2e9b5f"/>
+      <circle cx="160" cy="170" r="110" fill="none" stroke="#f2662d" stroke-width="8" stroke-dasharray="14 10"/>
+      <g transform="translate(220 30)"><rect x="0" y="0" width="70" height="120" rx="35" fill="#fff" stroke="#0f3b2e" stroke-width="4"/><rect x="25" y="20" width="20" height="70" rx="10" fill="#fde6e3"/><rect x="25" y="40" width="20" height="50" rx="10" fill="#f2662d"/><circle cx="35" cy="98" r="14" fill="#f2662d"/></g>
+      <g transform="translate(14 20) scale(1.1)">${QUALM.replace('<svg viewBox="0 0 100 100" aria-hidden="true">', '').replace('</svg>', '')}</g>
+    </svg></section>
+    ${S.start ? `<div class="card" style="margin-top:18px"><p>Es gibt schon ein Spiel von <b>${esc(S.team)}</b> auf diesem Gerät.</p><div class="row" style="margin-top:10px"><button class="btn" id="resume">Weiterspielen</button><button class="btn alt" id="reset">Neu anfangen</button></div></div>` : ''}`;
+  $('#go').onclick = () => { const t = $('#team').value.trim(); if (!t) { $('#team').focus(); $('#team').style.borderColor = 'var(--heat)'; return; } S = fresh(); S.team = t; S.start = Date.now(); S.screen = 'hub'; save(); render(); };
+  if (S.start) { $('#resume').onclick = () => { S.screen = S.end ? 'win' : 'hub'; save(); render(); }; $('#reset').onclick = () => { S = fresh(); save(); render(); }; }
+}
+
+function hub() {
+  const all = S.done.length === ST.length;
+  app.innerHTML = bar() + `<section class="hub">
+    <h2>Die Klima-Zentrale</h2>
+    ${all ? say('moosi', 'Moosi', 'Wow, ihr habt alle sechs Buchstaben! Schnell zum Thermostat, bevor Graf Qualm es merkt!')
+          : S.done.length ? say('qualm', 'Graf Qualm', `Pah! ${S.done.length} von 6 Stationen. Das war bestimmt nur Glück!`)
+          : say('moosi', 'Moosi', 'Hallo, ich bin Moosi, ein kleines Stück Moor! Graf Qualm hat sechs Stationen verriegelt. Sucht euch eine aus, ich helfe euch, wenn ihr nicht weiterkommt.')}
+    <div class="grid">${ST.map((s, i) => `<button class="st ${S.done.includes(s.id) ? 'done' : ''}" data-l="${s.letter}" data-id="${s.id}">
+      <span class="ico" style="background:${s.col}">${ICON[s.icon]}</span><span class="n">Station ${i + 1}</span><span class="ti">${esc(s.title)}</span></button>`).join('')}</div>
+    ${all ? `<div class="row" style="margin-top:20px;justify-content:center"><button class="btn hot" id="fin">Zum Thermostat</button></div>` : ''}
+    <p class="small" style="margin-top:22px;text-align:center"><button class="btn alt" id="restart" style="min-height:40px;font-size:.9rem">Spiel zurücksetzen</button></p></section>`;
+  document.querySelectorAll('.st').forEach((b) => b.onclick = () => { S.screen = b.dataset.id; save(); render(); });
+  if (all) $('#fin').onclick = () => { S.screen = 'final'; save(); render(); };
+  let armed = false; $('#restart').onclick = (e) => { if (!armed) { armed = true; e.target.textContent = 'Wirklich alles löschen?'; setTimeout(() => { armed = false; e.target.textContent = 'Spiel zurücksetzen'; }, 3000); return; } S = fresh(); save(); render(); };
+}
+
+// ---------- Rätsel
+const W = {}; // Arbeitszustand der aktuellen Station
+function station(st) {
+  const done = S.done.includes(st.id), pz = st.pz;
+  app.innerHTML = bar() + `<div class="back"><button class="btn alt" id="back">← Zur Zentrale</button></div>
+    <p class="eyebrow">Station ${ST.indexOf(st) + 1}</p><h2>${esc(st.title)}</h2>
+    ${done ? say('moosi', 'Moosi', `Geschafft! Euer Buchstabe ist <b style="display:inline;font-size:1.3rem">${st.letter}</b>.`) : say('qualm', 'Graf Qualm', esc(st.qualm))}
+    <div class="infos">${st.info.map(([h, t]) => `<div class="info"><h3>${esc(h)}</h3>${esc(t)}</div>`).join('')}</div>
+    <div class="card task" id="task"></div>`;
+  $('#back').onclick = () => { S.screen = 'hub'; save(); render(); };
+  if (done) { $('#task').innerHTML = `<p class="fb yes">Diese Station ist gelöst. Sucht euch die nächste aus!</p>`; return; }
+  W.st = st;
+  const T = $('#task');
+  const tail = `<div class="row" style="margin-top:16px"><button class="btn" id="check">Prüfen</button><button class="btn alt" id="tip">Tipp von Moosi (+${HINT_COST} Min.)</button></div><div id="hintbox"></div><div id="fb"></div>`;
+  if (pz.type === 'order') {
+    W.pool = shuffle(pz.items.map((_, i) => i), pz.items.map((_, i) => i)); W.chosen = [];
+    const draw = () => { $('#ord').innerHTML = `<div class="chain">${W.chosen.map((i) => `<button class="opt" data-c="${i}">${esc(pz.items[i])}</button>`).join('')}</div>
+      <div class="pool">${W.pool.filter((i) => !W.chosen.includes(i)).map((i) => `<button class="opt" data-p="${i}">${esc(pz.items[i])}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { W.chosen.push(+b.dataset.p); draw(); });
+      document.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { W.chosen = W.chosen.filter((x) => x !== +b.dataset.c); draw(); }); };
+    T.innerHTML = `<p class="q">${esc(pz.q)}</p><div id="ord"></div>` + tail; draw();
+    W.check = () => W.chosen.length === pz.items.length && W.chosen.every((v, i) => v === i) ? 1 : (W.chosen.length < pz.items.length ? 'Legt erst alle Karten in die Reihe.' : 0);
+  } else if (pz.type === 'sort') {
+    W.sel = {}; const order = shuffle(pz.items.map((_, i) => i));
+    T.innerHTML = `<p class="q">${esc(pz.q)}</p>${order.map((i) => `<div class="sortrow"><span>${esc(pz.items[i][0])}</span><div class="seg">
+      <button class="a" data-i="${i}" data-v="0">${esc(pz.bins[0])}</button><button class="b" data-i="${i}" data-v="1">${esc(pz.bins[1])}</button></div></div>`).join('')}` + tail;
+    document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { W.sel[b.dataset.i] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
+    W.check = () => Object.keys(W.sel).length < pz.items.length ? 'Entscheidet erst bei allen Karten.' : (pz.items.every((it, i) => W.sel[i] === it[1]) ? 1 : 0);
+  } else if (pz.type === 'tf') {
+    W.sel = {};
+    T.innerHTML = `<p class="q">${esc(pz.q)}</p>${pz.items.map((it, i) => `<div class="tfrow"><span>${esc(it[0])}</span><div class="seg">
+      <button class="b" data-i="${i}" data-v="1">Wahr</button><button class="a" data-i="${i}" data-v="0">Qualm</button></div></div>`).join('')}` + tail;
+    document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { W.sel[b.dataset.i] = +b.dataset.v; b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
+    W.check = () => Object.keys(W.sel).length < pz.items.length ? 'Entscheidet erst bei allen Sätzen.' : (pz.items.every((it, i) => W.sel[i] === it[1]) ? 1 : 0);
+  } else if (pz.type === 'lock') {
+    T.innerHTML = `<p class="q">${esc(pz.q)}</p><div class="lock">${pz.fields.map((f, i) => `<label for="l${i}"><span>${esc(f[0])}</span><input id="l${i}" inputmode="numeric" maxlength="4" autocomplete="off"></label>`).join('')}</div>` + tail;
+    W.check = () => pz.fields.every((f, i) => parseInt($('#l' + i).value, 10) === f[1]) ? 1 : 0;
+  } else if (pz.type === 'match') {
+    const opts = shuffle(pz.opts.map((_, i) => i));
+    T.innerHTML = `<p class="q">${esc(pz.q)}</p>${pz.rows.map((r, i) => `<div class="matchrow"><b>${esc(r)}</b><select id="m${i}"><option value="">Bitte wählen …</option>${opts.map((o) => `<option value="${o}">${esc(pz.opts[o])}</option>`).join('')}</select></div>`).join('')}` + tail;
+    W.check = () => pz.rows.some((_, i) => $('#m' + i).value === '') ? 'Wählt erst bei allen Orten etwas aus.' : (pz.rows.every((_, i) => +$('#m' + i).value === i) ? 1 : 0);
+  } else if (pz.type === 'ana') {
+    W.words = pz.words.map(([w]) => ({ w, tiles: shuffle(w.split('').map((c, i) => [c, i]), w.split('').map((c, i) => [c, i])), built: [] }));
+    const draw = () => { $('#ana').innerHTML = W.words.map((o, k) => `<div class="ana"><span class="scr">${o.tiles.map((t) => t[0]).join('')}</span> <span class="small">· ${esc(pz.words[k][1])}</span>
+      <div class="built">${o.built.map((ti) => `<button class="tile" data-k="${k}" data-b="${ti}">${o.tiles[ti][0]}</button>`).join('')}</div>
+      <div class="tiles">${o.tiles.map((t, ti) => `<button class="tile ${o.built.includes(ti) ? 'used' : ''}" data-k="${k}" data-t="${ti}">${t[0]}</button>`).join('')}</div></div>`).join('');
+      document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { const o = W.words[+b.dataset.k]; if (!o.built.includes(+b.dataset.t)) { o.built.push(+b.dataset.t); draw(); } });
+      document.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => { const o = W.words[+b.dataset.k]; o.built = o.built.filter((x) => x !== +b.dataset.b); draw(); }); };
+    T.innerHTML = `<p class="q">${esc(pz.q)}</p><div id="ana"></div>` + tail; draw();
+    W.check = () => W.words.every((o) => o.built.map((ti) => o.tiles[ti][0]).join('') === o.w) ? 1 : 0;
+  }
+  $('#tip').onclick = () => { if (!S.hinted.includes(st.id)) { S.hints++; S.hinted.push(st.id); save(); } $('#hintbox').innerHTML = `<div class="hint">${say('moosi', 'Moosi flüstert:', esc(pz.hint)).replace('class="say moosi"', 'class="say moosi" style="margin:0"')}</div>`; $('#tip').disabled = true; };
+  if (S.hinted.includes(st.id)) $('#tip').click();
+  $('#check').onclick = () => {
+    const r = W.check(); const fb = $('#fb');
+    if (r === 1) {
+      S.done.push(st.id); save();
+      fb.innerHTML = `<div class="fb yes">Richtig! Graf Qualm hustet vor Wut. Euer Buchstabe: <b style="font-size:1.4rem">${st.letter}</b></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="next">Zurück zur Zentrale</button></div>`;
+      document.querySelector('.bar').outerHTML = bar(); confetti(40);
+      $('#check').disabled = true; $('#tip').disabled = true; $('#next').onclick = () => { S.screen = 'hub'; save(); render(); };
+    } else {
+      fb.innerHTML = ''; void fb.offsetWidth;
+      fb.innerHTML = `<div class="fb no">${typeof r === 'string' ? esc(r) : 'Hust, hust … das stimmt noch nicht! Lest die Infokarten noch einmal oder fragt Moosi.'}</div>`;
+    }
+  };
+}
+
+function finale() {
+  W.fin = []; W.letters = shuffle(WORD.split('').map((c, i) => [c, i]), WORD.split('').map((c, i) => [c, i]));
+  const draw = () => {
+    app.innerHTML = bar() + `<div class="back"><button class="btn alt" id="back">← Zur Zentrale</button></div><h2>Das Erd-Thermostat</h2>
+      ${say('qualm', 'Graf Qualm', 'Nein! Ihr habt alle Buchstaben?! Aber das Codewort kennt ihr trotzdem nicht. Es ist das, was wir alle retten wollen …')}
+      <div class="card task"><p class="q">Bringt die sechs Buchstaben in die richtige Reihenfolge.</p>
+      <div class="built" style="justify-content:center">${W.fin.map((ti) => `<button class="tile" data-b="${ti}">${W.letters[ti][0]}</button>`).join('')}</div>
+      <div class="tiles" style="justify-content:center">${W.letters.map((t, ti) => `<button class="tile ${W.fin.includes(ti) ? 'used' : ''}" data-t="${ti}">${t[0]}</button>`).join('')}</div>
+      <div class="row" style="margin-top:16px;justify-content:center"><button class="btn hot" id="unlock">Thermostat entsperren</button></div><div id="fb"></div></div>`;
+    $('#back').onclick = () => { S.screen = 'hub'; save(); render(); };
+    document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { if (!W.fin.includes(+b.dataset.t)) { W.fin.push(+b.dataset.t); draw(); } });
+    document.querySelectorAll('[data-b]').forEach((b) => b.onclick = () => { W.fin = W.fin.filter((x) => x !== +b.dataset.b); draw(); });
+    $('#unlock').onclick = () => {
+      const w = W.fin.map((ti) => W.letters[ti][0]).join('');
+      if (w === WORD) { S.end = Date.now(); S.screen = 'win'; save(); render(); confetti(160); }
+      else { const fb = $('#fb'); fb.innerHTML = `<div class="fb no">Das Thermostat piept böse. Tipp: Es ist ein anderes Wort für unsere Erde, auf Englisch und Deutsch gleich.</div>`; }
+    };
+  };
+  draw();
+}
+
+function win() {
+  const used = minsUsed();
+  app.innerHTML = bar() + `<section class="win">
+    <svg class="dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="#fff" stroke="#0f3b2e" stroke-width="6"/>
+      <path d="M30 130 A75 75 0 0 1 170 130" fill="none" stroke="#f3dfae" stroke-width="16" stroke-linecap="round"/>
+      <path d="M30 130 A75 75 0 0 1 100 25" fill="none" stroke="#2e9b5f" stroke-width="16" stroke-linecap="round"/>
+      <g id="needle" style="transform-origin:100px 100px;transition:transform 2.5s cubic-bezier(.2,.8,.2,1);transform:rotate(70deg)"><path d="M100 100 L100 32" stroke="#0f3b2e" stroke-width="6" stroke-linecap="round"/></g>
+      <circle cx="100" cy="100" r="10" fill="#0f3b2e"/><text x="100" y="160" text-anchor="middle" font-family="Saira, Arial" font-weight="800" font-size="30" fill="#2e9b5f">1,5 °C</text></svg>
+    <p class="big">Mission geschafft!</p>
+    ${say('qualm', 'Graf Qualm', 'Pfui! Frische Luft! Ich verziehe mich … aber ich komme wieder, wenn ihr euer Wissen vergesst!')}
+    <div class="cert"><p class="eyebrow">Urkunde</p><h2 style="margin:6px 0">${esc(S.team)}</h2><p>hat Graf Qualm besiegt und das Thermostat der Erde zurück auf 1,5 Grad gedreht.</p>
+      <div class="stats"><div>Zeit<b>${fmt(used)}</b></div><div>Tipps<b>${S.hints}</b></div><div>Stationen<b>6/6</b></div></div>
+      <p class="small" style="margin-top:12px">${used <= GAME_MIN ? 'In der Zeit geschafft. Ihr seid echte Klima-Checker!' : 'Mit Nachspielzeit geschafft. Klimaschützer geben eben nicht auf!'}</p></div>
+    ${say('moosi', 'Moosi', 'Danke! Und denkt dran: Das Thermostat im echten Leben dreht ihr jeden Tag ein kleines Stück mit – zu Fuß, mit dem Rad und mit nassen Mooren.')}
+    <p class="small">Macht ein Bildschirmfoto von eurer Urkunde.</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn alt" id="again">Neues Spiel</button></div></section>`;
+  setTimeout(() => { const n = document.getElementById('needle'); if (n) n.style.transform = 'rotate(-20deg)'; }, 300);
+  let armed = false; $('#again').onclick = (e) => { if (!armed) { armed = true; e.target.textContent = 'Wirklich neu anfangen?'; setTimeout(() => { armed = false; e.target.textContent = 'Neues Spiel'; }, 3000); return; } S = fresh(); save(); render(); };
+}
+
+function teacher() {
+  const sol = (s) => { const p = s.pz;
+    if (p.type === 'order') return p.items.map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>');
+    if (p.type === 'sort') return p.bins.map((b, k) => `<b>${esc(b)}:</b> ` + p.items.filter((it) => it[1] === k).map((it) => esc(it[0])).join(', ')).join('<br>');
+    if (p.type === 'tf') return p.items.map((it) => `${it[1] ? 'Wahr' : 'Qualm'}: ${esc(it[0])}`).join('<br>');
+    if (p.type === 'lock') return p.fields.map((f) => `${esc(f[0])}: <b>${f[1]}</b>`).join('<br>');
+    if (p.type === 'match') return p.rows.map((r, i) => `${esc(r)} – ${esc(p.opts[i])}`).join('<br>');
+    if (p.type === 'ana') return p.words.map((w) => `<b>${w[0]}</b>`).join(', ');
+  };
+  app.innerHTML = `<section class="teacher" style="padding-top:24px"><p class="eyebrow">Für die Lehrkraft</p><h2>Lösungen: Mission Planet</h2>
+    <p style="margin:10px 0 16px">Codewort: <b>${WORD}</b>. Die Stationen sind in beliebiger Reihenfolge spielbar. Ein Tipp kostet ${HINT_COST} Minuten. Nach ${GAME_MIN} Minuten läuft die Uhr als Nachspielzeit weiter.</p>
+    <table><tr><th>Station</th><th>Buchstabe</th><th>Lösung</th></tr>${ST.map((s, i) => `<tr><td>${i + 1}. ${esc(s.title)}</td><td><b>${s.letter}</b></td><td>${sol(s)}</td></tr>`).join('')}</table>
+    <p style="margin-top:18px"><a href="#" id="toGame">Zurück zum Spiel</a></p></section>`;
+  $('#toGame').onclick = (e) => { e.preventDefault(); history.replaceState(null, '', location.pathname); render(); };
+}
+
+function confetti(n) {
+  const box = $('#confetti'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#2e9b5f', '#f6b73c', '#3a86c8', '#f2662d', '#7cd6a0'];
+  for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + 'vw'; e.style.background = cols[i % cols.length];
+    e.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; e.style.animationDelay = Math.random() * .4 + 's'; box.appendChild(e); setTimeout(() => e.remove(), 4000); }
+}
+
+window.addEventListener('hashchange', render);
+render();
+}
+</script>
+</body>
+</html>
