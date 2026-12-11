@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klausurtimer</title>
+<style>
+:root{--bg1:#e3f2fb;--bg2:#f5eef4;--ink:#16303f;--muted:#5d7380;--line:#d3e6e4;--green:#3fae4f;--yellow:#f2b632;--red:#e5484d;--dark:#2a2d36;--bar:var(--green)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--ink);min-height:100vh;transition:background .6s}
+body.warn{--bar:var(--yellow);--bg1:#fff6dc;--bg2:#fdf0e3}
+body.crit{--bar:var(--red);--bg1:#fde6e6;--bg2:#fbe9ef}
+body.done{--bar:var(--dark);--bg1:#e6e9ee;--bg2:#eef0f4}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 30px;min-height:100vh;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px}
+h1{font-size:22px;margin:0 0 4px}
+.setup{display:grid;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:9px 16px;font-weight:650;font-size:16px}
+.btn.on,.btn.primary{background:var(--dark);color:#fff;border-color:var(--dark)}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:600}
+input{font:inherit;font-size:20px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;color:var(--ink);width:150px}
+input[type=number]{width:120px}
+.hint{font-size:14px;color:var(--muted)}
+
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:28px 24px;text-align:center}
+.stage .title{font-size:clamp(16px,2.4vw,26px);font-weight:700;color:var(--muted);min-height:1.3em}
+.time{font-size:clamp(64px,17vw,220px);font-weight:850;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sub{font-size:clamp(15px,2vw,22px);color:var(--muted);font-weight:600}
+.bar{position:relative;height:clamp(28px,5vw,56px);background:#e8eef1;border-radius:99px;overflow:hidden;border:2px solid var(--line)}
+.fill{height:100%;width:0;background:var(--bar);border-radius:99px;transition:width .5s linear,background .6s}
+.pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(14px,2.2vw,26px);color:var(--ink);text-shadow:0 0 6px #fff,0 0 3px #fff}
+.marks{display:flex;justify-content:space-between;font-size:clamp(13px,1.8vw,20px);color:var(--muted);font-weight:650;margin-top:-6px}
+.quote{font-size:clamp(18px,3vw,36px);font-weight:700;line-height:1.3;min-height:2.7em;display:flex;align-items:center;justify-content:center;transition:opacity .8s;padding:0 8px}
+.quote.fade{opacity:0}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+body.fs .setup,body.fs .ctl.hideable{display:none}
+body.fs .wrap{padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card setup" id="setup">
+    <div>
+      <h1>⏱️ Klausurtimer</h1>
+      <div class="hint">Dauer in Minuten eingeben <em>oder</em> Start- und Endzeit festlegen.</div>
+    </div>
+    <div class="tabs">
+      <button class="btn on" id="tabDur">Dauer in Minuten</button>
+      <button class="btn" id="tabClock">Start &amp; Ende (Uhrzeit)</button>
+    </div>
+    <div class="row" id="rowDur">
+      <label>Klausurdauer (Min.)<input type="number" id="minutes" min="1" max="600" value="90"></label>
+    </div>
+    <div class="row" id="rowClock" hidden>
+      <label>Start<input type="time" id="tStart"></label>
+      <label>Ende<input type="time" id="tEnd"></label>
+    </div>
+    <div class="row">
+      <label>Titel (optional)<input type="text" id="title" placeholder="z. B. Erdkunde EF" style="width:260px"></label>
+      <button class="btn primary" id="go">▶ Start</button>
+    </div>
+  </div>
+
+  <div class="card stage" id="stage">
+    <div class="title" id="ttl">Bereit</div>
+    <div class="time" id="time">--:--</div>
+    <div class="sub" id="sub">Zeit eingeben und auf Start drücken.</div>
+    <div>
+      <div class="bar"><div class="fill" id="fill"></div><div class="pct" id="pct">0 %</div></div>
+      <div class="marks"><span id="mStart">Start</span><span id="mNow"></span><span id="mEnd">Ende</span></div>
+    </div>
+    <div class="quote" id="quote"></div>
+    <div class="ctl hideable">
+      <button class="btn" id="plus5">+5 Min.</button>
+      <button class="btn" id="pause">⏸ Pause</button>
+      <button class="btn" id="reset">⟲ Zurücksetzen</button>
+    </div>
+    <div class="ctl"><button class="btn" id="fs">⛶ Vollbild</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var QUOTES = [
+    "Ruhig bleiben – du hast das gelernt.",
+    "Erst lesen, dann schreiben.",
+    "Ein Schritt nach dem anderen.",
+    "Tief durchatmen. Du schaffst das.",
+    "Leichte Aufgaben zuerst – das gibt Schwung.",
+    "Kein Blackout: Notiere Stichwörter, der Rest kommt.",
+    "Jede Zeile bringt dich näher ans Ziel.",
+    "Du weißt mehr, als du denkst.",
+    "Lies die Aufgabenstellung genau – jedes Wort zählt.",
+    "Fehler sind erlaubt. Aufgeben nicht.",
+    "Trink einen Schluck Wasser, sortiere deine Gedanken.",
+    "Struktur schlägt Hektik.",
+    "Nicht perfekt, sondern fertig – dann verbessern.",
+    "Bleib bei dir und deiner Klausur.",
+    "Plane die letzten Minuten zum Korrekturlesen ein.",
+    "Stark begonnen, stark beenden!",
+    "Du bist gut vorbereitet. Vertrau dir.",
+    "Hänge nicht an einer Aufgabe fest – springe weiter und komm zurück.",
+    "Kleine Skizzen und Stichpunkte helfen beim Denken.",
+    "Konzentration ist wie ein Muskel – du trainierst ihn gerade."
+  ];
+  var $ = function(id){return document.getElementById(id)};
+  var mode = 'dur', S = null, qi = Math.floor(Math.random()*QUOTES.length), qTimer = null;
+  var KEY = 'klausurtimer.v1';
+
+  function pad(n){return n<10?'0'+n:''+n}
+  function hhmm(ts){var d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
+  function fmt(ms){
+    var s=Math.max(0,Math.ceil(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+    return (h>0? h+':'+pad(m):pad(m)) + ':' + pad(x);
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+
+  function setMode(m){
+    mode=m;
+    $('tabDur').classList.toggle('on',m==='dur');
+    $('tabClock').classList.toggle('on',m==='clock');
+    $('rowDur').hidden = m!=='dur';
+    $('rowClock').hidden = m!=='clock';
+  }
+  $('tabDur').onclick=function(){setMode('dur')};
+  $('tabClock').onclick=function(){setMode('clock')};
+
+  function todayAt(hm){
+    var p=hm.split(':'), d=new Date(); d.setHours(+p[0],+p[1],0,0); return d.getTime();
+  }
+
+  $('go').onclick=function(){
+    var now=Date.now(), start, end;
+    if(mode==='dur'){
+      var min=parseFloat($('minutes').value);
+      if(!(min>0)){alert('Bitte eine Dauer in Minuten eingeben.');return}
+      start=now; end=now+min*60000;
+    } else {
+      if(!$('tStart').value||!$('tEnd').value){alert('Bitte Start- und Endzeit eingeben.');return}
+      start=todayAt($('tStart').value); end=todayAt($('tEnd').value);
+      if(end<=start) end+=86400000;
+      if(end<=now){alert('Die Endzeit liegt schon in der Vergangenheit.');return}
+    }
+    S={start:start,end:end,title:$('title').value.trim(),pausedAt:null};
+    save(); render(true);
+  };
+
+  $('plus5').onclick=function(){ if(!S)return; S.end+=5*60000; save(); render(); };
+  $('pause').onclick=function(){
+    if(!S)return;
+    if(S.pausedAt){ var d=Date.now()-S.pausedAt; S.start+=d; S.end+=d; S.pausedAt=null; }
+    else if(Date.now()<S.end){ S.pausedAt=Date.now(); }
+    save(); render();
+  };
+  $('reset').onclick=function(){
+    if(S && !confirm('Timer wirklich zurücksetzen?'))return;
+    S=null; try{localStorage.removeItem(KEY)}catch(e){}
+    document.body.className=''; render();
+  };
+  $('fs').onclick=function(){
+    var on=!document.body.classList.contains('fs');
+    document.body.classList.toggle('fs',on);
+    var el=document.documentElement;
+    if(on&&el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    else if(!on&&document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen();
+    $('fs').textContent = on ? '✕ Vollbild beenden' : '⛶ Vollbild';
+  };
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement && document.body.classList.contains('fs')){
+      document.body.classList.remove('fs'); $('fs').textContent='⛶ Vollbild';
+    }
+  });
+
+  function showQuote(){
+    var q=$('quote'); q.classList.add('fade');
+    setTimeout(function(){ qi=(qi+1)%QUOTES.length; q.textContent=QUOTES[qi]; q.classList.remove('fade'); },800);
+  }
+  function startQuotes(){
+    if(qTimer) return;
+    $('quote').textContent=QUOTES[qi];
+    qTimer=setInterval(showQuote,25000);
+  }
+
+  function render(first){
+    var b=document.body;
+    if(!S){
+      $('ttl').textContent='Bereit'; $('time').textContent='--:--';
+      $('sub').textContent='Zeit eingeben und auf Start drücken.';
+      $('fill').style.width='0'; $('pct').textContent='0 %';
+      $('mStart').textContent='Start'; $('mEnd').textContent='Ende'; $('mNow').textContent='';
+      $('quote').textContent=QUOTES[qi]; $('setup').hidden=false; b.classList.remove('fs');
+      document.title='Klausurtimer'; return;
+    }
+    $('setup').hidden = false;
+    var now = S.pausedAt || Date.now();
+    var total=S.end-S.start, left=S.end-now, notStarted=now<S.start;
+    var done=left<=0;
+    var pct = notStarted?0:Math.min(100,Math.max(0,(now-S.start)/total*100));
+    $('ttl').textContent = (S.title||'Klausur') + (S.pausedAt?' – ⏸ pausiert':'');
+    $('mStart').textContent=hhmm(S.start); $('mEnd').textContent=hhmm(S.end);
+    $('mNow').textContent='Jetzt: '+hhmm(Date.now());
+    $('fill').style.width=pct+'%'; $('pct').textContent=Math.floor(pct)+' %';
+    b.classList.remove('warn','crit','done');
+    if(notStarted){
+      $('time').textContent=fmt(S.start-now);
+      $('sub').textContent='Beginn um '+hhmm(S.start)+' Uhr';
+    } else if(done){
+      $('time').textContent='00:00'; b.classList.add('done');
+      $('sub').textContent='Zeit abgelaufen – Stifte weg, Abgabe!';
+      $('quote').textContent='Geschafft! Gut gemacht. 🎉';
+      if(qTimer){clearInterval(qTimer);qTimer=null}
+    } else {
+      $('time').textContent=fmt(left);
+      var mins=left/60000;
+      if(mins<=5) b.classList.add('crit'); else if(mins<=15) b.classList.add('warn');
+      $('sub').textContent='Ende um '+hhmm(S.end)+' Uhr · noch '+Math.ceil(mins)+' Min.';
+      startQuotes();
+    }
+    document.title=(done?'Ende':fmt(notStarted?S.start-now:left))+' – Klausurtimer';
+  }
+
+  // Standardwerte für Uhrzeitmodus: nächste volle Stunde
+  (function(){var d=new Date();$('tStart').value=pad(d.getHours())+':'+pad(d.getMinutes());d.setMinutes(d.getMinutes()+90);$('tEnd').value=pad(d.getHours())+':'+pad(d.getMinutes());})();
+
+  // URL-Parameter: ?min=90&titel=Erdkunde  (Dauer startet beim Klick auf Start)
+  var q=new URLSearchParams(location.search);
+  if(q.get('min')) $('minutes').value=q.get('min');
+  if(q.get('titel')) $('title').value=q.get('titel');
+
+  S=load();
+  if(S && S.end < Date.now()-3600000) S=null; // alte Klausur (>1 h her) verwerfen
+  render();
+  startQuotes();
+  setInterval(function(){ if(S) render(); },500);
+})();
+</script>
+</body>
+</html>
