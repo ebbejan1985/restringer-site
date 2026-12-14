@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klima-Mystery Klasse 5</title>
+<meta name="claude:search" content="Ein digitales Mystery für Klasse 5 zum Thema Klimawandel und Hochwasser, gemacht fürs iPad. Gruppen verschieben Infokarten auf einer Pinnwand, verbinden sie mit roten Fäden und Pfeilen und schreiben eine Antwort auf die Leitfrage. Es erinnert an eine Ermittlerwand aus dem Krimi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, für 10-Jährige; wenig Text, große Ziele
+   IDEA: Ermittlerwand – Pinnwand aus Kork, Karten mit Nadeln, roter Faden
+   PICTURE: die Pinnwand selbst, gleich unter Titel und Leitfrage
+   COLOUR and TYPE: Kork dominant, weiße Karten, Rot als Faden; Baloo 2 + Andika
+   LAYOUT: Kopf mit Leitfrage, Werkzeugleiste, Wand (scrollbar), Antwortfeld */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e8,#17130f);--ink:light-dark(#1f1a14,#f1ebe2);--soft:light-dark(#6b5e4e,#b8ab98);--cork:light-dark(#c4965f,#4a3725);--cork2:light-dark(#b78750,#3f2f20);--card:light-dark(#fff,#2a241e);--red:light-dark(#d32626,#ff5d5d);--line:light-dark(#e3d8c6,#3b3229);--blue:#2563a8;--orange:#c8650f;--teal:#0f8278}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Andika,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,textarea{font:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{padding:20px max(4vw,16px) 12px;display:grid;gap:8px;max-width:1240px;margin:0 auto}
+.head h1{font-size:clamp(30px,4vw,44px)}
+.q{font-size:clamp(19px,2.2vw,23px);font-weight:700;max-width:60ch}
+.how{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:15px}
+.how b{color:var(--ink)}
+</style>
+<header class="head">
+  <h1>Schlamm im Wohnzimmer</h1>
+  <p class="q" style="margin:0">Warum stand bei Elli im Ahrtal das ganze Haus voller Schlamm – und was haben Autos, Fabriken und Moore damit zu tun?</p>
+  <ul class="how">
+    <li><b>1</b> Lest alle Karten laut vor.</li>
+    <li><b>2</b> Schiebt zusammen, was zusammengehört.</li>
+    <li><b>3</b> Verbindet mit Pfeilen.</li>
+    <li><b>4</b> Schreibt eure Antwort.</li>
+  </ul>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:4px}
+.sp{flex:1}
+.hint{color:var(--soft);font-size:15px;width:100%;margin:0}
+#arrowTools{display:none;gap:6px;flex-wrap:wrap;align-items:center}
+#arrowTools.on{display:flex}
+#reset.warn{background:var(--red);color:#fff;border-color:var(--red)}
+</style>
+<nav class="bar" aria-label="Werkzeuge"><div>
+  <div class="seg" role="group" aria-label="Modus">
+    <button id="mMove" aria-pressed="true">Verschieben</button>
+    <button id="mLink" aria-pressed="false">Pfeil ziehen</button>
+  </div>
+  <button id="profi" aria-pressed="true">Profi-Karten an</button>
+  <div id="arrowTools" role="group" aria-label="Pfeil bearbeiten">
+    <span style="font-size:15px">Pfeil:</span>
+    <button data-l="führt zu">führt zu</button>
+    <button data-l="deshalb">deshalb</button>
+    <button data-l="aber">aber</button>
+    <button data-l="">ohne Wort</button>
+    <button id="delArrow">Pfeil löschen</button>
+  </div>
+  <span class="sp"></span>
+  <button id="reset">Neu anfangen</button>
+  <p class="hint" id="hint">Ziehe die Karten mit dem Finger an die richtige Stelle.</p>
+</div></nav>
+
+<style>
+.wrap{max-width:1240px;margin:12px auto 0;padding:0 max(4vw,16px)}
+.scroller{overflow:auto;border-radius:18px;box-shadow:inset 0 0 0 6px light-dark(#8a6236,#2b1f14),0 10px 30px #0003;-webkit-overflow-scrolling:touch}
+.board{position:relative;width:1240px;height:900px;background:radial-gradient(circle at 20% 30%,#ffffff14 0 2px,transparent 3px) 0 0/23px 19px,radial-gradient(circle at 70% 60%,#00000018 0 2px,transparent 3px) 0 0/17px 21px,linear-gradient(135deg,var(--cork),var(--cork2));touch-action:pan-x pan-y}
+.side{position:absolute;right:16px;top:16px;bottom:16px;width:210px;border:3px dashed #ffffff80;border-radius:14px;color:#fff;font-family:"Baloo 2",sans-serif;font-size:18px;text-align:center;padding-top:10px;pointer-events:none;text-shadow:0 1px 2px #0006}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lines .vis{stroke:var(--red);stroke-width:4;fill:none;stroke-linecap:round}
+.lines .hit{stroke:transparent;stroke-width:26;fill:none;pointer-events:stroke;cursor:pointer}
+.lines .sel .vis{stroke:var(--ink);stroke-width:5}
+.lines text{font:700 15px Andika,sans-serif;fill:var(--ink)}
+.lines rect{fill:var(--card)}
+.card{position:absolute;width:186px;padding:22px 12px 12px;background:var(--card);border-radius:10px;box-shadow:0 2px 0 #0002,0 8px 16px #0003;font-size:15px;line-height:1.35;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;z-index:2}
+.card::before{content:"";position:absolute;top:7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9b9b,var(--red) 60%,#7a0d0d);box-shadow:0 2px 3px #0005}
+.card .tag{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.card[data-c=p] .tag{color:var(--blue)}.card[data-c=k] .tag{color:var(--orange)}.card[data-c=e] .tag{color:var(--teal)}
+.card[data-c=p]{border-bottom:5px solid var(--blue)}.card[data-c=k]{border-bottom:5px solid var(--orange)}.card[data-c=e]{border-bottom:5px solid var(--teal)}
+.card .pro{float:right;font-size:13px;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 6px}
+.card.drag{cursor:grabbing;z-index:4;box-shadow:0 4px 0 #0002,0 18px 30px #0004;transform:rotate(-1.5deg)}
+.card.pick{outline:4px solid var(--red);outline-offset:3px}
+.card[hidden]{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft);margin:8px 2px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+<main class="wrap">
+  <div class="scroller"><div class="board" id="board">
+    <div class="side">Unwichtig?<br>Hierhin schieben</div>
+    <svg class="lines" id="lines" aria-hidden="true"><defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+      <marker id="ahs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+    </defs><g id="g"></g></svg>
+  </div></div>
+  <div class="legend"><span><i style="background:var(--orange)"></i>Luft und Klima</span><span><i style="background:var(--teal)"></i>Ahrtal</span><span><i style="background:var(--blue)"></i>Moore und Lösungen</span></div>
+</main>
+
+<style>
+.ans{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 40px;display:grid;gap:10px}
+.ans h2{font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:15px;min-height:44px;border-style:dashed}
+textarea{width:100%;min-height:150px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px}
+.foot{color:var(--soft);font-size:14px;margin:0}
+</style>
+<section class="ans">
+  <h2>Unsere Antwort</h2>
+  <div class="chips" id="chips">
+    <button>Autos und Fabriken …</button>
+    <button>Dabei entsteht …</button>
+    <button>Das CO2 sorgt dafür, dass …</button>
+    <button>Warme Luft …</button>
+    <button>Deshalb …</button>
+    <button>Helfen kann …</button>
+  </div>
+  <label for="answer" class="foot">Tippt auf einen Satzanfang oder schreibt selbst.</label>
+  <textarea id="answer" placeholder="Bei Elli stand das Haus voller Schlamm, weil …"></textarea>
+  <p class="foot">Fertig? Macht ein Bildschirmfoto von eurer Wand und eurer Antwort. Die Karten stammen aus dem Film „Checker Tobi – Der Klimakrisen-Check“. Das Hochwasser im Ahrtal im Juli 2021 ist echt. Alles bleibt nur auf diesem iPad gespeichert.</p>
+</section>
+
+<script>
+{
+const CARDS=[
+ ["k1","k","Luft und Klima","Autos, Flugzeuge und Fabriken verbrennen Benzin, Öl, Kohle und Gas. Dabei entsteht das Gas CO2."],
+ ["k2","k","Luft und Klima","Die Erde ist von einer Schicht aus Gasen umgeben. Sie wirkt wie das Glasdach eines Gewächshauses."],
+ ["k3","k","Luft und Klima","Je mehr CO2 in der Luft ist, desto weniger Wärme kann ins Weltall entweichen. Die Erde wird wärmer."],
+ ["k4","k","Luft und Klima","Ohne die Gasschicht wäre die Erde komplett vereist. Ein bisschen Treibhauseffekt brauchen wir also."],
+ ["k5","k","Luft und Klima","Warme Luft kann mehr Wasser speichern als kalte. Pro Grad sind es etwa 7 Prozent mehr.",1],
+ ["k6","k","Luft und Klima","Wenn sehr viel Wasser auf einmal aus den Wolken fällt, nennt man das Starkregen."],
+ ["k7","k","Luft und Klima","Ein einzelnes Auto macht kein Hochwasser. Aber die Abgase von Millionen Autos und Fabriken zusammen verändern das Klima.",1],
+ ["e1","e","Ahrtal","Im Juli 2021 fiel im Ahrtal an einem Tag mehr Regen als sonst in einem ganzen Monat."],
+ ["e2","e","Ahrtal","Die Ahr stieg weit über Kopfhöhe. Die Strömung riss die alte Steinbrücke ein."],
+ ["e3","e","Ahrtal","Elli war damals 13 Jahre alt. Ihre Familie floh auf den Dachboden und übernachtete dort."],
+ ["e4","e","Ahrtal","Am nächsten Morgen stand das ganze Haus voller Schlamm."],
+ ["e5","e","Ahrtal","Nachbarn halfen mit Essen und einer Wohnung. Nach 6 Monaten konnte Ellis Familie wieder einziehen."],
+ ["m1","p","Moore und Lösungen","Viele Moore wurden früher trockengelegt, um Torf als Brennstoff abzubauen."],
+ ["m2","p","Moore und Lösungen","Ein nasses Moor saugt Regen auf wie ein Schwamm. So steigen Flüsse bei Starkregen langsamer."],
+ ["m3","p","Moore und Lösungen","Trockene Moore geben ihr gespeichertes CO2 wieder an die Luft ab.",1],
+ ["m4","p","Moore und Lösungen","Mit Dämmen aus Holzbrettern kann man Moore wieder nass machen."],
+ ["m5","p","Moore und Lösungen","Tobi war für seinen dritten Kinofilm in Madagaskar."]
+];
+const ORDER=["e4","k3","m2","e1","k6","m5","k1","e3","m3","k5","e2","m1","k2","k7","e5","m4","k4"];
+const KEY="klima-mystery-5b-v2";
+const board=document.getElementById("board"),g=document.getElementById("g");
+let st={pos:{},arrows:[],ans:"",profi:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.pos)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+function home(id){const i=ORDER.indexOf(id),c=i%5,r=Math.floor(i/5);return[18+c*196+(r%2?10:0),18+r*190+(c%2?18:0)]}
+const els={};
+const esc=s=>s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+for(const [id,c,tag,txt,pro] of CARDS){
+  const d=document.createElement("div");d.className="card";d.dataset.c=c;d.dataset.id=id;
+  d.innerHTML=`<span class="tag">${esc(tag)}${pro?'<span class="pro">Profi</span>':""}</span>${esc(txt)}`;
+  if(pro)d.dataset.pro="1";
+  board.appendChild(d);els[id]=d;
+}
+function place(){for(const id in els){const p=st.pos[id]||home(id);els[id].style.left=p[0]+"px";els[id].style.top=p[1]+"px";els[id].hidden=!st.profi&&els[id].dataset.pro==="1"}draw()}
+let mode="move",pick=null,sel=-1;
+function edge(a,b,w,h){const dx=b[0]-a[0],dy=b[1]-a[1];if(!dx&&!dy)return a;const s=1/Math.max(Math.abs(dx)/(w/2+8),Math.abs(dy)/(h/2+8));return[a[0]+dx*s,a[1]+dy*s]}
+function ctr(id){const e=els[id];return[e.offsetLeft+e.offsetWidth/2,e.offsetTop+e.offsetHeight/2,e.offsetWidth,e.offsetHeight]}
+function draw(){
+  let h="";
+  st.arrows.forEach((ar,i)=>{
+    if(els[ar.a].hidden||els[ar.b].hidden)return;
+    const A=ctr(ar.a),B=ctr(ar.b),p=edge(A,B,A[2],A[3]),q=edge(B,A,B[2],B[3]);
+    const d=`M${p[0]} ${p[1]}L${q[0]} ${q[1]}`,on=i===sel;
+    h+=`<g class="${on?"sel":""}"><path class="vis" d="${d}" marker-end="url(#${on?"ahs":"ah"})"/><path class="hit" data-i="${i}" d="${d}"/>`;
+    if(ar.l){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,w=ar.l.length*8+14;h+=`<rect x="${mx-w/2}" y="${my-13}" width="${w}" height="24" rx="8"/><text x="${mx}" y="${my+5}" text-anchor="middle">${esc(ar.l)}</text>`}
+    h+="</g>";
+  });
+  g.innerHTML=h;
+  document.getElementById("arrowTools").classList.toggle("on",sel>=0);
+}
+const hint=document.getElementById("hint");
+function setMode(m){mode=m;pick=null;sel=-1;for(const e of Object.values(els))e.classList.remove("pick");
+  document.getElementById("mMove").setAttribute("aria-pressed",m==="move");document.getElementById("mLink").setAttribute("aria-pressed",m==="link");
+  hint.textContent=m==="move"?"Ziehe die Karten mit dem Finger. Tippe auf einen Pfeil, um ihn zu beschriften oder zu löschen.":"Tippe zuerst auf die Karte, wo der Pfeil anfängt, dann auf die Karte, wo er hinzeigt.";draw()}
+document.getElementById("mMove").onclick=()=>setMode("move");
+document.getElementById("mLink").onclick=()=>setMode("link");
+let drag=null;
+board.addEventListener("pointerdown",ev=>{
+  const hit=ev.target.closest(".hit");
+  if(hit){sel=+hit.dataset.i;draw();return}
+  const c=ev.target.closest(".card");
+  if(!c){if(sel>=0){sel=-1;draw()}return}
+  if(mode==="link"){
+    const id=c.dataset.id;
+    if(!pick){pick=id;c.classList.add("pick");hint.textContent="Jetzt auf die Karte tippen, wo der Pfeil hinzeigen soll."}
+    else{els[pick].classList.remove("pick");
+      if(id!==pick&&!st.arrows.some(a=>a.a===pick&&a.b===id)){st.arrows.push({a:pick,b:id,l:""});sel=st.arrows.length-1;save()}
+      pick=null;hint.textContent="Pfeil gesetzt. Tippe die nächste Startkarte an oder beschrifte den Pfeil oben.";draw()}
+    return}
+  sel=-1;
+  drag={c,id:c.dataset.id,dx:ev.clientX-c.offsetLeft,dy:ev.clientY-c.offsetTop};
+  board.appendChild(c);c.classList.add("drag");try{c.setPointerCapture(ev.pointerId)}catch(e){}
+});
+board.addEventListener("pointermove",ev=>{
+  if(!drag)return;
+  const x=Math.max(0,Math.min(board.clientWidth-drag.c.offsetWidth,ev.clientX-drag.dx)),y=Math.max(0,Math.min(board.clientHeight-drag.c.offsetHeight,ev.clientY-drag.dy));
+  drag.c.style.left=x+"px";drag.c.style.top=y+"px";st.pos[drag.id]=[x,y];draw();
+});
+const end=()=>{if(!drag)return;drag.c.classList.remove("drag");drag=null;save()};
+board.addEventListener("pointerup",end);board.addEventListener("pointercancel",end);
+document.querySelectorAll("#arrowTools [data-l]").forEach(b=>b.onclick=()=>{if(sel<0)return;st.arrows[sel].l=b.dataset.l;save();draw()});
+document.getElementById("delArrow").onclick=()=>{if(sel<0)return;st.arrows.splice(sel,1);sel=-1;save();draw()};
+const pb=document.getElementById("profi");
+const setPro=()=>{pb.setAttribute("aria-pressed",st.profi);pb.textContent=st.profi?"Profi-Karten an":"Profi-Karten aus"};
+pb.onclick=()=>{st.profi=!st.profi;setPro();sel=-1;save();place()};
+const rb=document.getElementById("reset");let armed=0;
+rb.onclick=()=>{if(!armed){armed=1;rb.classList.add("warn");rb.textContent="Wirklich alles löschen?";setTimeout(()=>{armed=0;rb.classList.remove("warn");rb.textContent="Neu anfangen"},4000);return}
+  armed=0;rb.classList.remove("warn");rb.textContent="Neu anfangen";st={pos:{},arrows:[],ans:"",profi:st.profi};ta.value="";sel=-1;save();place()};
+const ta=document.getElementById("answer");ta.value=st.ans||"";
+ta.addEventListener("input",()=>{st.ans=ta.value;save()});
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{const t=b.textContent.replace(" …"," ");ta.value+=(ta.value&&!/\s$/.test(ta.value)?" ":"")+t;st.ans=ta.value;save();ta.focus()});
+setPro();setMode("move");place();
+window.addEventListener("resize",draw);
+}
+</script>
+</body>
+</html>
