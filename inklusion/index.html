@@ -159,6 +159,7 @@ td .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
     <h2>Serienbrief an die Klassenlehrer</h2>
     <div class="row">
       <label>Zuordnungsliste (CSV) <input type="file" id="mapFile" accept=".csv,.txt,text/csv"></label>
+      <button class="btn ghost" id="mTpl">Vorlage herunterladen</button>
       <label>Von <input type="date" id="mFrom"></label>
       <label>Bis <input type="date" id="mTo"></label>
       <button class="btn" id="mMake">Briefe erzeugen</button>
@@ -12846,6 +12847,10 @@ function buildLetters(){
     +(html||'<div class="card noprint"><span class="muted">Im gewählten Zeitraum gibt es keine Einträge.</span></div>');
   box._groups=[...groups.values()].sort((a,b)=>a.klasse.localeCompare(b.klasse,'de',{numeric:true}));
 }
+$('#mTpl').onclick=()=>{
+  const l=['Nr;Name;Klasse;Klassenlehrer;E-Mail']; for(let i=1;i<=30;i++) l.push(i+';;;;');
+  download('Zuordnungsliste_Vorlage.csv','\ufeff'+l.join('\r\n')+'\r\n','text/csv;charset=utf-8');
+};
 $('#mMake').onclick=buildLetters;
 $('#mPrint').onclick=()=>{ if(!$('#letters .letter')) buildLetters(); window.print(); };
 $('#letters').addEventListener('click',async ev=>{
