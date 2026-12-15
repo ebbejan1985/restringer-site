@@ -122,6 +122,8 @@ td .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px}
       <label>Bis <input type="date" id="to"></label>
       <button class="btn" id="csvBtn">CSV herunterladen</button>
       <button class="btn ghost" id="jsonBtn">Sicherung (JSON)</button>
+      <button class="btn ghost" id="importBtn">Sicherung einspielen</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
     <p class="muted" style="margin:10px 0 0">Die CSV ist Excel-tauglich (Semikolon, UTF-8). Sie enthält nur Nummern, keine Namen. Die Zuordnung Nummer → Kind bleibt bei euch.</p>
   </div>
@@ -12702,6 +12704,17 @@ $('#csvBtn').onclick=()=>{
   download('inklusionsraum_'+dayKey(Date.now())+'.csv','﻿'+lines.join('\r\n')+'\r\n','text/csv;charset=utf-8');
 };
 $('#jsonBtn').onclick=()=>download('inklusionsraum_sicherung_'+dayKey(Date.now())+'.json',JSON.stringify(data),'application/json');
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=async ev=>{
+  const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+  try{
+    const j=JSON.parse(await f.text());
+    if(!j||!Array.isArray(j.entries)) throw new Error('Format');
+    const key=e=>e.id+'|'+e.in; const have=new Set(data.entries.map(key)); let n=0;
+    j.entries.forEach(e=>{ if(e&&/^\d{4}$/.test(e.id)&&Number.isFinite(e.in)&&(e.out==null||Number.isFinite(e.out))&&!have.has(key(e))){ data.entries.push({id:e.id,in:e.in,out:e.out==null?null:e.out}); have.add(key(e)); n++; } });
+    save(); renderLog(); renderPresent(); alert(n+' Einträge eingespielt (bereits vorhandene wurden übersprungen).');
+  }catch(e){ alert('Die Datei ist keine gültige Sicherung.'); }
+};
 $('#closeOpen').onclick=()=>{
   const now=Date.now(); let n=0;
   data.entries.forEach(e=>{ if(e.out==null && sameDay(e.in,now)){ e.out=now; n++; } });
