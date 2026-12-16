@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Klasseninfos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1 id="title">Klasseninfos</h1>
+  <p id="sub">Termine, Elternbriefe und Dienste</p>
+</div></header>
+
+<main id="app">
+  <div class="card login" id="login" hidden>
+    <h2>🔒 Klassenpasswort</h2>
+    <p class="muted">Diese Seite ist nur für Eltern der Klasse. Das Passwort haben Sie von der Klassenleitung erhalten.</p>
+    <form id="loginForm">
+      <label for="pw">Passwort</label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="remember" checked> Auf diesem Gerät merken</label>
+      <div class="actions"><button class="btn" type="submit">Öffnen</button></div>
+      <p class="err" id="loginErr" hidden></p>
+    </form>
+  </div>
+  <div id="content" hidden></div>
+  <div id="msg" class="card" hidden></div>
+</main>
+<footer>Nur lesender Zugriff · <a href="#" id="logout" hidden>Abmelden</a></footer>
+
+<script src="common.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const PWKEY = 'ks-pw:' + location.pathname.replace(/index\.html$/, '');
+  const show = (el, on) => { el.hidden = !on; };
+  const say = html => { $('msg').innerHTML = html; show($('msg'), true); };
+
+  let site;
+  try {
+    const r = await fetch('site.json?t=' + Date.now());
+    if (!r.ok) throw 0;
+    site = await r.json();
+  } catch { return say('Diese Seite ist noch nicht eingerichtet.'); }
+
+  async function load(pw) {
+    const key = await KS.key(pw, site.salt, site.iter);
+    const r = await fetch('data.enc?t=' + Date.now());
+    if (r.status === 404) return { key, data: null };
+    if (!r.ok) throw new Error('Laden fehlgeschlagen (' + r.status + ')');
+    return { key, data: await KS.decryptJSON(key, new Uint8Array(await r.arrayBuffer())) };
+  }
+
+  // Passwort per Link (#k=...) oder gespeichert
+  let pw = null;
+  const m = location.hash.match(/k=([^&]+)/);
+  if (m) {
+    pw = decodeURIComponent(m[1]);
+    history.replaceState(null, '', location.pathname + location.search);
+    try { localStorage.setItem(PWKEY, pw); } catch {}
+  } else { try { pw = localStorage.getItem(PWKEY); } catch {} }
+
+  async function start(pw, fromForm) {
+    try {
+      const { key, data } = await load(pw);
+      show($('login'), false);
+      $('logout').hidden = false;
+      if (fromForm && $('remember').checked) { try { localStorage.setItem(PWKEY, pw); } catch {} }
+      if (!data) { say('Noch keine Inhalte veröffentlicht.'); return true; }
+      render(data, key);
+      return true;
+    } catch (e) {
+      if (e && e.name === 'OperationError') { try { localStorage.removeItem(PWKEY); } catch {} return false; }
+      say('Fehler beim Laden: ' + esc(e.message || e));
+      return true;
+    }
+  }
+
+  $('logout').onclick = e => { e.preventDefault(); try { localStorage.removeItem(PWKEY); } catch {} location.reload(); };
+  $('loginForm').onsubmit = async e => {
+    e.preventDefault();
+    const ok = await start($('pw').value, true);
+    if (!ok) { $('loginErr').textContent = 'Passwort nicht korrekt.'; show($('loginErr'), true); }
+  };
+
+  if (!(pw && await start(pw, false))) show($('login'), true);
+
+  /* ---------- Darstellung ---------- */
+  function render(data, key) {
+    const heute = D.today();
+    $('title').textContent = 'Klasse ' + (data.klasse || '');
+    $('sub').textContent = [data.schule, data.stand ? 'Stand: ' + D.short(data.stand.slice(0, 10)) : ''].filter(Boolean).join(' · ');
+    document.title = 'Klasse ' + (data.klasse || '') + ' – Infos';
+
+    const parts = [];
+    if (data.hinweis) parts.push(`<div class="hint">📌 ${esc(data.hinweis).replace(/\n/g, '<br>')}</div>`);
+
+    // Diese Woche
+    const wk = (data.dienste?.wochen || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+    const nowIdx = wk.findIndex(w => { const s = D.parse(w.start); return heute >= s && heute < D.addDays(s, 7); });
+    if (nowIdx >= 0) {
+      const w = wk[nowIdx];
+      parts.push(`<section class="card"><h2>Diese Woche</h2><div class="week-now">` +
+        DIENSTE.map(d => `<div><small>${d.icon} ${d.label}</small><b>${esc(w[d.key]) || '–'}</b></div>`).join('') + `</div></section>`);
+    }
+
+    parts.push(`<section class="card"><h2>📅 Termine</h2><div class="chips" id="chips"></div><ul class="list" id="termine"></ul><p id="moreT"></p></section>`);
+    parts.push(`<section class="card"><h2>✉️ Elternbriefe</h2><div id="briefe"></div></section>`);
+    parts.push(`<section class="card"><h2>🧽 Dienste</h2><div id="dienste"></div></section>`);
+    $('content').innerHTML = parts.join('');
+    show($('content'), true);
+
+    /* Termine */
+    let filter = 'alle', alle = false;
+    const termine = (data.termine || []).filter(t => D.parse(t.bis || t.datum) >= heute).sort((a, b) => a.datum.localeCompare(b.datum));
+    const chips = [['alle', 'Alle'], ['klassenarbeit', 'Klassenarbeiten'], ['ausflug', 'Ausflüge'], ['termin', 'Termine'], ['frei', 'Frei']];
+    function drawTermine() {
+      $('chips').innerHTML = chips.map(([k, l]) => `<button class="chip ${k === filter ? 'on' : ''}" data-k="${k}">${l}</button>`).join('');
+      $('chips').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.k; alle = false; drawTermine(); });
+      const liste = termine.filter(t => filter === 'alle' || t.typ === filter);
+      const sicht = alle ? liste : liste.slice(0, 10);
+      $('termine').innerHTML = sicht.map(t => {
+        const typ = TYPEN[t.typ] || TYPEN.termin;
+        const d = D.parse(t.datum);
+        const bis = t.bis && t.bis !== t.datum ? D.parse(t.bis) : null;
+        const n = D.diffDays(d, heute);
+        const soon = n === 0 ? 'heute' : n === 1 ? 'morgen' : (n > 1 && n <= 7) ? `in ${n} Tagen` : (n < 0 ? 'läuft' : '');
+        return `<li class="ev ${typ.cls}"><div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString('de-DE', { month: 'short' })}</span></div>
+          <div><div class="t">${esc(t.titel)}<span class="badge ${typ.cls}">${esc(t.fach && t.typ === 'klassenarbeit' ? t.fach : typ.label)}</span>${soon ? `<span class="badge soon">${soon}</span>` : ''}</div>
+          <div class="n">${esc(d.toLocaleDateString('de-DE', { weekday: 'long' }))}${bis ? ' bis ' + esc(bis.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })) : ''}${t.notiz ? ' · ' + esc(t.notiz) : ''}</div></div></li>`;
+      }).join('') || '<li class="muted">Keine anstehenden Einträge.</li>';
+      $('moreT').innerHTML = liste.length > 10 && !alle ? `<button class="chip" id="allT">Alle ${liste.length} anzeigen</button>` : '';
+      if ($('allT')) $('allT').onclick = () => { alle = true; drawTermine(); };
+    }
+    drawTermine();
+
+    /* Briefe */
+    const briefe = (data.briefe || []).slice().sort((a, b) => b.datum.localeCompare(a.datum));
+    $('briefe').innerHTML = briefe.map((b, i) => `<div class="brief"><div><div class="t">${esc(b.titel)} <span class="muted">· ${D.short(b.datum)}</span></div>
+      ${b.text ? `<div class="n">${esc(b.text)}</div>` : ''}</div>
+      ${b.datei ? `<button class="btn sec" data-i="${i}">⬇ ${esc(b.dateiname || 'Datei')}</button>` : ''}</div>`).join('') || '<p class="muted">Noch keine Elternbriefe.</p>';
+    $('briefe').querySelectorAll('button[data-i]').forEach(btn => btn.onclick = async () => {
+      const b = briefe[+btn.dataset.i];
+      const old = btn.textContent; btn.textContent = 'Lade …';
+      try {
+        const r = await fetch(b.datei + '?t=' + Date.now());
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const bytes = await KS.decrypt(key, new Uint8Array(await r.arrayBuffer()));
+        const url = URL.createObjectURL(new Blob([bytes], { type: b.mime || 'application/octet-stream' }));
+        const a = document.createElement('a'); a.href = url; a.download = b.dateiname || 'brief'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } catch (e) { alert('Datei konnte nicht geladen werden: ' + (e.message || e)); }
+      btn.textContent = old;
+    });
+
+    /* Dienste */
+    const ab = wk.filter(w => D.addDays(D.parse(w.start), 7) > heute);
+    $('dienste').innerHTML = ab.length ? `<table class="dienste"><thead><tr><th>Woche ab</th>${DIENSTE.map(d => `<th>${d.icon} ${d.label}</th>`).join('')}</tr></thead><tbody>` +
+      ab.map(w => `<tr class="${wk[nowIdx] === w ? 'now' : ''}"><td>${D.short(w.start).slice(0, 6)}</td>${DIENSTE.map(d => `<td>${esc(w[d.key]) || '–'}</td>`).join('')}</tr>`).join('') + '</tbody></table>'
+      : '<p class="muted">Noch kein Dienstplan.</p>';
+  }
+})();
+</script>
+</body>
+</html>

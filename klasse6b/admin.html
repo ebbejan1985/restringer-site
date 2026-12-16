@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Klasseninfos – Verwaltung</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="in"><h1>Verwaltung</h1><p>Nur für die Klassenleitung – Zugriff über GitHub-Token</p></div></header>
+<main>
+
+<!-- 1. Verbindung -->
+<section class="card" id="connect">
+  <h2>🔑 Verbindung zu GitHub</h2>
+  <div class="row">
+    <div><label>Repository (Besitzer/Name)</label><input type="text" id="repo" placeholder="deinname/restringer.de"></div>
+    <div><label>Branch</label><input type="text" id="branch" value="main"></div>
+    <div><label>Ordner im Repo</label><input type="text" id="path" placeholder="klasse"></div>
+  </div>
+  <label>GitHub-Token (fine-grained, nur dieses Repo, Contents: Read &amp; write)</label>
+  <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
+  <label>Klassenpasswort (verschlüsselt alle Inhalte; geben Sie es den Eltern)</label>
+  <input type="password" id="pw" autocomplete="off">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="remember"> Token und Passwort auf diesem Gerät merken</label>
+  <div class="actions"><button class="btn" id="btnConnect">Verbinden &amp; laden</button><span id="connMsg" class="muted"></span></div>
+</section>
+
+<!-- 2. Editor -->
+<div id="editor" hidden>
+  <div class="tabs" id="tabs"></div>
+  <div id="tab-termine"></div>
+  <div id="tab-briefe" hidden></div>
+  <div id="tab-dienste" hidden></div>
+  <div id="tab-einst" hidden></div>
+</div>
+</main>
+
+<div class="pub" id="pubBar" hidden>
+  <span id="dirty" class="dirty"></span>
+  <button class="btn" id="btnPublish">Veröffentlichen</button>
+  <span id="pubMsg" class="muted"></span>
+</div>
+
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const show = (el, on) => { el.hidden = !on; };
+const LS = 'ks-admin:' + location.pathname;
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+let cfg = {};           // repo, branch, path, token
+let site = null;        // {salt, iter, v}
+let siteIsNew = false;
+let key = null;
+let pw = '';
+let data = null;
+let dirty = false;
+const pending = {};     // pfad -> verschlüsselte Bytes (neue Dateien)
+const toDelete = [];    // Pfade im Repo, die beim Veröffentlichen gelöscht werden
+
+/* ---------- GitHub ---------- */
+const join = (...p) => p.filter(Boolean).join('/').replace(/\/+/g, '/');
+async function gh(method, path, body) {
+  const url = `https://api.github.com/repos/${cfg.repo}/contents/${path}` + (method === 'GET' ? `?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}` : '');
+  const r = await fetch(url, {
+    method,
+    headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 404 && method === 'GET') return null;
+  if (r.status === 401) throw new Error('Token ungültig oder abgelaufen.');
+  if (r.status === 403 || (r.status === 404)) throw new Error('Zugriff verweigert oder Repository nicht gefunden – Repo-Name prüfen und ob der Token „Contents: Read and write“ für genau dieses Repo hat.');
+  if (!r.ok) throw new Error('GitHub-Fehler ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  return r.json();
+}
+async function getBytes(path) {
+  const j = await gh('GET', path);
+  if (!j) return null;
+  if (j.content) return { sha: j.sha, bytes: KS.b64d(j.content.replace(/\n/g, '')) };
+  const r = await fetch(j.download_url + '?t=' + Date.now());
+  return { sha: j.sha, bytes: new Uint8Array(await r.arrayBuffer()) };
+}
+async function putBytes(path, bytes, msg) {
+  const ex = await gh('GET', path);
+  await gh('PUT', path, { message: msg, content: KS.b64e(bytes), branch: cfg.branch, ...(ex ? { sha: ex.sha } : {}) });
+}
+async function delPath(path, msg) {
+  const ex = await gh('GET', path);
+  if (ex) await gh('DELETE', path, { message: msg, sha: ex.sha, branch: cfg.branch });
+}
+
+/* ---------- Verbinden ---------- */
+try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || '{}')); } catch {}
+['repo', 'branch', 'path', 'token'].forEach(k => { if (cfg[k] !== undefined) $(k).value = cfg[k]; });
+if (cfg.pw) { $('pw').value = cfg.pw; $('remember').checked = true; }
+if (cfg.token) $('remember').checked = true;
+
+$('btnConnect').onclick = async () => {
+  cfg = { repo: $('repo').value.trim(), branch: $('branch').value.trim() || 'main', path: $('path').value.trim().replace(/^\/|\/$/g, ''), token: $('token').value.trim() };
+  pw = $('pw').value;
+  const msg = $('connMsg'); msg.className = 'muted';
+  if (!cfg.repo || !cfg.token || !pw) { msg.textContent = 'Bitte Repository, Token und Passwort ausfüllen.'; return; }
+  msg.textContent = 'Verbinde …';
+  try {
+    const s = await getBytes(join(cfg.path, 'site.json'));
+    if (s) { site = JSON.parse(KS.dec.decode(s.bytes)); siteIsNew = false; }
+    else {
+      if (!confirm('In diesem Ordner gibt es noch keine Klassenseite. Neu anlegen?\n\nDas eingegebene Passwort wird zum Klassenpasswort – bitte gut merken, es kann nicht zurückgesetzt werden.')) { msg.textContent = ''; return; }
+      site = { v: 1, salt: KS.newSalt(), iter: KS.ITER }; siteIsNew = true;
+    }
+    key = await KS.key(pw, site.salt, site.iter);
+    const d = siteIsNew ? null : await getBytes(join(cfg.path, 'data.enc'));
+    if (d) data = await KS.decryptJSON(key, d.bytes);
+    else data = { klasse: '', schule: '', hinweis: '', schueler: [], termine: [], briefe: [], dienste: { wochen: [] } };
+    if (siteIsNew) dirty = true;
+    const save = $('remember').checked;
+    try { localStorage.setItem(LS, JSON.stringify(save ? { ...cfg, pw } : { repo: cfg.repo, branch: cfg.branch, path: cfg.path })); } catch {}
+    msg.textContent = '';
+    show($('connect'), false); show($('editor'), true); show($('pubBar'), true);
+    setTab('termine'); markDirty(dirty);
+  } catch (e) {
+    msg.className = 'err';
+    msg.textContent = e.name === 'OperationError' ? 'Klassenpasswort stimmt nicht.' : (e.message || String(e));
+  }
+};
+if (cfg.repo && cfg.token && cfg.pw) $('btnConnect').click();
+
+/* ---------- Tabs ---------- */
+const TABS = [['termine', '📅 Termine'], ['briefe', '✉️ Elternbriefe'], ['dienste', '🧽 Dienste'], ['einst', '⚙️ Einstellungen']];
+let curTab = 'termine';
+function setTab(t) {
+  curTab = t;
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button class="${k === t ? 'on' : ''}" onclick="setTab('${k}')">${l}</button>`).join('');
+  TABS.forEach(([k]) => show($('tab-' + k), k === t));
+  ({ termine: drawTermine, briefe: drawBriefe, dienste: drawDienste, einst: drawEinst })[t]();
+}
+function markDirty(v = true) {
+  dirty = v;
+  $('dirty').textContent = v ? '● Ungespeicherte Änderungen' : '';
+}
+const typeOptions = sel => Object.entries(TYPEN).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v.label}</option>`).join('');
+
+/* ---------- Termine ---------- */
+let editT = null;
+function drawTermine() {
+  const t = editT ? data.termine.find(x => x.id === editT) : null;
+  const list = data.termine.slice().sort((a, b) => a.datum.localeCompare(b.datum));
+  $('tab-termine').innerHTML = `
+  <section class="card"><h2>${t ? 'Termin bearbeiten' : 'Neuer Termin'}</h2>
+    <div class="row">
+      <div><label>Datum</label><input type="date" id="t_datum" value="${t?.datum || ''}"></div>
+      <div><label>bis (optional)</label><input type="date" id="t_bis" value="${t?.bis || ''}"></div>
+      <div><label>Art</label><select id="t_typ">${typeOptions(t?.typ || 'termin')}</select></div>
+      <div><label>Fach (bei Klassenarbeit)</label><input type="text" id="t_fach" value="${esc(t?.fach || '')}"></div>
+    </div>
+    <label>Titel</label><input type="text" id="t_titel" value="${esc(t?.titel || '')}">
+    <label>Notiz (optional)</label><input type="text" id="t_notiz" value="${esc(t?.notiz || '')}">
+    <div class="actions"><button class="btn" onclick="saveTermin()">${t ? 'Übernehmen' : 'Hinzufügen'}</button>${t ? '<button class="btn sec" onclick="editT=null;drawTermine()">Abbrechen</button>' : ''}</div>
+  </section>
+  <section class="card"><h2>Alle Termine (${list.length})</h2>
+    <table class="edit"><tbody>${list.map(x => `<tr><td>${D.short(x.datum)}</td><td>${esc(x.titel)} <span class="badge ${(TYPEN[x.typ] || TYPEN.termin).cls}">${(TYPEN[x.typ] || TYPEN.termin).label}</span></td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sec del" style="color:var(--brand);border-color:var(--brand)" onclick="editT='${x.id}';drawTermine();scrollTo(0,0)">Bearbeiten</button> <button class="btn del" onclick="delTermin('${x.id}')">Löschen</button></td></tr>`).join('') || '<tr><td class="muted">Noch keine Termine.</td></tr>'}</tbody></table>
+  </section>`;
+}
+function saveTermin() {
+  const o = { id: editT || uid(), datum: $('t_datum').value, bis: $('t_bis').value || '', typ: $('t_typ').value, fach: $('t_fach').value.trim(), titel: $('t_titel').value.trim(), notiz: $('t_notiz').value.trim() };
+  if (!o.datum || !o.titel) return alert('Datum und Titel werden benötigt.');
+  const i = data.termine.findIndex(x => x.id === o.id);
+  if (i >= 0) data.termine[i] = o; else data.termine.push(o);
+  editT = null; markDirty(); drawTermine();
+}
+function delTermin(id) { if (confirm('Termin löschen?')) { data.termine = data.termine.filter(x => x.id !== id); markDirty(); drawTermine(); } }
+
+/* ---------- Elternbriefe ---------- */
+function drawBriefe() {
+  const list = data.briefe.slice().sort((a, b) => b.datum.localeCompare(a.datum));
+  $('tab-briefe').innerHTML = `
+  <section class="card"><h2>Neuer Elternbrief</h2>
+    <div class="row"><div><label>Datum</label><input type="date" id="b_datum" value="${D.iso(D.today())}"></div></div>
+    <label>Titel</label><input type="text" id="b_titel">
+    <label>Kurztext (optional)</label><textarea id="b_text"></textarea>
+    <label>Datei (PDF, Bild, Word …, max. 20 MB) – wird vor dem Hochladen verschlüsselt</label><input type="file" id="b_file">
+    <div class="actions"><button class="btn" onclick="addBrief()">Hinzufügen</button></div>
+  </section>
+  <section class="card"><h2>Alle Briefe (${list.length})</h2>
+    <table class="edit"><tbody>${list.map(b => `<tr><td>${D.short(b.datum)}</td><td>${esc(b.titel)} ${b.datei ? '<span class="muted">📎 ' + esc(b.dateiname) + '</span>' : ''}</td>
+      <td style="text-align:right"><button class="btn del" onclick="delBrief('${b.id}')">Löschen</button></td></tr>`).join('') || '<tr><td class="muted">Noch keine Briefe.</td></tr>'}</tbody></table>
+  </section>`;
+}
+async function addBrief() {
+  const titel = $('b_titel').value.trim(), datum = $('b_datum').value;
+  if (!titel || !datum) return alert('Datum und Titel werden benötigt.');
+  const b = { id: uid(), datum, titel, text: $('b_text').value.trim() };
+  const f = $('b_file').files[0];
+  if (f) {
+    if (f.size > 20 * 1024 * 1024) return alert('Datei ist größer als 20 MB.');
+    const path = join(cfg.path, 'files', b.id + '.enc');
+    pending[path] = await KS.encrypt(key, new Uint8Array(await f.arrayBuffer()));
+    b.datei = 'files/' + b.id + '.enc'; b.dateiname = f.name; b.mime = f.type || 'application/octet-stream';
+  }
+  data.briefe.push(b); markDirty(); drawBriefe();
+}
+function delBrief(id) {
+  const b = data.briefe.find(x => x.id === id);
+  if (!b || !confirm('Brief „' + b.titel + '“ löschen?')) return;
+  if (b.datei) { const p = join(cfg.path, b.datei); if (pending[p]) delete pending[p]; else toDelete.push(p); }
+  data.briefe = data.briefe.filter(x => x.id !== id); markDirty(); drawBriefe();
+}
+
+/* ---------- Dienste ---------- */
+function drawDienste() {
+  const wk = data.dienste.wochen.slice().sort((a, b) => a.start.localeCompare(b.start));
+  data.dienste.wochen = wk;
+  const nextMon = D.iso(D.addDays(D.monday(D.today()), 7));
+  $('tab-dienste').innerHTML = `
+  <section class="card"><h2>Dienstplan automatisch erzeugen</h2>
+    <p class="muted">Verteilt die Schülerliste (siehe Einstellungen: ${data.schueler.length} Namen) reihum auf die Wochen. Vorhandene Wochen werden dabei ersetzt.</p>
+    <div class="row">
+      <div><label>Erste Woche (Montag)</label><input type="date" id="g_start" value="${nextMon}"></div>
+      <div><label>Anzahl Wochen</label><input type="number" id="g_wochen" value="10" min="1" max="52"></div>
+      ${DIENSTE.map(d => `<div><label>${d.icon} Personen ${d.label}</label><input type="number" id="g_${d.key}" value="2" min="0" max="10"></div>`).join('')}
+    </div>
+    <div class="actions"><button class="btn" onclick="genDienste()">Plan erzeugen</button></div>
+  </section>
+  <section class="card"><h2>Wochen bearbeiten (${wk.length})</h2>
+    <div style="overflow:auto"><table class="edit"><thead><tr><th>Woche ab</th>${DIENSTE.map(d => `<th>${d.icon} ${d.label}</th>`).join('')}<th></th></tr></thead><tbody>
+    ${wk.map((w, i) => `<tr><td><input type="date" value="${w.start}" onchange="data.dienste.wochen[${i}].start=this.value;markDirty()"></td>
+      ${DIENSTE.map(d => `<td><input type="text" value="${esc(w[d.key])}" onchange="data.dienste.wochen[${i}].${d.key}=this.value;markDirty()"></td>`).join('')}
+      <td><button class="btn del" onclick="data.dienste.wochen.splice(${i},1);markDirty();drawDienste()">✕</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="actions"><button class="btn sec" onclick="data.dienste.wochen.push({start:'${nextMon}',tafel:'',fege:'',muell:''});markDirty();drawDienste()">+ Woche hinzufügen</button></div>
+  </section>`;
+}
+function genDienste() {
+  if (!data.schueler.length) return alert('Bitte zuerst unter „Einstellungen“ die Schülerliste eintragen.');
+  const start = $('g_start').value; if (!start) return alert('Startdatum fehlt.');
+  const pro = {}; DIENSTE.forEach(d => pro[d.key] = +$('g_' + d.key).value);
+  data.dienste.wochen = erzeugeDienstplan(data.schueler, D.iso(D.monday(D.parse(start))), +$('g_wochen').value, pro);
+  markDirty(); drawDienste();
+}
+
+/* ---------- Einstellungen ---------- */
+function drawEinst() {
+  const link = location.href.replace(/admin\.html.*$/, '') + '#k=' + encodeURIComponent(pw);
+  $('tab-einst').innerHTML = `
+  <section class="card"><h2>Klasse</h2>
+    <div class="row"><div><label>Klasse</label><input type="text" id="e_klasse" value="${esc(data.klasse)}" placeholder="6b"></div>
+    <div><label>Schule</label><input type="text" id="e_schule" value="${esc(data.schule)}" placeholder="GSG Moers"></div></div>
+    <label>Hinweis oben auf der Seite (optional, z. B. nächster Elternabend)</label><textarea id="e_hinweis">${esc(data.hinweis)}</textarea>
+    <label>Schülerliste für den Dienstplan (ein Name pro Zeile – am besten Vorname + Initial)</label>
+    <textarea id="e_schueler" style="min-height:160px">${esc(data.schueler.join('\n'))}</textarea>
+    <div class="actions"><button class="btn" onclick="saveEinst()">Übernehmen</button></div>
+  </section>
+  <section class="card"><h2>Link für die Eltern</h2>
+    <p class="muted">Dieser Link enthält das Klassenpasswort (hinter dem #, wird nicht an Server gesendet). Per WhatsApp/E-Mail an die Eltern – dann müssen sie nichts eintippen.</p>
+    <input type="text" id="e_link" readonly value="${esc(link)}" onclick="this.select()">
+    <div class="actions"><button class="btn sec" onclick="navigator.clipboard.writeText($('e_link').value)">Link kopieren</button></div>
+  </section>`;
+}
+function saveEinst() {
+  data.klasse = $('e_klasse').value.trim(); data.schule = $('e_schule').value.trim(); data.hinweis = $('e_hinweis').value.trim();
+  data.schueler = $('e_schueler').value.split('\n').map(s => s.trim()).filter(Boolean);
+  markDirty(); alert('Übernommen. Zum Hochladen unten „Veröffentlichen“ klicken.');
+}
+
+/* ---------- Veröffentlichen ---------- */
+$('btnPublish').onclick = async () => {
+  const msg = $('pubMsg'), btn = $('btnPublish');
+  btn.disabled = true; msg.className = 'muted'; msg.textContent = 'Lade hoch …';
+  try {
+    data.stand = new Date().toISOString();
+    if (siteIsNew) { await putBytes(join(cfg.path, 'site.json'), KS.enc.encode(JSON.stringify(site)), 'Klassenseite einrichten'); siteIsNew = false; }
+    for (const [p, bytes] of Object.entries(pending)) { await putBytes(p, bytes, 'Elternbrief-Datei hinzufügen'); delete pending[p]; }
+    await putBytes(join(cfg.path, 'data.enc'), await KS.encryptJSON(key, data), 'Klasseninfos aktualisieren');
+    while (toDelete.length) { await delPath(toDelete[0], 'Elternbrief-Datei entfernen'); toDelete.shift(); }
+    markDirty(false);
+    msg.className = 'ok'; msg.textContent = '✓ Veröffentlicht – in ca. 1 Minute für die Eltern sichtbar.';
+  } catch (e) { msg.className = 'err'; msg.textContent = e.message || String(e); }
+  btn.disabled = false;
+};
+addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
