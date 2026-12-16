@@ -60,6 +60,8 @@ h1 .nw { white-space: nowrap; }
 h1 .region { display: block; font-size: .55em; letter-spacing: .04em; color: var(--court-fg); margin-top: .1em; }
 .claim { font-size: 1.15rem; max-width: 26rem; margin: 0; color: var(--court-fg); }
 .claim span { color: var(--court-muted); display: block; font-size: 1rem; margin-top: .2rem; }
+.launchbar { background: var(--main); color: var(--on-main); text-align: center; padding: .55rem 1rem; font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; }
+.launchbar span { font-family: var(--body); font-weight: 400; font-size: .95rem; }
 .price-tag { display: inline-flex; align-items: baseline; gap: .6rem; margin-top: 1.4rem; padding: .55rem 1rem .6rem; border: 1.5px solid var(--main); border-radius: 10px; }
 .price-tag b { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; color: var(--main); font-variant-numeric: tabular-nums; }
 .price-tag span { font-size: .92rem; color: var(--court-fg); }
@@ -251,18 +253,15 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
 
 </head>
 <body>
+<div class="launchbar">Start am 1. Januar 2027 <span>· bis dahin noch keine Annahme von Schlägern</span></div>
 <header class="hero">
   <div class="wrap">
     <div>
       <p class="kicker">Tennis-Besaitung · Neukirchen-Vluyn</p>
       <h1><span class="nw"><span class="re">Restring</span>-Service</span><span class="region">Niederrhein</span></h1>
       <p class="claim">Frische Saiten, die passende Spannung und ehrliche Beratung.<span>Fertig in zwei bis drei Tagen.</span></p>
-      <div class="price-tag"><b>22&nbsp;€</b><span>Endpreis für Saite + Arbeit,<br>egal welche Saite</span></div>
+      <div class="price-tag"><b>01.01.2027</b><span>Der Service startet<br>im neuen Jahr</span></div>
       <div class="cta">
-        <a class="btn btn-main" href="#anfrage">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.1 5.1 0 0 0 1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-          Besaitung anfragen
-        </a>
         <a class="btn btn-ghost" href="#saiten">Saiten ansehen</a>
       </div>
     </div>
@@ -287,42 +286,13 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
 
 <main>
   <div class="wrap">
-    <section id="meine" class="mine" aria-labelledby="h-mine" hidden>
-      <div class="mine-top">
-        <div><p class="kicker">Dein Schläger</p><h2 id="h-mine">Deine letzte Besaitung</h2></div>
-        <span class="nr" id="mine-nr">Nr. 000</span>
-      </div>
-      <div id="mine-found" hidden>
-        <div class="mine-body">
-          <svg class="bed" id="mine-bed" viewBox="0 0 72 92" aria-hidden="true"></svg>
-          <div>
-            <dl class="facts">
-              <div><dt>Schläger</dt><dd id="f-racket">–</dd></div>
-              <div id="f-main-wrap"><dt id="f-main-label">Saite</dt><dd id="f-main">–</dd></div>
-              <div id="f-cross-wrap" hidden><dt>Quersaite</dt><dd id="f-cross">–</dd></div>
-              <div><dt>Spannung längs / quer</dt><dd id="f-tension">–</dd></div>
-              <div><dt>Besaitet am</dt><dd id="f-date">–</dd></div>
-            </dl>
-            <p class="age" id="f-age"></p>
-            <div class="mine-actions">
-              <a class="btn btn-main" id="mine-wa" href="#anfrage">Wieder besaiten lassen</a>
-              <a class="btn btn-ghost" href="#saiten">Andere Saite ansehen</a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="mine-missing" id="mine-missing" hidden>
-        <p>Zu diesem Aufkleber ist noch keine Besaitung eingetragen. Das passiert meist ein paar Stunden nach der Abholung. Bei Fragen schreib mir einfach per WhatsApp.</p>
-        <a class="btn btn-main" style="justify-self:start" href="https://wa.me/4915255357583" target="_blank" rel="noopener">WhatsApp öffnen</a>
-      </div>
-    </section>
 
 
     <section id="saiten" aria-labelledby="h-saiten">
       <div class="sec-head">
-        <p class="kicker">Alles für 22 €</p>
+        <p class="kicker">Ab Januar im Angebot</p>
         <h2 id="h-saiten">Die Saiten</h2>
-        <p class="intro">Neun Saiten zur Auswahl, alle zum gleichen Preis. Dazu die Wasabi X als Quersaite für Hybride. Unsicher, welche passt? Schreib mir, wie du spielst, dann empfehle ich dir eine.</p>
+        <p class="intro">Diese Saiten wird es ab dem Start geben. Die Beschreibungen helfen dir schon jetzt bei der Auswahl.</p>
       </div>
       <div class="groups">
         <div class="group">
@@ -396,54 +366,12 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
       </div>
     </section>
 
-    <section id="anfrage" class="req" aria-labelledby="h-anfrage">
-      <div class="sec-head">
-        <p class="kicker">In einer Minute</p>
-        <h2 id="h-anfrage">Besaitung anfragen</h2>
-        <p class="intro">Füll aus, was du weißt. Mit „Anfrage senden“ öffnet sich WhatsApp mit einer fertigen Nachricht an mich, du musst sie nur noch abschicken. Es wird nichts auf dieser Seite gespeichert.</p>
-      </div>
-      <form id="reqform" class="reqcard" novalidate>
-        <div class="rgrid">
-          <label class="rf"><span>Dein Vorname</span><input id="r-name" autocomplete="given-name" required></label>
-          <label class="rf"><span>Schläger</span><input id="r-model" placeholder="z. B. Head Gravity MP" required></label>
-          <label class="rf"><span>Abgabe ab</span><input id="r-date" type="date"></label>
-        </div>
-        <div class="rgrid">
-          <label class="rf"><span>Saite (längs)</span><select id="r-main"></select></label>
-          <label class="rf" id="r-crossf" hidden><span>Quersaite</span><select id="r-cross"></select></label>
-        </div>
-        <label class="rchk"><input type="checkbox" id="r-hyb"> Hybrid: andere Saite quer</label>
-        <div class="rgrid">
-          <label class="rf"><span>Spannung längs (kg)</span><input id="r-tm" inputmode="decimal" placeholder="z. B. 23"></label>
-          <label class="rf"><span>Spannung quer (kg)</span><input id="r-tc" inputmode="decimal" placeholder="wie längs"></label>
-        </div>
-        <label class="rchk"><input type="checkbox" id="r-advice"> Spannung weiß ich nicht, bitte beraten</label>
-        <label class="rf"><span>Noch etwas? (optional)</span><textarea id="r-note" rows="2" placeholder="z. B. Spielniveau, Armprobleme, neues Griffband"></textarea></label>
-        <p class="rmsg" id="r-msg" role="alert"></p>
-        <button class="btn btn-main" type="submit">Anfrage per WhatsApp senden</button>
-      </form>
-    </section>
-
-    <section aria-labelledby="h-ablauf">
-      <div class="sec-head">
-        <p class="kicker">In drei Schritten</p>
-        <h2 id="h-ablauf">So läuft es ab</h2>
-      </div>
-      <ol class="steps">
-        <li><b>Anfragen</b><span>Füll das Anfrage-Formular aus oder schreib mir direkt per WhatsApp, welche Saite und Spannung du möchtest. Wenn du unsicher bist, berate ich dich.</span></li>
-        <li><b>Vorbeibringen</b><span>Du bringst den Schläger nach Absprache bei mir in Neukirchen-Vluyn vorbei.</span></li>
-        <li><b>Abholen</b><span>In der Regel ist er nach zwei bis drei Tagen fertig. Ich melde mich, sobald du ihn abholen kannst.</span></li>
-      </ol>
-    </section>
-
-    <section id="kontakt" class="contact" aria-labelledby="h-kontakt">
+    <section id="start" class="contact" aria-labelledby="h-start">
       <div>
-        <p class="kicker">Kontakt</p>
-        <h2 id="h-kontakt">Schreib mir</h2>
-        <p>Am schnellsten per WhatsApp. Jan Ebeling, Restring-Service Niederrhein.</p>
-        <div class="number"><b id="tel">0152 55357583</b><button class="copy" type="button" data-copy="tel">Kopieren</button></div>
+        <p class="kicker">Bald geht's los</p>
+        <h2 id="h-start">Start am 1. Januar 2027</h2>
+        <p>Der Restring-Service Niederrhein nimmt ab dem 1. Januar 2027 Schläger an. Wie du dann eine Besaitung anfragen kannst, steht ab dem Start hier auf der Seite.</p>
       </div>
-      <a class="btn btn-main" href="https://wa.me/4915255357583" target="_blank" rel="noopener">WhatsApp-Chat öffnen</a>
     </section>
 
     <div class="legal-wrap">
@@ -452,7 +380,7 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
         <h3>Angaben gemäß § 5 DDG</h3>
         <p><strong>Jan Ebeling</strong><br>Restring-Service Niederrhein<br>Ustronerstraße 30<br>47506 Neukirchen-Vluyn</p>
         <h3>Kontakt</h3>
-        <p>WhatsApp: 0152 55357583<br>E-Mail: ebbejan1985@gmail.com</p>
+        <p>E-Mail: ebbejan1985@gmail.com</p>
         <h3>Umsatzsteuer</h3>
         <p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p>
       </details>
@@ -465,7 +393,7 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
         <p>Diese Seite setzt keine Cookies, nutzt kein Tracking und lädt keine Inhalte von Drittanbietern. Schriftarten liegen auf demselben Server wie die Seite. Der Hosting-Anbieter speichert beim Aufruf technisch notwendige Daten (z. B. IP-Adresse, Zeitpunkt, Browser) in Server-Logfiles, um die Seite sicher auszuliefern (Art. 6 Abs. 1 lit. f DSGVO).</p>
         <p>Hosting: GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA (GitHub Pages). Dabei können Daten in die USA übermittelt werden. GitHub nimmt am EU-US Data Privacy Framework teil; die Übermittlung stützt sich auf den Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO).</p>
         <h3>Kontaktaufnahme</h3>
-        <p>Wenn du mich per WhatsApp kontaktierst, verwende ich deine Angaben nur, um deinen Auftrag zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO). Für die Auftragsverwaltung speichere ich Name, WhatsApp-Nummer, Schläger und Besaitungsdaten in einem nicht öffentlichen Speicher bei GitHub (Anbieter siehe oben). Auf dieser Seite werden keine Kunden- oder Auftragsdaten veröffentlicht. Bei WhatsApp gelten zusätzlich die Datenschutzbestimmungen von WhatsApp/Meta. Ich lösche deine Daten, wenn sie dafür nicht mehr gebraucht werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+        <p>Wenn du mir eine E-Mail schreibst, verwende ich deine Angaben nur, um deine Nachricht zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO), und lösche sie, wenn sie dafür nicht mehr gebraucht werden und keine gesetzlichen Aufbewahrungspflichten bestehen. Auf dieser Seite werden keine Kunden- oder Auftragsdaten veröffentlicht.</p>
         <h3>Deine Rechte</h3>
         <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in NRW bei der LDI NRW.</p>
       </details>
@@ -530,7 +458,7 @@ fetch('bestand.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r
   var xf = document.querySelector('.xfeat');
   if (xf) { if (cross.length) xf.innerHTML = '<p class="kicker">Standard-Quersaite für Poly-Hybride</p>' + cross.map(function (it) { return row(it, false); }).join(''); else xf.hidden = true; }
   var intro = document.querySelector('#saiten .intro');
-  if (intro) intro.textContent = (poly.length + other.length) + ' Saiten zur Auswahl' + (sets.length ? ' und ' + sets.length + ' fertige Hybrid-Sets' : '') + ', alle zum gleichen Preis.' + (cross.length ? ' Dazu ' + cross.map(function (x) { return x.name.split(' ').slice(1).join(' ') || x.name; }).join(' und ') + ' als Quersaite für Hybride.' : '') + ' Unsicher, welche passt? Schreib mir, wie du spielst, dann empfehle ich dir eine.';
+  if (intro) intro.textContent = (poly.length + other.length) + ' Saiten zur Auswahl' + (sets.length ? ' und ' + sets.length + ' fertige Hybrid-Sets' : '') + '.' + (cross.length ? ' Dazu ' + cross.map(function (x) { return x.name.split(' ').slice(1).join(' ') || x.name; }).join(' und ') + ' als Quersaite für Hybride.' : '') + ' Unsicher, welche passt? Schreib mir, wie du spielst, dann empfehle ich dir eine.';
   if (window.reqFillStrings) window.reqFillStrings();
   drawMap(cat.filter(function (x) { return x.firm != null; }), slug, col);
 }).catch(function () {});
@@ -624,7 +552,7 @@ function drawMap(items, slug, col) {
   if (!m) return;
   var nr = ('000' + parseInt(m[1], 10)).slice(-3);
   var NS = 'http://www.w3.org/2000/svg';
-  var sec = document.getElementById('meine');
+  var sec = document.getElementById('meine'); if (!sec) return;
   sec.hidden = false; document.body.classList.add('personal');
   document.getElementById('mine-nr').textContent = 'Nr. ' + nr;
 
@@ -739,55 +667,6 @@ document.querySelectorAll('.copy').forEach(function (b) {
   });
 });
 
-// ---- Anfrage-Formular: baut eine fertige WhatsApp-Nachricht ----
-(function () {
-  var f = document.getElementById('reqform'); if (!f) return;
-  var $ = function (id) { return document.getElementById(id); };
-  var names = [], crossOnly = [], setNames = [];
-  function fill(sel, list, first) { var v = sel.value; sel.innerHTML = '<option value="">' + first + '</option>' + list.map(function (n) { return '<option>' + n.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }).join(''); if (list.indexOf(v) > -1) sel.value = v; }
-  window.reqFillStrings = function () {
-    names = []; crossOnly = []; setNames = [];
-    document.querySelectorAll('.str h4').forEach(function (h) { var tn = Array.prototype.filter.call(h.childNodes, function (x) { return x.nodeType === 3; })[0]; var n = tn && tn.textContent.trim(); if (n && names.indexOf(n) < 0) { names.push(n); if (h.closest('.xfeat')) crossOnly.push(n); if (h.closest('.hsetrow')) setNames.push(n); } });
-    fill($('r-main'), names.filter(function (n) { return crossOnly.indexOf(n) < 0; }), 'Bitte beraten');
-    fill($('r-cross'), crossOnly.concat(names.filter(function (n) { return crossOnly.indexOf(n) < 0 && setNames.indexOf(n) < 0; })), 'Bitte beraten');
-  };
-  window.reqFillStrings();
-  $('r-hyb').addEventListener('change', function () { $('r-crossf').hidden = !this.checked; });
-  $('r-main').addEventListener('change', function () { var isSet = setNames.indexOf(this.value) > -1; $('r-hyb').closest('label').hidden = isSet; if (isSet) { $('r-hyb').checked = false; $('r-crossf').hidden = true; } });
-  $('r-advice').addEventListener('change', function () { $('r-tm').disabled = $('r-tc').disabled = this.checked; });
-  window.reqPrefill = function (o) {
-    if (o.model) $('r-model').value = o.model;
-    if (o.main && names.indexOf(o.main) > -1) $('r-main').value = o.main;
-    if (o.cross && names.indexOf(o.cross) > -1) { $('r-hyb').checked = true; $('r-crossf').hidden = false; $('r-cross').value = o.cross; } else if (o.cross === '') { $('r-hyb').checked = false; $('r-crossf').hidden = true; }
-    var t = String(o.tension || '').match(/[\d.,]+/g); if (t) { $('r-tm').value = t[0]; $('r-tc').value = t[1] || ''; }
-    setTimeout(function () { $('r-name').focus({ preventScroll: true }); }, 400);
-  };
-  document.querySelectorAll('.hy').forEach(function (card) {
-    var parts = Array.prototype.map.call(card.querySelectorAll('.pair > div'), function (d) { return Array.prototype.filter.call(d.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join('').trim(); });
-    if (parts.length < 2) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'askbtn'; b.textContent = 'Diese Kombination anfragen';
-    b.addEventListener('click', function () { window.reqPrefill({ main: parts[0], cross: parts[1] }); document.getElementById('anfrage').scrollIntoView({ behavior: 'smooth' }); });
-    card.querySelector('div:not(.pair)') && card.lastElementChild.appendChild(b);
-  });
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = $('r-name').value.trim(), model = $('r-model').value.trim(), msg = $('r-msg');
-    if (!name || !model) { msg.textContent = 'Bitte gib deinen Vornamen und deinen Schläger an.'; (name ? $('r-model') : $('r-name')).focus(); return; }
-    msg.textContent = '';
-    var hy = $('r-hyb').checked, main = $('r-main').value || 'Bitte beraten', cross = hy ? ($('r-cross').value || 'Bitte beraten') : '';
-    var tm = $('r-tm').value.trim(), tc = $('r-tc').value.trim();
-    var ten = $('r-advice').checked || !tm ? 'bitte beraten' : (tc && tc !== tm ? tm + '/' + tc : tm) + ' kg';
-    var d = $('r-date').value; var st = String(window.reqSticker || '').replace(/\D/g, '');
-    var lines = ['Neue Besaitungsanfrage (restringer.de)', 'Name: ' + name, 'Schläger: ' + model];
-    if (st) lines.push('Aufkleber-Nr.: ' + ('000' + parseInt(st, 10)).slice(-3));
-    lines.push((hy ? 'Saite längs: ' : 'Saite: ') + main);
-    if (hy) lines.push('Saite quer: ' + cross);
-    lines.push('Spannung: ' + ten);
-    if (d) lines.push('Abgabe ab: ' + d.split('-').reverse().join('.'));
-    var note = $('r-note').value.trim(); if (note) lines.push('Notiz: ' + note.replace(/\s*\n\s*/g, ' '));
-    window.location.href = 'https://wa.me/4915255357583?text=' + encodeURIComponent(lines.join('\n'));
-  });
-})();
 </script>
 
 </body>
