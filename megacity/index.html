@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Code Red: Megacity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE: Thriller-Ton, aber fachlich sauber – Wiederholung Kap. X (S. 216–221) als Escape-Room
+   IDEA: Ein Hacker sperrt die Weltstädte-Datenbank; acht Türen, jede ein Buchmaterial; Countdown 90 Minuten
+   PICTURE: Skyline einer Megacity bei Nacht, Fenster als Lichter, die beim Lösen angehen
+   COLOUR and TYPE: Nachtblau als Fläche, Bernstein als Akzent, Cyan für Gelöst; Barlow Condensed + Source Sans 3 */
+:root{color-scheme:dark;--bg:#08101C;--card:#0F1B2D;--ink:#E8EEF6;--soft:#9DB0C6;--night:#0B1626;--amber:#F2A33A;--cyan:#3CC6D6;--ok:#38B27A;--bad:#E5566A;--line:#223652}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:linear-gradient(#0B1626,#0E2038);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end;padding-top:28px}
+.tag{display:inline-block;background:var(--amber);color:#2A1C08;font-weight:700;border-radius:999px;padding:4px 14px;font-size:15px}
+.hero h1{font-size:clamp(38px,6vw,60px);margin:14px 0 10px}
+.hero p{margin:0 0 12px;color:#BFD0E3;max-width:56ch}
+.hero svg{width:100%;height:auto;display:block}
+.clock{display:inline-flex;align-items:center;gap:10px;background:#050A12;border:1px solid var(--line);border-radius:12px;padding:8px 16px;margin:4px 0 8px;font-family:"Barlow Condensed",sans-serif;font-size:34px;letter-spacing:.06em;color:var(--amber)}
+.clock small{font-family:"Source Sans 3",sans-serif;font-size:14px;color:var(--soft);letter-spacing:0}
+.clock.late{color:var(--bad)}
+.locks{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 20px}
+.lk{display:flex;align-items:center;gap:8px;background:#0B1626;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 7px;font-size:14px;color:var(--soft)}
+.lk i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#1A2D47;font-style:normal;font-weight:700;color:#fff}
+.lk.on{background:#EAF2FB;color:#0B1626}.lk.on i{background:var(--amber);color:#2A1C08}
+.lk.done i{background:var(--ok)}
+@media(max-width:720px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-height:200px}}
+main{padding:28px 0 40px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,34px);box-shadow:0 10px 30px -18px #000}
+.room h2{font-size:clamp(30px,4vw,42px);color:var(--cyan)}
+.meta{color:var(--soft);font-size:15px;margin:6px 0 16px}
+.story{border-left:4px solid var(--amber);padding:6px 14px;margin:0 0 16px;color:#F6D9A8;font-style:italic}
+.mat{background:#0B1626;border-radius:12px;padding:12px 16px;margin:16px 0}
+.room ol.cards{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.room ol.cards li{border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:12px}
+.room ol.cards b.k{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:#1A4A66;color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.code{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.code input{height:48px;width:min(260px,100%);border:2px solid var(--line);border-radius:10px;padding:0 14px;font-size:20px;letter-spacing:.08em;background:#050A12;color:var(--ink)}
+.btn{height:48px;border:0;border-radius:10px;padding:0 20px;background:var(--amber);color:#2A1C08;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.msg{min-height:26px;margin-top:10px;font-weight:600}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.tip{margin-top:10px;padding:10px 14px;border-radius:10px;background:#2B2210;display:none}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.bs{padding:0 0 40px}.bs h2{font-size:32px;margin-bottom:6px}.bs .meta{margin-top:0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.bcard h3{font-size:22px;color:var(--cyan);margin-bottom:6px}
+.bcard ul{margin:0;padding-left:20px}
+.bcard.locked{opacity:.5;border-style:dashed}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Erdkunde-LK Q2 · letzte Stunde vor den Ferien</span>
+      <h1>Code Red: Die Megacity-Datenbank</h1>
+      <p>Nachtschicht im Kontrollzentrum der Weltstädte-Datenbank. Ein Hacker hat alle Daten zu Verstädterung, Megastädten und Primatstädten verschlüsselt. Acht Türen führen zum Server. Jede öffnet sich nur mit einem Code, den du im Buch findest. Schaffst du es, bevor die Zeit abläuft?</p>
+      <p><b>Du brauchst:</b> Erdkundebuch S. 216 bis 221, dein Handy, Heft und Stift. <b>Zeit:</b> ca. 90 Minuten.</p>
+      <div class="clock" id="clock" aria-label="Restzeit">90:00 <small>bis zur Löschung</small></div>
+    </div>
+    <svg viewBox="0 0 520 260" role="img" aria-label="Skyline einer Megacity bei Nacht">
+      <rect width="520" height="260" fill="#0A1424"/>
+      <circle cx="430" cy="55" r="22" fill="#F2A33A" opacity=".85"/>
+      <g fill="#0F2038"><rect x="20" y="110" width="50" height="150"/><rect x="80" y="70" width="40" height="190"/><rect x="130" y="130" width="60" height="130"/><rect x="200" y="40" width="46" height="220"/><rect x="256" y="95" width="50" height="165"/><rect x="316" y="60" width="44" height="200"/><rect x="370" y="120" width="60" height="140"/><rect x="440" y="90" width="60" height="170"/></g>
+      <g fill="#F2A33A" opacity=".85">
+        <rect x="30" y="125" width="6" height="8"/><rect x="46" y="150" width="6" height="8"/><rect x="90" y="90" width="6" height="8"/><rect x="104" y="130" width="6" height="8"/><rect x="140" y="150" width="6" height="8"/><rect x="170" y="180" width="6" height="8"/>
+        <rect x="210" y="60" width="6" height="8"/><rect x="226" y="100" width="6" height="8"/><rect x="210" y="150" width="6" height="8"/><rect x="266" y="120" width="6" height="8"/><rect x="286" y="170" width="6" height="8"/><rect x="326" y="80" width="6" height="8"/>
+        <rect x="342" y="140" width="6" height="8"/><rect x="380" y="145" width="6" height="8"/><rect x="410" y="190" width="6" height="8"/><rect x="450" y="110" width="6" height="8"/><rect x="476" y="160" width="6" height="8"/>
+      </g>
+      <g fill="#3CC6D6" opacity=".8"><rect x="96" y="110" width="6" height="8"/><rect x="220" y="125" width="6" height="8"/><rect x="334" y="110" width="6" height="8"/><rect x="396" y="165" width="6" height="8"/><rect x="460" y="140" width="6" height="8"/></g>
+      <rect y="236" width="520" height="24" fill="#050A12"/>
+    </svg>
+  </div>
+  <div class="wrap"><div class="locks" id="locks" aria-label="Fortschritt"></div></div>
+</header>
+<main><div class="wrap"><section class="room" id="room" aria-live="polite"></section></div></main>
+<section class="bs"><div class="wrap">
+  <h2>Deine Klausur-Bausteine</h2>
+  <p class="meta">Jede geöffnete Tür schaltet einen Baustein frei. Übertrage sie in dein Heft: Du brauchst sie für die Abschlussaufgabe.</p>
+  <div class="bgrid" id="bausteine"></div>
+</div></section>
+<script>
+{
+const H=s=>{let x=5381;for(const c of s)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
+const norm=s=>s.toUpperCase().replace(/M²|M2/g,'').replace(/[\s.,\-–:;]/g,'');
+const R=[
+ {t:"Tür 1: Die Welt wird städtisch",time:"ca. 4 Min.",mat:"Buch S. 216, Text zur Verstädterung",
+  story:"Zugriff verweigert. Das System fragt nach dem Wendepunkt der Menschheit.",
+  task:`<p><b>Um wie viele Prozentpunkte ist der Anteil der Stadtbevölkerung weltweit zwischen 1950 und 2014 gestiegen?</b> Gib nur die Zahl ein.</p>`,
+  tip:"Auf S. 216 stehen zwei Prozentwerte: einer für 1950, einer für 2014. Zieh den kleineren vom größeren ab.",
+  ok:["3hl4z"],
+  b:["1950: ca. 30 % der Weltbevölkerung in Städten, 2014: ca. 54 %","Anstieg um 24 Prozentpunkte","2007: erstmals mehr Menschen in Städten als auf dem Land (Wendepunkt)"]},
+ {t:"Tür 2: Die Rangliste der Riesen",time:"ca. 8 Min.",mat:"Buch S. 217, M5 (zehn größte Agglomerationen 1950 und 2030)",
+  story:"Der Hacker hat zwei Ranglisten vertauscht. Nur Städte, die in beiden Listen stehen, sind echt.",
+  task:`<p><b>Welche dieser Städte gehören 1950 UND 2030 zu den zehn größten Agglomerationen?</b> Gib die Nummern aufsteigend ohne Leerzeichen ein (z. B. 246).</p>
+  <ol class="cards"><li><b class="k">1</b><span>Tokio</span></li><li><b class="k">2</b><span>New York</span></li><li><b class="k">3</b><span>Shanghai</span></li><li><b class="k">4</b><span>Mumbai</span></li><li><b class="k">5</b><span>Paris</span></li><li><b class="k">6</b><span>Lagos</span></li></ol>`,
+  tip:"Vergleiche die beiden Spalten der Tabelle M5 Zeile für Zeile. Nur wer in beiden vorkommt, zählt.",
+  ok:["3hl47"],
+  b:["1950: fünf der zehn größten in Europa und Nordamerika, vier in Asien, eine in Lateinamerika","2030 (Prognose): sieben in Asien, zwei in Afrika, eine in Lateinamerika, keine in Europa oder Nordamerika","Nur Tokio und Shanghai stehen in beiden Listen","Merke: Das Städtewachstum verlagert sich nach Asien und Afrika"]},
+ {t:"Tür 3: Begriffe knacken",time:"ca. 6 Min.",mat:"Buch S. 217, M1 (Begriffe)",
+  story:"Die Tür verlangt ein Passwort aus drei Begriffen. Das System beschreibt sie nur.",
+  task:`<p>Ordne den Beschreibungen die richtigen Begriffe zu. Das Passwort sind die Buchstaben der Begriffe in der Reihenfolge der Beschreibungen 1, 2, 3 (z. B. ABC).</p>
+  <ol class="cards"><li><b class="k">A</b><span>Megastadt</span></li><li><b class="k">B</b><span>Marginalisierung</span></li><li><b class="k">C</b><span>Metropolisierung</span></li></ol>
+  <ol class="cards"><li><b class="k">1</b><span>Eine Stadt überragt alle anderen Städte des Landes an Größe und Bedeutung.</span></li><li><b class="k">2</b><span>Eine Stadt mit mindestens 8 bis 10 Millionen Einwohnern.</span></li><li><b class="k">3</b><span>Wirtschaftliche, politische, soziale und räumliche Ausgrenzung eines Teils der Bevölkerung.</span></li></ol>`,
+  tip:"Lies den Kasten M1 auf S. 217. Jede Beschreibung passt zu genau einem Begriff.",
+  ok:["376av9"],
+  b:["Verstädterung: Zunahme von Zahl, Fläche und Einwohnern der Städte","Megastadt: mindestens 8 bis 10 Mio. Einwohner","Metropolisierung: eine Stadt überragt alle anderen","Marginalisierung: Ausgrenzung eines Teils der Bevölkerung"]},
+ {t:"Tür 4: Das Gefälle in China",time:"ca. 5 Min.",mat:"Buch S. 218/219, M4 (Arbeitslosigkeit)",
+  story:"Auf dem Monitor blinkt eine Karte von China. Das System will den Abstand zwischen Stadt und Land wissen.",
+  task:`<p><b>Um wie viele Prozentpunkte liegt die Arbeitslosenquote auf dem Land über der in der Stadt (M4)?</b> Gib nur die Zahl ein.</p>`,
+  tip:"M4 zeigt zwei Werte: einen für die Stadt, einen für das Land. Bilde die Differenz.",
+  ok:["3hl4x"],
+  b:["China: Arbeitslosenquote Land 30,0 %, Stadt 4,0 % (M4)","Gefälle von 26 Prozentpunkten","Das ist ein starker Push-Faktor für die Land-Stadt-Wanderung"]},
+ {t:"Tür 5: Push oder Pull",time:"ca. 7 Min.",mat:"Buch S. 218/219, M1 bis M10 und M8 (Modell)",
+  story:"Der Hacker hat die Ursachen der Wanderung durchgemischt. Nur die Anziehungskräfte der Stadt öffnen die Tür.",
+  task:`<p><b>Welche dieser Aussagen sind Pull-Faktoren (die Stadt zieht an)?</b> Gib die Nummern aufsteigend ohne Leerzeichen ein.</p>
+  <ol class="cards"><li><b class="k">1</b><span>Hohe Arbeitslosigkeit auf dem Land</span></li><li><b class="k">2</b><span>Höheres Einkommen in der Stadt</span></li><li><b class="k">3</b><span>Kaum Arbeit außerhalb der Landwirtschaft</span></li><li><b class="k">4</b><span>Hoffnung auf Bildung und Aufstieg</span></li><li><b class="k">5</b><span>Arbeit auf Baustellen und in der Industrie</span></li><li><b class="k">6</b><span>Die Bevölkerung wächst, die Landfläche nicht</span></li></ol>`,
+  tip:"Push-Faktoren sind Probleme auf dem Land, Pull-Faktoren sind Chancen in der Stadt. Prüfe M4, M6, M7 und M10.",
+  ok:["374djq"],
+  b:["Push (Land): Arbeitslosigkeit, geringes Einkommen, kaum Arbeit außerhalb der Landwirtschaft, wachsende Bevölkerung bei gleicher Fläche (M1, M4, M10)","Pull (Stadt): höheres Einkommen, Arbeit auf Baustellen und in der Industrie, Hoffnung auf Bildung und Aufstieg (M6, M7, M10)","Merke: Jede Ursache mit M-Nummer belegen"]},
+ {t:"Tür 6: Seoul – die Primatstadt",time:"ca. 7 Min.",mat:"Buch S. 220, Kasten Primacy Index und Aufgabe 2",
+  story:"Neues Ziel: Südkorea. Der Server will wissen, wie sehr eine Stadt ihr Land dominiert.",
+  task:`<p>Der Primacy Index ist das Verhältnis der größten zur zweitgrößten Stadt. <b>Berechne ihn für Südkorea</b> (Seoul 10 388 055 Einwohner, Busan 3 492 518) und gib ihn mit <b>zwei Nachkommastellen</b> ein.</p>`,
+  tip:"Seoul geteilt durch Busan. Runde das Ergebnis auf zwei Stellen nach dem Komma.",
+  ok:["374dvd"],
+  b:["Primacy Index Südkorea: 10 388 055 : 3 492 518 = 2,97","Deutschland: Berlin : Hamburg = 3 375 222 : 1 734 272 = 1,95","Index über 2: Vormachtstellung, also Primatstadt (Seoul ja, Deutschland nein)","Demographisch: nach Einwohnerzahl. Funktional: Vormacht in Wirtschaft, Politik, Kultur, Verkehr"]},
+ {t:"Tür 7: Halb Korea in einer Region",time:"ca. 5 Min.",mat:"Buch S. 221, M8 (Bevölkerungswachstum in der Seoul Metropolitan Area)",
+  story:"Fast geschafft. Die vorletzte Tür fragt nach dem Anteil der Menschen in der Hauptstadtregion.",
+  task:`<p><b>Wie viel Prozent der Einwohner Südkoreas lebten 2010 in der Seoul Metropolitan Area (SMA)?</b> Gib den Wert in Prozent ein, auf ganze Prozent genügt.</p>`,
+  tip:"M8, letzte Spalte (2010), Zeile SMA. Der Anteil steht in Klammern.",
+  ok:["3hkzs","3748u2"],
+  b:["SMA 2010: 24,3 Mio. Einwohner = 49,2 % Südkoreas","1970 erst 28,2 %: Die Konzentration nimmt zu","Seoul selbst stagniert nach 1990, das Umland (Gyeonggi) wächst stark"]},
+ {t:"Tür 8: Der Teufelskreis",time:"ca. 6 Min.",mat:"Buch S. 220, M1 (Polarisationsprozess) und M3",
+  story:"Letzte Tür vor dem Server. Der Hacker hat den Kreislauf der Selbstverstärkung zerstückelt.",
+  task:`<p>Bringe die Schritte in die <b>richtige Reihenfolge</b> des Polarisationsprozesses und gib die Buchstaben ohne Leerzeichen ein.</p>
+  <ol class="cards"><li><b class="k">A</b><span>Betriebe und Menschen ziehen aus der Peripherie zu (Entzugseffekt).</span></li><li><b class="k">B</b><span>Das Zentrum wird noch attraktiver, die Selbstverstärkung läuft weiter.</span></li><li><b class="k">C</b><span>Das Zentrum hat die besten Standortfaktoren.</span></li><li><b class="k">D</b><span>Die Peripherie verliert Arbeitskräfte und Kaufkraft.</span></li><li><b class="k">E</b><span>Das Gefälle wächst, die Migration in die Primatstadt verstärkt sich.</span></li></ol>`,
+  tip:"Starte mit dem Grund für den Zuzug (Standortvorteile) und folge dem Kreis. Lies dazu M3 und M1.",
+  ok:["3j3z44"],
+  b:["Standortvorteile im Zentrum → Zuzug aus der Peripherie (Entzugseffekt)","Peripherie verliert Arbeitskräfte und Kaufkraft","Zentrum noch attraktiver → Gefälle wächst, mehr Migration","Selbstverstärkungsprozess: Ausbreitungseffekte bleiben schwächer als Entzugseffekte (M1)"]}
+];
+const N=R.length;
+let st={solved:[],cur:0,t0:Date.now()};
+try{const s=JSON.parse(localStorage.getItem('erMegacity')||'null');if(s&&Array.isArray(s.solved))st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('erMegacity',JSON.stringify(st))}catch(e){}};
+save();
+const room=document.getElementById('room'),locks=document.getElementById('locks'),bau=document.getElementById('bausteine'),clock=document.getElementById('clock');
+function tick(){const left=90*60-Math.floor((Date.now()-st.t0)/1000);const a=Math.abs(left),m=String(Math.floor(a/60)).padStart(2,'0'),s=String(a%60).padStart(2,'0');
+  clock.firstChild.textContent=(left<0?'+':'')+m+':'+s+' ';clock.classList.toggle('late',left<0);}
+setInterval(tick,1000);tick();
+function drawLocks(){
+  locks.innerHTML=R.map((r,i)=>`<span class="lk ${st.solved.includes(i)?'done':''} ${st.cur===i?'on':''}"><i>${st.solved.includes(i)?'✓':i+1}</i>Tür ${i+1}</span>`).join('')+
+  `<span class="lk ${st.cur>=N?'on':''} ${st.solved.length===N?'done':''}"><i>${st.solved.length===N?'✓':'→'}</i>Server</span>`;
+}
+function drawBau(){
+  bau.innerHTML=R.map((r,i)=>st.solved.includes(i)
+   ?`<div class="bcard"><h3>${r.t.replace(/^Tür \d: /,'')}</h3><ul>${r.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`
+   :`<div class="bcard locked"><h3>Baustein ${i+1}</h3><p>Noch verschlüsselt.</p></div>`).join('');
+}
+function drawRoom(){
+  if(st.cur>=N){drawEnd();return}
+  const r=R[st.cur],done=st.solved.includes(st.cur);
+  room.innerHTML=`<h2>${r.t}</h2><p class="meta">${r.time} · Material: ${r.mat}</p><p class="story">${r.story}</p>${r.task}
+   ${done?`<p class="msg ok">Tür geöffnet! Dein Baustein ist unten freigeschaltet.</p>`:`
+   <form class="code" id="f"><label for="c" class="meta" style="width:100%;margin:0">Code eingeben</label>
+   <input id="c" autocomplete="off" inputmode="text"><button class="btn" type="submit">Öffnen</button>
+   <button class="btn ghost" type="button" id="tb">Tipp</button></form>
+   <div class="msg" id="m"></div><div class="tip" id="tp">${r.tip}</div>`}
+   <div class="nav">${st.cur>0?`<button class="btn ghost" id="back">← Zurück</button>`:'<span></span>'}
+   ${done?`<button class="btn" id="next">${st.cur===N-1?'Zum Server →':'Nächste Tür →'}</button>`:''}</div>`;
+  const f=document.getElementById('f');
+  if(f){f.addEventListener('submit',e=>{e.preventDefault();const v=norm(document.getElementById('c').value),m=document.getElementById('m');
+    if(r.ok.includes(H(v))){st.solved.push(st.cur);save();drawAll();}
+    else{m.className='msg bad';m.textContent='Zugriff verweigert. Prüfe das Material noch einmal.';room.classList.remove('shake');void room.offsetWidth;room.classList.add('shake');}});
+   document.getElementById('tb').addEventListener('click',()=>{document.getElementById('tp').style.display='block'});
+   document.getElementById('c').focus({preventScroll:true});}
+  const n=document.getElementById('next');if(n)n.addEventListener('click',()=>{st.cur++;save();drawAll()});
+  const b=document.getElementById('back');if(b)b.addEventListener('click',()=>{st.cur--;save();drawAll()});
+}
+function drawEnd(){
+  if(st.solved.length<N){st.cur=R.findIndex((x,i)=>!st.solved.includes(i));drawRoom();return}
+  room.innerHTML=`<h2>Server entschlüsselt: Jetzt kommt die Klausurprobe</h2>
+  <p class="meta">ca. 30 Min. · Material: Buch S. 216 bis 221, deine Klausur-Bausteine</p>
+  <p>Alle Türen sind offen, die Datenbank ist gerettet. Zum Abschluss schreibst du den Einsatzbericht, so wie du es in der Klausur tun würdest.</p>
+  <ol class="cards">
+   <li><b class="k">1</b><span><b>Erläutere Ursachen für das Wachstum von Megastädten am Beispiel Chinas.</b> Schreibe im Heft einen zusammenhängenden Text (ca. 15 Min.). Nutze die Bausteine 1, 2, 4 und 5 und belege mit M-Nummern.</span></li>
+   <li><b class="k">2</b><span><b>Kennzeichne den Primatstadtcharakter von Seoul.</b> Zusammenhängender Text (ca. 10 Min.) mit den Bausteinen 6 bis 8.</span></li>
+   <li><b class="k">3</b><span><b>Beurteile: Ist die Konzentration auf eine Metropolregion für ein Land eher Chance oder Risiko?</b> Stichpunkte: Argumente dafür, Argumente dagegen, begründetes Urteil (ca. 5 Min.).</span></li>
+  </ol>
+  <div class="mat"><b>Abgabe:</b> Mach ein scharfes Foto deiner Lösung. Wir besprechen sie nach den Ferien. Schöne Weihnachten!</div>
+  <div class="nav"><button class="btn ghost" id="back">← Zurück zu Tür ${N}</button><button class="btn ghost" id="reset">Escape-Room neu starten</button></div>`;
+  document.getElementById('back').addEventListener('click',()=>{st.cur=N-1;save();drawAll()});
+  document.getElementById('reset').addEventListener('click',()=>{st={solved:[],cur:0,t0:Date.now()};save();drawAll();window.scrollTo(0,0)});
+}
+function drawAll(){drawLocks();drawRoom();drawBau()}
+drawAll();
+}
+</script>
+</body>
+</html>
