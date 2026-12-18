@@ -69,7 +69,7 @@ main{padding:28px 0 40px}
       <span class="tag">Erdkunde-LK Q2 · letzte Stunde vor den Ferien</span>
       <h1>Code Red: Die Megacity-Datenbank</h1>
       <p>Nachtschicht im Kontrollzentrum der Weltstädte-Datenbank. Ein Hacker hat alle Daten zu Verstädterung, Megastädten und Primatstädten verschlüsselt. Acht Türen führen zum Server. Jede öffnet sich nur mit einem Code, den du im Buch findest. Schaffst du es, bevor die Zeit abläuft?</p>
-      <p><b>Du brauchst:</b> Erdkundebuch S. 216 bis 221, dein Handy, Heft und Stift. <b>Zeit:</b> ca. 90 Minuten.</p>
+      <p><b>Du brauchst:</b> dein Handy, Heft und Stift. Alle Daten stehen in den Akten bei jeder Tür. <b>Zeit:</b> ca. 90 Minuten.</p>
       <div class="clock" id="clock" aria-label="Restzeit">90:00 <small>bis zur Löschung</small></div>
     </div>
     <svg viewBox="0 0 520 260" role="img" aria-label="Skyline einer Megacity bei Nacht">
@@ -98,57 +98,57 @@ main{padding:28px 0 40px}
 const H=s=>{let x=5381;for(const c of s)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
 const norm=s=>s.toUpperCase().replace(/M²|M2/g,'').replace(/[\s.,\-–:;]/g,'');
 const R=[
- {t:"Tür 1: Die Welt wird städtisch",time:"ca. 4 Min.",mat:"Buch S. 216, Text zur Verstädterung",
+ {t:"Tür 1: Die Welt wird städtisch",time:"ca. 4 Min.",mat:"Akte 1 (Weltbevölkerung)",
   story:"Zugriff verweigert. Das System fragt nach dem Wendepunkt der Menschheit.",
-  task:`<p><b>Um wie viele Prozentpunkte ist der Anteil der Stadtbevölkerung weltweit zwischen 1950 und 2014 gestiegen?</b> Gib nur die Zahl ein.</p>`,
-  tip:"Auf S. 216 stehen zwei Prozentwerte: einer für 1950, einer für 2014. Zieh den kleineren vom größeren ab.",
+  task:`<div class="mat"><b>Akte 1:</b> 1950 lebten ca. 30 % der Weltbevölkerung in Städten. 2007 überschritt der Anteil erstmals 50 %. 2014 waren es ca. 54 %.</div><p><b>Um wie viele Prozentpunkte ist der Anteil der Stadtbevölkerung weltweit zwischen 1950 und 2014 gestiegen?</b> Gib nur die Zahl ein.</p>`,
+  tip:"Zieh den Wert von 1950 vom Wert von 2014 ab.",
   ok:["3hl4z"],
   b:["1950: ca. 30 % der Weltbevölkerung in Städten, 2014: ca. 54 %","Anstieg um 24 Prozentpunkte","2007: erstmals mehr Menschen in Städten als auf dem Land (Wendepunkt)"]},
- {t:"Tür 2: Die Rangliste der Riesen",time:"ca. 8 Min.",mat:"Buch S. 217, M5 (zehn größte Agglomerationen 1950 und 2030)",
+ {t:"Tür 2: Die Rangliste der Riesen",time:"ca. 8 Min.",mat:"Akte 2 (zehn größte Agglomerationen)",
   story:"Der Hacker hat zwei Ranglisten vertauscht. Nur Städte, die in beiden Listen stehen, sind echt.",
-  task:`<p><b>Welche dieser Städte gehören 1950 UND 2030 zu den zehn größten Agglomerationen?</b> Gib die Nummern aufsteigend ohne Leerzeichen ein (z. B. 246).</p>
+  task:`<div class="mat"><b>Akte 2 – 1950:</b> New York, Tokio, London, Paris, Moskau, Buenos Aires, Chicago, Kalkutta, Shanghai, Osaka-Kobe.<br><b>Akte 2 – 2030 (Prognose):</b> Tokio, Delhi, Shanghai, Mumbai, Peking, Dhaka, Karatschi, Kairo, Lagos, Mexiko-Stadt.</div><p><b>Welche dieser Städte gehören 1950 UND 2030 zu den zehn größten Agglomerationen?</b> Gib die Nummern aufsteigend ohne Leerzeichen ein (z. B. 246).</p>
   <ol class="cards"><li><b class="k">1</b><span>Tokio</span></li><li><b class="k">2</b><span>New York</span></li><li><b class="k">3</b><span>Shanghai</span></li><li><b class="k">4</b><span>Mumbai</span></li><li><b class="k">5</b><span>Paris</span></li><li><b class="k">6</b><span>Lagos</span></li></ol>`,
-  tip:"Vergleiche die beiden Spalten der Tabelle M5 Zeile für Zeile. Nur wer in beiden vorkommt, zählt.",
+  tip:"Suche jede der sechs Städte in beiden Listen der Akte. Nur wer in beiden steht, zählt.",
   ok:["3hl47"],
   b:["1950: fünf der zehn größten in Europa und Nordamerika, vier in Asien, eine in Lateinamerika","2030 (Prognose): sieben in Asien, zwei in Afrika, eine in Lateinamerika, keine in Europa oder Nordamerika","Nur Tokio und Shanghai stehen in beiden Listen","Merke: Das Städtewachstum verlagert sich nach Asien und Afrika"]},
- {t:"Tür 3: Begriffe knacken",time:"ca. 6 Min.",mat:"Buch S. 217, M1 (Begriffe)",
+ {t:"Tür 3: Begriffe knacken",time:"ca. 6 Min.",mat:"Akte 3 (Begriffe)",
   story:"Die Tür verlangt ein Passwort aus drei Begriffen. Das System beschreibt sie nur.",
   task:`<p>Ordne den Beschreibungen die richtigen Begriffe zu. Das Passwort sind die Buchstaben der Begriffe in der Reihenfolge der Beschreibungen 1, 2, 3 (z. B. ABC).</p>
   <ol class="cards"><li><b class="k">A</b><span>Megastadt</span></li><li><b class="k">B</b><span>Marginalisierung</span></li><li><b class="k">C</b><span>Metropolisierung</span></li></ol>
   <ol class="cards"><li><b class="k">1</b><span>Eine Stadt überragt alle anderen Städte des Landes an Größe und Bedeutung.</span></li><li><b class="k">2</b><span>Eine Stadt mit mindestens 8 bis 10 Millionen Einwohnern.</span></li><li><b class="k">3</b><span>Wirtschaftliche, politische, soziale und räumliche Ausgrenzung eines Teils der Bevölkerung.</span></li></ol>`,
-  tip:"Lies den Kasten M1 auf S. 217. Jede Beschreibung passt zu genau einem Begriff.",
+  tip:"Jede Beschreibung passt zu genau einem Begriff. Denke an die Vorsilbe: Mega, Marginal, Metropole.",
   ok:["376av9"],
   b:["Verstädterung: Zunahme von Zahl, Fläche und Einwohnern der Städte","Megastadt: mindestens 8 bis 10 Mio. Einwohner","Metropolisierung: eine Stadt überragt alle anderen","Marginalisierung: Ausgrenzung eines Teils der Bevölkerung"]},
- {t:"Tür 4: Das Gefälle in China",time:"ca. 5 Min.",mat:"Buch S. 218/219, M4 (Arbeitslosigkeit)",
+ {t:"Tür 4: Das Gefälle in China",time:"ca. 5 Min.",mat:"Akte 4 (China, Arbeitsmarkt)",
   story:"Auf dem Monitor blinkt eine Karte von China. Das System will den Abstand zwischen Stadt und Land wissen.",
-  task:`<p><b>Um wie viele Prozentpunkte liegt die Arbeitslosenquote auf dem Land über der in der Stadt (M4)?</b> Gib nur die Zahl ein.</p>`,
-  tip:"M4 zeigt zwei Werte: einen für die Stadt, einen für das Land. Bilde die Differenz.",
+  task:`<div class="mat"><b>Akte 4 – Arbeitslosenquote in China:</b> Städte 4,0 %, ländliche Räume 30,0 %.</div><p><b>Um wie viele Prozentpunkte liegt die Arbeitslosenquote auf dem Land über der in der Stadt?</b> Gib nur die Zahl ein.</p>`,
+  tip:"Zieh den Wert der Städte vom Wert der ländlichen Räume ab.",
   ok:["3hl4x"],
   b:["China: Arbeitslosenquote Land 30,0 %, Stadt 4,0 % (M4)","Gefälle von 26 Prozentpunkten","Das ist ein starker Push-Faktor für die Land-Stadt-Wanderung"]},
- {t:"Tür 5: Push oder Pull",time:"ca. 7 Min.",mat:"Buch S. 218/219, M1 bis M10 und M8 (Modell)",
+ {t:"Tür 5: Push oder Pull",time:"ca. 7 Min.",mat:"Akte 5 (Land-Stadt-Wanderung)",
   story:"Der Hacker hat die Ursachen der Wanderung durchgemischt. Nur die Anziehungskräfte der Stadt öffnen die Tür.",
   task:`<p><b>Welche dieser Aussagen sind Pull-Faktoren (die Stadt zieht an)?</b> Gib die Nummern aufsteigend ohne Leerzeichen ein.</p>
   <ol class="cards"><li><b class="k">1</b><span>Hohe Arbeitslosigkeit auf dem Land</span></li><li><b class="k">2</b><span>Höheres Einkommen in der Stadt</span></li><li><b class="k">3</b><span>Kaum Arbeit außerhalb der Landwirtschaft</span></li><li><b class="k">4</b><span>Hoffnung auf Bildung und Aufstieg</span></li><li><b class="k">5</b><span>Arbeit auf Baustellen und in der Industrie</span></li><li><b class="k">6</b><span>Die Bevölkerung wächst, die Landfläche nicht</span></li></ol>`,
-  tip:"Push-Faktoren sind Probleme auf dem Land, Pull-Faktoren sind Chancen in der Stadt. Prüfe M4, M6, M7 und M10.",
+  tip:"Push-Faktoren sind Probleme auf dem Land, die Menschen wegdrücken. Pull-Faktoren sind Chancen in der Stadt, die anziehen.",
   ok:["374djq"],
   b:["Push (Land): Arbeitslosigkeit, geringes Einkommen, kaum Arbeit außerhalb der Landwirtschaft, wachsende Bevölkerung bei gleicher Fläche (M1, M4, M10)","Pull (Stadt): höheres Einkommen, Arbeit auf Baustellen und in der Industrie, Hoffnung auf Bildung und Aufstieg (M6, M7, M10)","Merke: Jede Ursache mit M-Nummer belegen"]},
- {t:"Tür 6: Seoul – die Primatstadt",time:"ca. 7 Min.",mat:"Buch S. 220, Kasten Primacy Index und Aufgabe 2",
+ {t:"Tür 6: Seoul – die Primatstadt",time:"ca. 7 Min.",mat:"Akte 6 (Primacy Index)",
   story:"Neues Ziel: Südkorea. Der Server will wissen, wie sehr eine Stadt ihr Land dominiert.",
   task:`<p>Der Primacy Index ist das Verhältnis der größten zur zweitgrößten Stadt. <b>Berechne ihn für Südkorea</b> (Seoul 10 388 055 Einwohner, Busan 3 492 518) und gib ihn mit <b>zwei Nachkommastellen</b> ein.</p>`,
-  tip:"Seoul geteilt durch Busan. Runde das Ergebnis auf zwei Stellen nach dem Komma.",
+  tip:"Seoul geteilt durch Busan, Taschenrechner nutzen. Runde auf zwei Stellen nach dem Komma.",
   ok:["374dvd"],
   b:["Primacy Index Südkorea: 10 388 055 : 3 492 518 = 2,97","Deutschland: Berlin : Hamburg = 3 375 222 : 1 734 272 = 1,95","Index über 2: Vormachtstellung, also Primatstadt (Seoul ja, Deutschland nein)","Demographisch: nach Einwohnerzahl. Funktional: Vormacht in Wirtschaft, Politik, Kultur, Verkehr"]},
- {t:"Tür 7: Halb Korea in einer Region",time:"ca. 5 Min.",mat:"Buch S. 221, M8 (Bevölkerungswachstum in der Seoul Metropolitan Area)",
+ {t:"Tür 7: Halb Korea in einer Region",time:"ca. 5 Min.",mat:"Akte 7 (Seoul Metropolitan Area)",
   story:"Fast geschafft. Die vorletzte Tür fragt nach dem Anteil der Menschen in der Hauptstadtregion.",
-  task:`<p><b>Wie viel Prozent der Einwohner Südkoreas lebten 2010 in der Seoul Metropolitan Area (SMA)?</b> Gib den Wert in Prozent ein, auf ganze Prozent genügt.</p>`,
-  tip:"M8, letzte Spalte (2010), Zeile SMA. Der Anteil steht in Klammern.",
+  task:`<div class="mat"><b>Akte 7 – 2010:</b> Seoul Metropolitan Area (SMA) 24,3 Mio. Einwohner. Südkorea insgesamt 49,4 Mio. Einwohner.</div><p><b>Wie viel Prozent der Einwohner Südkoreas lebten 2010 in der SMA?</b> Rechne und gib den Wert in Prozent ein, auf ganze Prozent genügt.</p>`,
+  tip:"SMA geteilt durch Südkorea, mal 100.",
   ok:["3hkzs","3748u2"],
   b:["SMA 2010: 24,3 Mio. Einwohner = 49,2 % Südkoreas","1970 erst 28,2 %: Die Konzentration nimmt zu","Seoul selbst stagniert nach 1990, das Umland (Gyeonggi) wächst stark"]},
- {t:"Tür 8: Der Teufelskreis",time:"ca. 6 Min.",mat:"Buch S. 220, M1 (Polarisationsprozess) und M3",
+ {t:"Tür 8: Der Teufelskreis",time:"ca. 6 Min.",mat:"Akte 8 (Polarisationsprozess)",
   story:"Letzte Tür vor dem Server. Der Hacker hat den Kreislauf der Selbstverstärkung zerstückelt.",
   task:`<p>Bringe die Schritte in die <b>richtige Reihenfolge</b> des Polarisationsprozesses und gib die Buchstaben ohne Leerzeichen ein.</p>
   <ol class="cards"><li><b class="k">A</b><span>Betriebe und Menschen ziehen aus der Peripherie zu (Entzugseffekt).</span></li><li><b class="k">B</b><span>Das Zentrum wird noch attraktiver, die Selbstverstärkung läuft weiter.</span></li><li><b class="k">C</b><span>Das Zentrum hat die besten Standortfaktoren.</span></li><li><b class="k">D</b><span>Die Peripherie verliert Arbeitskräfte und Kaufkraft.</span></li><li><b class="k">E</b><span>Das Gefälle wächst, die Migration in die Primatstadt verstärkt sich.</span></li></ol>`,
-  tip:"Starte mit dem Grund für den Zuzug (Standortvorteile) und folge dem Kreis. Lies dazu M3 und M1.",
+  tip:"Starte mit dem Grund für den Zuzug (Standortvorteile) und folge dem Kreis. Wer verliert, wer gewinnt?",
   ok:["3j3z44"],
   b:["Standortvorteile im Zentrum → Zuzug aus der Peripherie (Entzugseffekt)","Peripherie verliert Arbeitskräfte und Kaufkraft","Zentrum noch attraktiver → Gefälle wächst, mehr Migration","Selbstverstärkungsprozess: Ausbreitungseffekte bleiben schwächer als Entzugseffekte (M1)"]}
 ];
@@ -193,10 +193,10 @@ function drawRoom(){
 function drawEnd(){
   if(st.solved.length<N){st.cur=R.findIndex((x,i)=>!st.solved.includes(i));drawRoom();return}
   room.innerHTML=`<h2>Server entschlüsselt: Jetzt kommt die Klausurprobe</h2>
-  <p class="meta">ca. 30 Min. · Material: Buch S. 216 bis 221, deine Klausur-Bausteine</p>
+  <p class="meta">ca. 30 Min. · Material: deine Klausur-Bausteine</p>
   <p>Alle Türen sind offen, die Datenbank ist gerettet. Zum Abschluss schreibst du den Einsatzbericht, so wie du es in der Klausur tun würdest.</p>
   <ol class="cards">
-   <li><b class="k">1</b><span><b>Erläutere Ursachen für das Wachstum von Megastädten am Beispiel Chinas.</b> Schreibe im Heft einen zusammenhängenden Text (ca. 15 Min.). Nutze die Bausteine 1, 2, 4 und 5 und belege mit M-Nummern.</span></li>
+   <li><b class="k">1</b><span><b>Erläutere Ursachen für das Wachstum von Megastädten am Beispiel Chinas.</b> Schreibe im Heft einen zusammenhängenden Text (ca. 15 Min.). Nutze die Bausteine 1, 2, 4 und 5 und belege mit Zahlen aus den Akten.</span></li>
    <li><b class="k">2</b><span><b>Kennzeichne den Primatstadtcharakter von Seoul.</b> Zusammenhängender Text (ca. 10 Min.) mit den Bausteinen 6 bis 8.</span></li>
    <li><b class="k">3</b><span><b>Beurteile: Ist die Konzentration auf eine Metropolregion für ein Land eher Chance oder Risiko?</b> Stichpunkte: Argumente dafür, Argumente dagegen, begründetes Urteil (ca. 5 Min.).</span></li>
   </ol>
