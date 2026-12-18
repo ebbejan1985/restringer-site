@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
-/* VOICE: Thriller-Ton, aber fachlich sauber – Wiederholung Kap. X (S. 216–221) als Escape-Room
-   IDEA: Ein Hacker sperrt die Weltstädte-Datenbank; acht Türen, jede ein Buchmaterial; Countdown 90 Minuten
+/* VOICE: Thriller-Ton, aber fachlich sauber – Wiederholung Kap. X als Escape-Room
+   IDEA: Ein Hacker sperrt die Weltstädte-Datenbank; acht Türen, jede eine Akte; Countdown 90 Minuten
    PICTURE: Skyline einer Megacity bei Nacht, Fenster als Lichter, die beim Lösen angehen
    COLOUR and TYPE: Nachtblau als Fläche, Bernstein als Akzent, Cyan für Gelöst; Barlow Condensed + Source Sans 3 */
 :root{color-scheme:dark;--bg:#08101C;--card:#0F1B2D;--ink:#E8EEF6;--soft:#9DB0C6;--night:#0B1626;--amber:#F2A33A;--cyan:#3CC6D6;--ok:#38B27A;--bad:#E5566A;--line:#223652}
@@ -124,14 +124,14 @@ const R=[
   task:`<div class="mat"><b>Akte 4 – Arbeitslosenquote in China:</b> Städte 4,0 %, ländliche Räume 30,0 %.</div><p><b>Um wie viele Prozentpunkte liegt die Arbeitslosenquote auf dem Land über der in der Stadt?</b> Gib nur die Zahl ein.</p>`,
   tip:"Zieh den Wert der Städte vom Wert der ländlichen Räume ab.",
   ok:["3hl4x"],
-  b:["China: Arbeitslosenquote Land 30,0 %, Stadt 4,0 % (M4)","Gefälle von 26 Prozentpunkten","Das ist ein starker Push-Faktor für die Land-Stadt-Wanderung"]},
+  b:["China: Arbeitslosenquote Land 30,0 %, Stadt 4,0 %","Gefälle von 26 Prozentpunkten","Das ist ein starker Push-Faktor für die Land-Stadt-Wanderung"]},
  {t:"Tür 5: Push oder Pull",time:"ca. 7 Min.",mat:"Akte 5 (Land-Stadt-Wanderung)",
   story:"Der Hacker hat die Ursachen der Wanderung durchgemischt. Nur die Anziehungskräfte der Stadt öffnen die Tür.",
   task:`<p><b>Welche dieser Aussagen sind Pull-Faktoren (die Stadt zieht an)?</b> Gib die Nummern aufsteigend ohne Leerzeichen ein.</p>
   <ol class="cards"><li><b class="k">1</b><span>Hohe Arbeitslosigkeit auf dem Land</span></li><li><b class="k">2</b><span>Höheres Einkommen in der Stadt</span></li><li><b class="k">3</b><span>Kaum Arbeit außerhalb der Landwirtschaft</span></li><li><b class="k">4</b><span>Hoffnung auf Bildung und Aufstieg</span></li><li><b class="k">5</b><span>Arbeit auf Baustellen und in der Industrie</span></li><li><b class="k">6</b><span>Die Bevölkerung wächst, die Landfläche nicht</span></li></ol>`,
   tip:"Push-Faktoren sind Probleme auf dem Land, die Menschen wegdrücken. Pull-Faktoren sind Chancen in der Stadt, die anziehen.",
   ok:["374djq"],
-  b:["Push (Land): Arbeitslosigkeit, geringes Einkommen, kaum Arbeit außerhalb der Landwirtschaft, wachsende Bevölkerung bei gleicher Fläche (M1, M4, M10)","Pull (Stadt): höheres Einkommen, Arbeit auf Baustellen und in der Industrie, Hoffnung auf Bildung und Aufstieg (M6, M7, M10)","Merke: Jede Ursache mit einem Beleg (Zahl) stützen"]},
+  b:["Push (Land): Arbeitslosigkeit, geringes Einkommen, kaum Arbeit außerhalb der Landwirtschaft, wachsende Bevölkerung bei gleicher Fläche","Pull (Stadt): höheres Einkommen, Arbeit auf Baustellen und in der Industrie, Hoffnung auf Bildung und Aufstieg (M6, M7, M10)","Merke: Jede Ursache mit einem Beleg (Zahl) stützen"]},
  {t:"Tür 6: Seoul – die Primatstadt",time:"ca. 7 Min.",mat:"Akte 6 (Primacy Index)",
   story:"Neues Ziel: Südkorea. Der Server will wissen, wie sehr eine Stadt ihr Land dominiert.",
   task:`<p>Der Primacy Index ist das Verhältnis der größten zur zweitgrößten Stadt. <b>Berechne ihn für Südkorea</b> (Seoul 10 388 055 Einwohner, Busan 3 492 518) und gib ihn mit <b>zwei Nachkommastellen</b> ein.</p>`,
