@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Polarnacht</title>
+<meta name="claude:search" content="Ein Escape-Room-Spiel für den Erdkunde-Unterricht zur polaren Zone in Grönland. Teams knacken mit Schulbuch und Arbeitsblatt sechs Code-Schlösser gegen einen 40-Minuten-Countdown, um Weihnachten zu retten. Dunkles Polarnacht-Design mit Nordlicht, Schnee, Alarm-Effekten und Tipps gegen Zeitstrafe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06101f;--ink:#e8f3ff;--mut:#9fb6cf;--ice:#7fe3ff;--aur:#43f2a8;--red:#ff3b3b;--gold:#ffd166;--card:rgba(10,26,48,.82)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.mono{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;letter-spacing:.02em}
+.sky{position:fixed;inset:0;z-index:-2;background:radial-gradient(120% 70% at 50% 110%,#123a5a 0%,#071427 55%,#03070f 100%)}
+.aurora{position:fixed;inset:-20% -10% auto;height:70vh;z-index:-1;filter:blur(40px);opacity:.55;background:conic-gradient(from 200deg at 50% 60%,transparent,#43f2a8 20%,#2bc7ff 35%,transparent 50%,#b96bff 65%,transparent 80%);animation:aur 14s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translateX(8%) skewX(-10deg) scaleY(1.2);opacity:.8}}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,105vh)}}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.hud[hidden]{display:none}
+.hud{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(3,8,18,.9);border-bottom:2px solid var(--ice);backdrop-filter:blur(6px)}
+.timer{font-family:"Black Ops One",Impact,sans-serif;font-size:clamp(34px,7vw,58px);line-height:1;color:var(--ice);text-shadow:0 0 18px rgba(127,227,255,.7)}
+.timer.warn{color:var(--red);text-shadow:0 0 22px var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.locks{display:flex;gap:8px}.locks span{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font-size:20px;background:#1b2b44;border:2px solid #34506f}
+.locks span.ok{background:var(--aur);border-color:var(--aur);color:#03210f}
+.temp{font-weight:800;color:var(--mut)}.temp b{color:var(--ice);font-size:22px}
+.intro{text-align:center;padding:6vh 0 2vh}
+.intro h1{font-size:clamp(44px,10vw,96px);line-height:1;margin:.1em 0;background:linear-gradient(180deg,#fff,#7fe3ff 60%,#2b7bb8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 25px rgba(67,242,168,.45))}
+.kicker{color:var(--red);font-weight:800;letter-spacing:.06em;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.story{max-width:760px;margin:18px auto;text-align:left;background:var(--card);border:1px solid #2d4a6b;border-left:6px solid var(--red);border-radius:12px;padding:18px 22px;font-size:17px}
+.story b{color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+input{font:600 18px Inter,sans-serif;padding:12px 14px;border-radius:10px;border:2px solid #3d6188;background:#081628;color:var(--ink);min-height:48px}
+input:focus{outline:3px solid var(--ice);outline-offset:2px}
+button{font:800 17px Inter,sans-serif;min-height:48px;padding:10px 20px;border-radius:10px;border:0;cursor:pointer}
+.go{background:linear-gradient(180deg,#ff5b5b,#c51d1d);color:#fff;box-shadow:0 0 24px rgba(255,59,59,.6);font-size:20px;padding:14px 30px}
+.chk{background:var(--aur);color:#042414}.tip{background:#24405f;color:var(--ice)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mission{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:22px}
+@media(max-width:760px){.mission{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid #2d4a6b;border-radius:14px;padding:20px}
+.card h2{font-size:clamp(26px,4.5vw,38px);line-height:1.05;margin:4px 0 10px;color:#fff}
+.tag{display:inline-block;font-weight:800;font-size:13px;color:#042414;background:var(--aur);padding:3px 10px;border-radius:20px}
+.funk{font-style:italic;color:#cfe6ff;border-left:4px solid var(--gold);padding-left:12px;margin:12px 0}
+.task{font-size:18px;font-weight:600}
+.mat{font-size:14px;color:var(--mut);margin-top:10px}
+.hint{margin-top:12px;padding:10px 12px;border-radius:10px;background:#13314f;color:var(--ice);display:none}
+.lockbox{display:flex;flex-direction:column;gap:12px;justify-content:center;text-align:center}
+.pad{font-size:64px;line-height:1}
+.msg{min-height:28px;font-weight:800}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.flash{position:fixed;inset:0;z-index:20;pointer-events:none;background:rgba(255,30,30,.45);display:grid;place-items:center;font:400 clamp(40px,9vw,90px) "Black Ops One",Impact;color:#fff;text-shadow:0 0 30px #000;animation:fl .9s forwards}
+.flash.ok{background:rgba(67,242,168,.35)}
+@keyframes fl{to{opacity:0}}
+.log{margin-top:22px}.log p{margin:6px 0;color:var(--mut)}.log p b{color:var(--aur)}
+.end{text-align:center;padding:5vh 0}.end h1{font-size:clamp(40px,8vw,80px);margin:0;color:var(--gold);text-shadow:0 0 30px rgba(255,209,102,.6)}
+.big{font:400 clamp(40px,8vw,72px) "Black Ops One",Impact;color:var(--ice)}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div><div class="aurora"></div><div class="snow" id="snow"></div>
+<div class="hud" id="hud" hidden>
+  <div class="timer" id="timer">40:00</div>
+  <div class="locks" id="locks"></div>
+  <div class="temp">Container-Temperatur: <b id="temp">−12 °C</b></div>
+</div>
+<main id="app"></main>
+
+<script>
+{
+const MIN = 40, WRONG = 30, HINT = 120;
+const L = [
+ {t:"Wo zum Eisbären seid ihr?", afb:"Lokalisieren", f:"Pilot Knut (stark unterkühlt): „Mayday, Mayday! Ich bin in Saqqaq gelandet, sehe nur Eisberge und eine Meerenge direkt vor dem Bootsanleger. WIE HEISST DIESE MEERENGE?! Ohne Namen findet mich das Rettungsteam nie!“",
+  q:"Wie heißt die Meerenge vor Saqqaq?", m:"Buch S. 38/39: M6 (Grönland) und M9 (Saqqaq – Gebäudenutzung)", h:"Schaut in M9 auf das Wasser vor den beiden Bootsanlegern. Das Wort steht in der Legende rechts unten erklärt.", a:["1fcxeq1"], ok:"Funkkontakt hergestellt! Knut weint vor Erleichterung. Die Tränen gefrieren sofort.", ph:"Name der Meerenge"},
+ {t:"Der Thermometer-Wahnsinn", afb:"Klimadiagramm auswerten", f:"Der Wichtel-Bordcomputer piept hysterisch: „ACHTUNG! Ich berechne, wie viel Schnee noch auf den Container fällt. Gebt mir den JAHRESNIEDERSCHLAG der nächsten Klimastation in Millimetern ein – sonst kollabiert das Dach!“",
+  q:"Wie hoch ist der Jahresniederschlag in Ilulissat (in mm)?", m:"Buch S. 38: M1 (Klima von Ilulissat)", h:"Die Jahressumme steht unten im Klimadiagramm in der Mitte, neben der Jahresmitteltemperatur T = −4,4 °C.", a:["374dkl"], ok:"Dach stabil! 257 mm – das ist weniger als in Moers. Trotzdem liegt alles unter Schnee, weil kaum etwas verdunstet.", ph:"Zahl in mm"},
+ {t:"Rudolf sucht einen Baum", afb:"Landschaftszone", f:"Rudolf (Rentier, Nase flackert bedenklich): „Ich brauche Holz für einen Notschlitten! Ich laufe seit einer Stunde herum – HIER STEHT KEIN EINZIGER BAUM! Wie heißt diese verdammte baumlose Landschaft?!“",
+  q:"Wie heißt das „baumlose Hügelland“ der subpolaren Zone, in dem Saqqaq liegt?", m:"Buch S. 38: Einleitungstext; S. 39: M8 (Verbreitung der subpolaren und polaren Zonen), M6-Legende", h:"Das Wort steht im grünen Einleitungstext in Anführungszeichen hinter „baumloses Hügelland“ – und in der Legende von M6.", a:["1gc609p"], ok:"Richtig – Tundra! Rudolf gibt die Baumsuche auf und frisst frustriert Flechten.", ph:"Landschaft"},
+ {t:"Die Licht-Maschine", afb:"Polartag & Polarnacht", f:"Der Solargenerator der Wichtel-Werkstatt röchelt: „Ich lade nur, wenn ihr mir sagt, wie lange HEUTE die Sonne scheint! Heute ist der 21. Dezember. Gebt die Tageslängen in Stunden ein – NORDPOL, ÄQUATOR, SÜDLICHER POLARKREIS – direkt hintereinander!“",
+  q:"Tageslänge am 21.12. in Stunden: Nordpol – Äquator – südlicher Polarkreis (z. B. 6-12-18 → 61218)", m:"Arbeitsblatt „Polartag und Polarnacht“; Buch S. 38: M3 (Beleuchtungssituation zur Sommer- und Wintersonnenwende)", h:"Am 21.12. steht die Sonne über dem südlichen Wendekreis: Der Nordpol liegt komplett im Dunkeln, am Äquator sind es immer 12 Stunden, südlich des südlichen Polarkreises geht die Sonne nicht unter.", a:["1vk1kg"], ok:"0 – 12 – 24! Der Generator springt an. In Saqqaq ist jetzt Polarnacht – aber die Werkstatt hat wieder Licht!", ph:"Ziffernfolge"},
+ {t:"Der einzige Weg hinaus", afb:"Infrastruktur", f:"Krisenstab Nordpol: „Das Postschiff aus Ilulissat kommt nur im Sommer! Es ist DEZEMBER! Womit bekommen wir den Container im Winter überhaupt aus Saqqaq heraus?! Schnell – das Eis knackt schon!“",
+  q:"Womit ist Saqqaq im Winter erreichbar?", m:"Buch S. 38: M5 (Saqqaq – Infrastruktur und Wirtschaft); S. 39: M9", h:"Lest in M5 den zweiten Satz. In M9 ist auch der Landeplatz eingezeichnet (oben rechts).", a:["1pmgq9d","1fdmnmi"], ok:"Hubschrauber angefordert! Er landet in 3 Minuten auf dem Landeplatz neben dem Friedhof. Natürlich.", ph:"Verkehrsmittel"},
+ {t:"FINALE: Der Mastercode", afb:"Ursache erklären", f:"Der Nordpol-Server verlangt den MASTERCODE: „Gebt die Zahl ein, ohne die es weder Polartag noch Polarnacht gäbe! Die Neigung der Erdachse in Grad, OHNE KOMMA! Ihr habt EINEN Versuch… naja, eigentlich mehrere. ABER BEEILT EUCH!!!“",
+  q:"Um wie viel Grad ist die Erdachse gegenüber der Senkrechten zur Erdbahn geneigt? (ohne Komma)", m:"Arbeitsblatt Aufgabe 3; Buch S. 38: M3 (Winkelangaben an den Globen); Tipp: 90° − Polarkreis", h:"Der Polarkreis liegt bei 66,5°. Rechnet 90° − 66,5°. Komma weglassen!", a:["374dm9"], ok:"", ph:"Grad ohne Komma"}
+];
+const norm = s => s.toUpperCase().replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/ß/g,"SS").replace(/[^A-Z0-9]/g,"");
+const hash = s => { let x = 5381; for (const c of norm(s)) x = ((x*33) ^ c.charCodeAt(0)) >>> 0; return x.toString(36); };
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S = {phase:"intro", group:"", start:0, pen:0, solved:0, hints:[], end:0};
+const save = () => { try { localStorage.setItem("op-polarnacht", JSON.stringify(S)); } catch(e){} };
+window.claude?.hot?.snapshot?.(() => S);
+let ac;
+const beep = (f, d, type) => { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = type || "square"; o.frequency.value = f; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch(e){} };
+const left = () => Math.max(0, MIN*60 - Math.floor(((S.end || Date.now()) - S.start)/1000) - S.pen);
+const fmt = s => String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+const flash = (t, ok) => { const d = document.createElement("div"); d.className = "flash" + (ok ? " ok" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 950); };
+
+function render(){
+  const app = $("app");
+  $("hud").hidden = S.phase !== "game";
+  if (S.phase === "intro") {
+    app.innerHTML = `<section class="intro"><div class="kicker">⚠ GEHEIME EINSATZMELDUNG · STUFE ROT ⚠</div><h1>OPERATION<br>POLARNACHT</h1>
+    <div class="story"><p><b>21. Dezember, 14:37 Uhr. Saqqaq, Westgrönland, 70° Nord.</b> Die Sonne ist seit Wochen nicht mehr aufgegangen. Draußen: −38 °C und fallend.</p>
+    <p>Bei einem Schneesturm musste der Schlitten des Weihnachtsmanns auf dem Inlandeis notlanden. <b>1,2 Milliarden Geschenke</b> stecken in einem Container im Hafen von Saqqaq fest. Der Funk zum Nordpol ist tot, der Generator stottert, Rudolf hat einen Nervenzusammenbruch.</p>
+    <p>Ihr seid die <b>Geographische Eingreiftruppe</b>. Bewaffnet nur mit Schulbuch (S. 38/39), Arbeitsblatt und Verstand müsst ihr <b>sechs Schlösser</b> knacken. Ihr habt <b>40 Minuten</b>. Dann friert der Container für immer ein – und <b>Weihnachten fällt aus.</b></p>
+    <p class="small">Falsche Codes kosten 30 Sekunden. Ein Funk-Tipp kostet 2 Minuten.</p></div>
+    <div class="row"><label class="small" for="grp" style="align-self:center">Teamname</label><input id="grp" placeholder="z. B. Team Eisbär" value="${esc(S.group)}"><button class="go" id="start">MISSION STARTEN</button></div></section>`;
+    $("start").onclick = () => { S.group = $("grp").value.trim() || "Team ohne Namen"; S.phase = "game"; S.start = Date.now(); [220,330,440,660].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*160)); save(); render(); };
+    return;
+  }
+  if (S.phase === "end" || S.phase === "fail") {
+    const used = MIN*60 - left();
+    app.innerHTML = S.phase === "end"
+      ? `<section class="end"><div class="kicker" style="color:var(--aur)">✔ ALLE SCHLÖSSER GEKNACKT</div><h1>WEIHNACHTEN<br>IST GERETTET!</h1>
+      <p class="big">${fmt(left())}</p><p>Restzeit für <b>${esc(S.group)}</b> · benötigt ${fmt(used)} · Tipps: ${S.hints.length} · Strafzeit: ${fmt(S.pen)}</p>
+      <div class="story" style="border-left-color:var(--aur)"><p>Der Hubschrauber hebt ab, den Container am Haken. Unter euch glitzert der Vaigat im Nordlicht. Knut weint schon wieder. Rudolfs Nase leuchtet so hell wie noch nie.</p><p>Der Weihnachtsmann funkt: <b>„Ho ho ho! Ohne Geographie wäre ich verloren. Frohe Weihnachten, Geographische Eingreiftruppe!“</b></p></div></section>`
+      : `<section class="end"><div class="kicker">✖ ZEIT ABGELAUFEN</div><h1 style="color:var(--red)">DER CONTAINER<br>IST EINGEFROREN</h1>
+      <div class="story"><p>Bei −40 °C ist der Container zu einem einzigen Eisblock geworden. Aber Moment … der Weihnachtsmann hat noch einen Plan B: Er wartet auf euren Lehrer. <b>Löst die restlichen Schlösser trotzdem – vielleicht taut er wieder auf!</b></p></div>
+      <div class="row"><button class="chk" id="more">Weiterknacken (ohne Zeit)</button></div></section>`;
+    if ($("more")) $("more").onclick = () => { S.phase = "game"; S.overtime = true; save(); render(); };
+    return;
+  }
+  const i = S.solved, x = L[i];
+  $("locks").innerHTML = L.map((_, k) => `<span class="${k < i ? "ok" : ""}">${k < i ? "🔓" : "🔒"}</span>`).join("");
+  app.innerHTML = `<section class="mission" id="mis">
+    <div class="card"><span class="tag">Schloss ${i+1} von 6 · ${x.afb}</span><h2>${x.t}</h2>
+      <p class="funk">📻 ${x.f}</p><p class="task">${x.q}</p><p class="mat">Material: ${x.m}</p>
+      <div class="hint" id="hint" ${S.hints.includes(i) ? 'style="display:block"' : ""}>💡 ${x.h}</div></div>
+    <div class="card lockbox"><div class="pad">🔒</div>
+      <input id="code" placeholder="${x.ph}" autocomplete="off" aria-label="Code eingeben">
+      <button class="chk" id="chk">CODE PRÜFEN</button>
+      <button class="tip" id="tip" ${S.hints.includes(i) ? "disabled" : ""}>Funk-Tipp anfordern (−2 Min.)</button>
+      <div class="msg" id="msg"></div></div></section>
+    <div class="log">${L.slice(0,i).map((y,k)=>`<p><b>🔓 Schloss ${k+1}:</b> ${y.ok}</p>`).join("")}</div>`;
+  const tryIt = () => {
+    const v = $("code").value; if (!norm(v)) return;
+    if (x.a.includes(hash(v)) || (/\d/.test(v) && x.a.includes(hash(v.replace(/\D/g,""))))) {
+      beep(880,.15,"sine"); setTimeout(()=>beep(1320,.3,"sine"),150);
+      flash("ENTRIEGELT!", true); S.solved++;
+      if (S.solved === L.length) { S.phase = "end"; S.end = Date.now(); }
+      save(); render();
+    } else {
+      beep(140,.5,"sawtooth"); S.pen += WRONG; flash("EISALARM! −30 s");
+      $("mis").classList.remove("shake"); void $("mis").offsetWidth; $("mis").classList.add("shake");
+      $("msg").textContent = "❄ Falscher Code! Das Eis wächst …"; $("msg").style.color = "var(--red)"; save(); tick();
+    }
+  };
+  $("chk").onclick = tryIt;
+  $("code").onkeydown = e => { if (e.key === "Enter") tryIt(); };
+  $("tip").onclick = () => { if (S.hints.includes(i)) return; S.hints.push(i); S.pen += HINT; beep(500,.2,"triangle"); $("hint").style.display = "block"; $("tip").disabled = true; save(); tick(); };
+  $("code").focus();
+}
+function tick(){
+  if (S.phase !== "game") return;
+  const s = left();
+  $("timer").textContent = S.overtime ? "NACHSPIEL" : fmt(s);
+  $("timer").classList.toggle("warn", !S.overtime && s <= 300);
+  $("temp").textContent = "−" + Math.min(40, Math.round(12 + 28 * (1 - s/(MIN*60)))) + " °C";
+  if (s === 0 && !S.overtime) { S.phase = "fail"; S.end = Date.now(); beep(90,1.2,"sawtooth"); save(); render(); }
+}
+const snow = $("snow");
+snow.innerHTML = Array.from({length:70}, () => `<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${-Math.random()*16}s;opacity:${.3+Math.random()*.7};transform:scale(${.5+Math.random()*1.5})"></i>`).join("");
+const boot = d => {
+  let stored = null; try { stored = JSON.parse(localStorage.getItem("op-polarnacht")); } catch(e){}
+  if (d && d.phase) S = Object.assign(S, d); else if (stored && stored.phase) S = Object.assign(S, stored);
+  render(); setInterval(tick, 500); tick();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+document.addEventListener("keydown", e => { if (e.altKey && e.shiftKey && e.key.toLowerCase() === "r") { try { localStorage.removeItem("op-polarnacht"); } catch(_){} S = {phase:"intro", group:"", start:0, pen:0, solved:0, hints:[], end:0}; render(); } });
+}
+</script>
+</body>
+</html>
