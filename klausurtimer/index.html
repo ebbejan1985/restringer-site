@@ -47,6 +47,23 @@ input[type=number]{width:120px}
 body.fs .setup,body.fs .ctl.hideable{display:none}
 body.fs .wrap{padding:8px}
 
+.extbox{display:grid;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:4px;align-items:center;border:2px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-weight:650;font-size:14px;background:var(--btnbg);color:var(--ink)}
+.chip button{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0 6px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:end}
+.presets .btn{padding:6px 12px;font-size:14px}
+.xlist{display:grid;gap:10px;text-align:left}
+.xrow{display:grid;grid-template-columns:minmax(120px,1.4fr) auto auto minmax(90px,2fr);gap:6px 18px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:750;font-size:clamp(14px,1.9vw,22px);font-variant-numeric:tabular-nums}
+.xrow .names{display:block;font-size:.72em;color:var(--muted);font-weight:600}
+.xbar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.xfill{height:100%;background:var(--ok)}
+.xrow.warn .xfill{background:var(--warnbar)}
+.xrow.crit .xfill{background:var(--critbar)}
+.xrow.done{opacity:.6}
+.xrow.done .xfill{background:var(--donebar)}
+@media(max-width:700px){.xrow{grid-template-columns:1fr 1fr}.xbar{grid-column:1/-1}}
+
 /* ===== THEMES ===== */
 /* Neon-Sonnenuntergang */
 body[data-theme=sunset]{--bg:linear-gradient(180deg,#140a35 0%,#4a1670 40%,#ff4f81 78%,#ffa24a 100%);--ink:#fff4ff;--muted:#ffc9e6;--line:rgba(255,255,255,.3);--card:rgba(20,8,50,.55);--track:rgba(255,255,255,.14);--inputbg:rgba(255,255,255,.1);--btnbg:rgba(255,255,255,.08);--btnon:#ff4fd8;--btnonink:#1a0b3b;--ok:linear-gradient(90deg,#00e5ff,#ff4fd8);--warnbar:linear-gradient(90deg,#ffd23f,#ff9a3c);--critbar:linear-gradient(90deg,#ff3d6e,#ff1744);--donebar:#6b5b95;--pctink:#fff;--pctshadow:0 1px 4px #000}
@@ -111,6 +128,16 @@ body[data-theme=terminal] .quote::before{content:"> "}
       <div class="hint" style="margin-bottom:6px">Design</div>
       <div class="themes" id="themes"></div>
     </div>
+    <div class="extbox">
+      <div class="hint">Nachteilsausgleich – individuelle Zeitverlängerung (Kürzel statt Namen empfohlen, wird beim Beamen angezeigt)</div>
+      <div class="presets">
+        <label>Kürzel (optional)<input type="text" id="xLabel" placeholder="z. B. A" style="width:130px"></label>
+        <button class="btn" data-x="5">+5</button><button class="btn" data-x="10">+10</button><button class="btn" data-x="15">+15</button><button class="btn" data-x="20">+20</button><button class="btn" data-x="25">+25</button><button class="btn" data-x="30">+30</button>
+        <label>Eigene Min.<input type="number" id="xMin" min="1" max="300" value="" placeholder="z. B. 12" style="width:110px"></label>
+        <button class="btn" id="xAdd">＋ Hinzufügen</button>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
     <div class="row">
       <label>Titel (optional)<input type="text" id="title" placeholder="z. B. Erdkunde EF" style="width:260px"></label>
       <button class="btn primary" id="go">▶ Start</button>
@@ -125,6 +152,7 @@ body[data-theme=terminal] .quote::before{content:"> "}
       <div class="bar"><div class="fill" id="fill"></div><div class="pct" id="pct">0 %</div></div>
       <div class="marks"><span id="mStart">Start</span><span id="mNow"></span><span id="mEnd">Ende</span></div>
     </div>
+    <div class="xlist" id="xlist"></div>
     <div class="quote" id="quote"></div>
     <div class="ctl hideable">
       <button class="btn" id="plus5">+5 Min.</button>
@@ -162,6 +190,7 @@ body[data-theme=terminal] .quote::before{content:"> "}
   var $ = function(id){return document.getElementById(id)};
   var mode = 'dur', S = null, qi = Math.floor(Math.random()*QUOTES.length), qTimer = null;
   var KEY = 'klausurtimer.v1';
+  var EXT = [];
 
   function pad(n){return n<10?'0'+n:''+n}
   function hhmm(ts){var d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
@@ -206,7 +235,7 @@ body[data-theme=terminal] .quote::before{content:"> "}
       if(end<=start) end+=86400000;
       if(end<=now){alert('Die Endzeit liegt schon in der Vergangenheit.');return}
     }
-    S={start:start,end:end,title:$('title').value.trim(),pausedAt:null};
+    S={start:start,end:end,title:$('title').value.trim(),pausedAt:null,ext:EXT};
     save(); render(true);
   };
 
@@ -220,6 +249,7 @@ body[data-theme=terminal] .quote::before{content:"> "}
   $('reset').onclick=function(){
     if(S && !confirm('Timer wirklich zurücksetzen?'))return;
     S=null; try{localStorage.removeItem(KEY)}catch(e){}
+    $('xlist').innerHTML='';
     document.body.className=''; render();
   };
   $('fs').onclick=function(){
@@ -246,6 +276,57 @@ body[data-theme=terminal] .quote::before{content:"> "}
     qTimer=setInterval(showQuote,25000);
   }
 
+
+  // Individuelle Verlängerungen (Nachteilsausgleich)
+  function commitExt(){ if(S){S.ext=EXT; save();} renderChips(); render(); }
+  function addExt(min,label){
+    min=Math.round(parseFloat(min)); if(!(min>0)){return}
+    EXT.push({label:(label||'').trim(),min:min}); commitExt();
+  }
+  function renderChips(){
+    var c=$('chips'); c.innerHTML='';
+    EXT.forEach(function(e,i){
+      var d=document.createElement('span'); d.className='chip';
+      d.appendChild(document.createTextNode((e.label?e.label+' · ':'')+'+'+e.min+' Min.'));
+      var x=document.createElement('button'); x.textContent='×'; x.title='Entfernen';
+      x.onclick=function(){EXT.splice(i,1); commitExt()};
+      d.appendChild(x); c.appendChild(d);
+    });
+    if(EXT.length>1){
+      var a=document.createElement('button'); a.className='btn'; a.style.cssText='padding:2px 10px;font-size:13px';
+      a.textContent='Alle entfernen'; a.onclick=function(){EXT.length=0; commitExt()}; c.appendChild(a);
+    }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.presets [data-x]'),function(b){
+    b.onclick=function(){ addExt(b.dataset.x,$('xLabel').value); $('xLabel').value=''; };
+  });
+  $('xAdd').onclick=function(){
+    if(!(parseFloat($('xMin').value)>0)){alert('Bitte Zusatzminuten eingeben.');return}
+    addExt($('xMin').value,$('xLabel').value); $('xMin').value=''; $('xLabel').value='';
+  };
+  function maxExt(){ return EXT.reduce(function(m,e){return Math.max(m,e.min)},0); }
+  function renderExtRows(now){
+    var box=$('xlist'); box.innerHTML='';
+    if(!S||!EXT.length) return;
+    var g={}; EXT.forEach(function(e){ (g[e.min]=g[e.min]||[]).push(e.label); });
+    Object.keys(g).map(Number).sort(function(a,b){return a-b}).forEach(function(m){
+      var end=S.end+m*60000, left=end-now, total=end-S.start;
+      var pct=now<S.start?0:Math.min(100,Math.max(0,(now-S.start)/total*100));
+      var row=document.createElement('div'); row.className='xrow';
+      if(left<=0) row.classList.add('done'); else if(left<=300000) row.classList.add('crit'); else if(left<=900000) row.classList.add('warn');
+      var n=document.createElement('div'); n.textContent='+'+m+' Min.';
+      var names=g[m].filter(Boolean); var cnt=g[m].length;
+      var sm=document.createElement('span'); sm.className='names';
+      sm.textContent=(names.length?names.join(', '):'')+((cnt>names.length)?((names.length?' + ':'')+(cnt-names.length)+' Schüler'+(cnt-names.length===1?'':'*innen')):'');
+      if(sm.textContent) n.appendChild(sm);
+      var e=document.createElement('div'); e.textContent='Ende '+hhmm(end);
+      var l=document.createElement('div'); l.textContent=left<=0?'✓ fertig':'noch '+fmt(left);
+      var bar=document.createElement('div'); bar.className='xbar';
+      var f=document.createElement('div'); f.className='xfill'; f.style.width=pct+'%'; bar.appendChild(f);
+      row.appendChild(n);row.appendChild(e);row.appendChild(l);row.appendChild(bar); box.appendChild(row);
+    });
+  }
+
   function render(first){
     var b=document.body;
     if(!S){
@@ -259,7 +340,7 @@ body[data-theme=terminal] .quote::before{content:"> "}
     $('setup').hidden = false;
     var now = S.pausedAt || Date.now();
     var total=S.end-S.start, left=S.end-now, notStarted=now<S.start;
-    var done=left<=0;
+    var done=left<=0, mx=maxExt(), extRunning=done&&mx>0&&now<S.end+mx*60000;
     var pct = notStarted?0:Math.min(100,Math.max(0,(now-S.start)/total*100));
     $('ttl').textContent = (S.title||'Klausur') + (S.pausedAt?' – ⏸ pausiert':'');
     $('mStart').textContent=hhmm(S.start); $('mEnd').textContent=hhmm(S.end);
@@ -269,6 +350,11 @@ body[data-theme=terminal] .quote::before{content:"> "}
     if(notStarted){
       $('time').textContent=fmt(S.start-now);
       $('sub').textContent='Beginn um '+hhmm(S.start)+' Uhr';
+    } else if(extRunning){
+      $('time').textContent='00:00'; b.classList.add('warn');
+      $('sub').textContent='Regulär beendet – Verlängerung läuft noch bis '+hhmm(S.end+mx*60000)+' Uhr';
+      $('quote').textContent='Regelzeit abgelaufen. Nachteilsausgleich: bitte weiterschreiben.';
+      if(qTimer){clearInterval(qTimer);qTimer=null}
     } else if(done){
       $('time').textContent='00:00'; b.classList.add('done');
       $('sub').textContent='Zeit abgelaufen – Stifte weg, Abgabe!';
@@ -281,6 +367,7 @@ body[data-theme=terminal] .quote::before{content:"> "}
       $('sub').textContent='Ende um '+hhmm(S.end)+' Uhr · noch '+Math.ceil(mins)+' Min.';
       startQuotes();
     }
+    renderExtRows(now);
     document.title=(done?'Ende':fmt(notStarted?S.start-now:left))+' – Klausurtimer';
   }
 
@@ -313,7 +400,8 @@ body[data-theme=terminal] .quote::before{content:"> "}
   if(q.get('titel')) $('title').value=q.get('titel');
 
   S=load();
-  if(S && S.end < Date.now()-3600000) S=null; // alte Klausur (>1 h her) verwerfen
+  if(S){ EXT=S.ext||[]; S.ext=EXT; var mx0=EXT.reduce(function(m,e){return Math.max(m,e.min)},0); if(S.end+mx0*60000 < Date.now()-3600000){S=null;EXT=[];} } // alte Klausur (>1 h her) verwerfen
+  renderChips();
   render();
   startQuotes();
   setInterval(function(){ if(S) render(); },500);
