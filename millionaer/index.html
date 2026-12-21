@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer wird Millionär – Klassenedition</title>
+<meta name="claude:search" content="Ein Quizspiel im Stil von Wer wird Millionär für den Unterricht in einer 6. Klasse, zum Zeigen am Beamer. Fünfzehn Fragen mit steigender Schwierigkeit, Gewinnleiter mit Sicherheitsstufen, 50:50-Joker, Klassenjoker mit Handzeichen-Abstimmung und Mitschüler-Joker mit Countdown. Ein Klassenmodus zeigt die Fragen nacheinander für Antwortbögen auf Papier und blendet danach die Lösungen einzeln ein. Lehrkräfte können eigene Fragen eintragen. Dunkelblaue Studiooptik mit goldenen Antwortfeldern.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#070b33;--bg2:#121a6b;--ink:#f3f5ff;--dim:#a9b2e6;--gold:#f5b700;--line:#4b63ff;--sel:#ff8a00;--ok:#19b85a;--bad:#e0322b;--panel:#0d1450}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a3ab8 0%,var(--bg2) 30%,var(--bg) 70%) fixed;color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;background:var(--gold);color:#1a1200;font-weight:700;font-size:18px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:12px clamp(12px,3vw,32px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed";font-weight:800;font-size:22px;letter-spacing:.01em}
+.brand svg{width:40px;height:40px}
+.top .sp{flex:1}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid #2b3aa8;display:grid;place-items:center;padding:0 12px;font-weight:600;font-size:15px}
+</style>
+<div id="app">
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#f5b700" stroke-width="3"/><circle cx="20" cy="20" r="12" fill="#121a6b" stroke="#4b63ff" stroke-width="2"/><text x="20" y="26" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="17" fill="#f5b700">€</text></svg>Wer wird Millionär? <span style="color:var(--dim);font-weight:600">· Klassenedition</span></div>
+  <span class="sp"></span>
+  <button class="icon" id="bSound" title="Ton an/aus">Ton: an</button>
+  <button class="icon" id="bFull" title="Vollbild">Vollbild</button>
+  <button class="icon" id="bEdit">Fragen bearbeiten</button>
+</header>
+
+<style>
+#start{flex:1;display:grid;place-items:center;padding:24px 16px 48px}
+.hero{max-width:760px;text-align:center;display:grid;gap:22px;justify-items:center}
+.ring{width:min(240px,50vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#2a3ab8 0 45%,transparent 46%),conic-gradient(from 0deg,var(--gold),#fff3c0,var(--gold),#a87a00,var(--gold));display:grid;place-items:center;box-shadow:0 0 80px #4b63ff88;animation:spin 18s linear infinite}
+.ring span{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(40px,9vw,76px);color:#fff;animation:spin 18s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font-size:clamp(36px,6vw,56px)}
+.hero p{margin:0;color:var(--dim);max-width:60ch}
+.form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.form input[type=text]{min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;width:min(320px,80vw)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:16px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--gold)}
+.rules{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:15px;color:var(--dim)}
+.rules b{color:var(--ink)}
+.rules span{background:#0d145099;border:1px solid #2b3aa8;border-radius:10px;padding:8px 12px}
+</style>
+<section id="start">
+  <div class="hero">
+    <div class="ring"><span>1 Mio.</span></div>
+    <h1>Wer schafft die Million?</h1>
+    <p>15 Fragen, drei Joker, zwei Sicherheitsstufen. Wählt eine Antwort mit Klick oder den Tasten A–D und loggt sie mit Enter ein.</p>
+    <div class="form">
+      <input type="text" id="pname" placeholder="Name oder Team" maxlength="40" aria-label="Name oder Team">
+      <button class="btn" id="bStart">Spiel starten</button>
+    </div>
+    <div class="form"><button class="btn ghost" id="bClass">Klassenmodus mit Antwortbogen</button></div>
+    <p style="font-size:15px">Im Klassenmodus zeigst du die Fragen nacheinander, alle kreuzen auf ihrem Bogen an. Danach blendest du die Lösungen einzeln ein.</p>
+    <label class="chk" id="ownWrap"><input type="checkbox" id="useOwn"> Eigene Fragen verwenden (<span id="ownCount">0</span>)</label>
+    <div class="rules"><span><b>50:50</b> streicht zwei falsche Antworten</span><span><b>Klassenjoker</b> Handzeichen der Klasse</span><span><b>Mitschüler-Joker</b> 30 Sekunden fragen</span></div>
+  </div>
+</section>
+
+<style>
+#game{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:clamp(12px,2vw,28px);padding:8px clamp(12px,3vw,32px) 28px}
+.stage{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.jokers{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.jk{width:96px;height:62px;border-radius:50%;border:3px solid var(--line);background:radial-gradient(circle at 50% 30%,#2a3ab8,var(--panel));font-family:"Barlow Condensed";font-weight:800;font-size:20px;line-height:1;display:grid;place-items:center;text-align:center;transition:transform .15s}
+.jk small{display:block;font-size:12px;font-family:Barlow;font-weight:600;color:var(--dim)}
+.jk:not(:disabled):hover{transform:scale(1.06);border-color:var(--gold)}
+.jk:disabled{opacity:.3;cursor:default;position:relative}
+.jk:disabled::after{content:"";position:absolute;inset:44% -6px;height:4px;background:var(--bad);transform:rotate(-22deg);border-radius:2px}
+.meta{display:flex;justify-content:space-between;color:var(--dim);font-weight:600;flex-wrap:wrap;gap:8px}
+.meta b{color:var(--gold)}
+.qbox{position:relative;padding:28px clamp(18px,4vw,56px);background:linear-gradient(#0b1250,#050938);border:3px solid var(--line);clip-path:polygon(28px 0,calc(100% - 28px) 0,100% 50%,calc(100% - 28px) 100%,28px 100%,0 50%);min-height:140px;display:grid;place-items:center;text-align:center}
+.qbox h2{font-family:Barlow;font-weight:600;font-size:clamp(22px,3vw,34px);line-height:1.25}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.ans{position:relative;min-height:74px;padding:12px 36px;text-align:left;font-size:clamp(18px,2.2vw,26px);font-weight:600;background:linear-gradient(#0b1250,#050938);border:3px solid var(--line);clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%);display:flex;align-items:center;gap:12px;transition:background .2s}
+.ans .l{color:var(--gold);font-family:"Barlow Condensed";font-weight:800;font-size:1.15em;flex:none}
+.ans:not(:disabled):hover{background:linear-gradient(#1b2580,#0b1250)}
+.ans.sel{background:linear-gradient(#ffb347,var(--sel));color:#1a0c00}
+.ans.sel .l,.ans.ok .l,.ans.bad .l{color:#fff}
+.ans.lock{animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{filter:brightness(1.25)}}
+.ans.ok{background:linear-gradient(#3be07f,var(--ok));color:#03230f;animation:blink .35s 4 alternate}
+@keyframes blink{to{filter:brightness(1.4)}}
+.ans.bad{background:linear-gradient(#ff6a60,var(--bad));color:#fff}
+.ans.gone{visibility:hidden}
+.ans:disabled{cursor:default}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.msg{text-align:center;font-family:"Barlow Condensed";font-weight:700;font-size:clamp(24px,3vw,34px);min-height:1.2em}
+.msg.ok{color:#5df29a}.msg.bad{color:#ff7b73}
+.strip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.strip span{min-width:52px;padding:4px 8px;border-radius:8px;background:#050938;border:1px solid #2b3aa8;text-align:center;font-family:"Barlow Condensed";font-weight:700;font-size:18px;color:var(--dim)}
+.strip span b{color:#5df29a;margin-left:4px}
+.strip span.cur{border-color:var(--gold);color:var(--ink)}
+#game.cls{grid-template-columns:minmax(0,1fr)}
+#game.cls .ladder,#game.cls .jokers{display:none}
+.qnum{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(28px,4vw,44px);color:var(--gold);text-align:center}
+
+.ladder{list-style:none;margin:0;padding:12px;background:#050938cc;border:2px solid #2b3aa8;border-radius:16px;display:flex;flex-direction:column-reverse;gap:2px;align-self:center}
+.ladder li{display:flex;justify-content:space-between;padding:4px 12px;border-radius:999px;font-family:"Barlow Condensed";font-weight:700;font-size:19px;color:#e9b94a}
+.ladder li span:first-child{color:var(--dim);width:2.2em}
+.ladder li.safe{color:#fff}
+.ladder li.done{color:#6f7bbd}
+.ladder li.now{background:var(--sel);color:#1a0c00}
+.ladder li.now span:first-child{color:#1a0c00}
+@media(max-width:900px){
+  #game{grid-template-columns:minmax(0,1fr)}
+  .ladder{flex-direction:row;flex-wrap:wrap;gap:4px;justify-content:center;order:-1;align-self:stretch;padding:8px}
+  .ladder li{font-size:14px;padding:2px 8px}
+  .ladder li span:first-child{display:none}
+}
+@media(max-width:600px){.answers{grid-template-columns:minmax(0,1fr)}.jk{width:80px;height:54px;font-size:17px}}
+</style>
+<section id="game" hidden>
+  <div class="stage">
+    <div class="jokers">
+      <button class="jk" id="j50">50:50<small>Joker</small></button>
+      <button class="jk" id="jPub">Klasse<small>Handzeichen</small></button>
+      <button class="jk" id="jTel">Freund<small>30 Sek.</small></button>
+    </div>
+    <div class="meta" id="metaRow"><span id="who"></span><span>Frage <b id="qn"></b> von 15 · um <b id="qv"></b></span></div>
+    <div class="qnum" id="qnum" hidden></div>
+    <div class="qbox"><h2 id="qt"></h2></div>
+    <div class="answers" id="answers"></div>
+    <div class="msg" id="msg"></div>
+    <div class="actions">
+      <button class="btn ghost" id="bPrev" hidden>Zurück</button>
+      <button class="btn" id="bLock" disabled>Antwort einloggen</button>
+      <button class="btn" id="bNext" hidden>Nächste Frage</button>
+      <button class="btn ghost" id="bQuit">Aussteigen</button>
+    </div>
+    <div class="strip" id="strip" hidden></div>
+  </div>
+  <ol class="ladder" id="ladder"></ol>
+</section>
+
+<style>
+#end{flex:1;display:grid;place-items:center;padding:24px 16px 48px;text-align:center;position:relative;overflow:hidden}
+#end .hero{z-index:1}
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(56px,11vw,120px);color:var(--gold);line-height:1;text-shadow:0 0 40px #f5b70066}
+.cf{position:absolute;top:-20px;width:10px;height:16px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section id="end" hidden>
+  <div class="hero">
+    <h1 id="endT"></h1>
+    <div class="big" id="endW"></div>
+    <p id="endP"></p>
+    <div id="endGrid" hidden style="display:grid;gap:18px;width:100%"></div>
+    <div class="form"><button class="btn" id="bAgain">Neues Spiel</button><button class="btn ghost" id="bHome">Zum Start</button></div>
+  </div>
+</section>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:#02041cdd;display:grid;place-items:center;padding:16px;z-index:10}
+.card{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px);display:grid;gap:16px}
+.card h2{font-size:clamp(28px,4vw,40px)}
+.card p{margin:0;color:var(--dim)}
+.votes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.vcol{display:grid;gap:8px;justify-items:center}
+.bar{width:100%;height:200px;background:#050938;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden}
+.bar i{display:block;width:100%;background:linear-gradient(var(--gold),#c78f00);transition:height .5s}
+.vcol b{font-family:"Barlow Condensed";font-size:28px;color:var(--gold)}
+.vcol .pct{font-weight:700}
+.step{display:flex;gap:6px;align-items:center}
+.step button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);font-size:22px;font-weight:700}
+.step output{width:2.2em;text-align:center;font-size:20px;font-weight:700}
+.clock{width:200px;height:200px;justify-self:center;position:relative}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock span{position:absolute;inset:0;display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:72px}
+textarea{width:100%;min-height:300px;background:#050938;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;font:15px/1.5 ui-monospace,Menlo,monospace}
+.hint{font-size:15px;background:#050938;border-radius:12px;padding:12px 14px;color:var(--dim)}
+.hint code{color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .sp{flex:1}
+#edStat{font-weight:600}
+</style>
+<div class="ov" id="ovPub" hidden>
+  <div class="card">
+    <h2>Klassenjoker</h2>
+    <p>Die Klasse stimmt per Handzeichen ab. Tragt die Anzahl der Hände pro Antwort ein.</p>
+    <div class="votes" id="votes"></div>
+    <div class="row"><span class="sp"></span><button class="btn" id="pubClose">Zurück zur Frage</button></div>
+  </div>
+</div>
+<div class="ov" id="ovTel" hidden>
+  <div class="card" style="width:min(460px,100%);text-align:center">
+    <h2>Mitschüler-Joker</h2>
+    <p>Wähle eine Person aus der Klasse. Ihr habt 30 Sekunden.</p>
+    <div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#050938" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#f5b700" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span id="sec">30</span></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="telGo">Los geht's</button><button class="btn ghost" id="telClose">Fertig</button></div>
+  </div>
+</div>
+<div class="ov" id="ovEd" hidden>
+  <div class="card">
+    <h2>Eigene Fragen</h2>
+    <div class="hint">Eine Frage pro Zeile: <code>Stufe; Frage; richtige Antwort; falsch; falsch; falsch</code><br>Stufe 1 = leicht (Frage 1–5), 2 = mittel (6–10), 3 = schwer (11–15). Pro Stufe werden 5 Fragen zufällig gezogen; fehlen welche, ergänzt das Spiel mit Standardfragen. Die Antworten werden gemischt.</div>
+    <textarea id="ed" spellcheck="false" placeholder="1; Wie viele Kontinente gibt es?; 7; 5; 6; 8"></textarea>
+    <div class="row"><span id="edStat"></span><span class="sp"></span><button class="btn ghost" id="edCopy">Kopieren</button><button class="btn ghost" id="edCancel">Schließen</button><button class="btn" id="edSave">Speichern</button></div>
+    <p style="font-size:14px">Gespeichert wird in diesem Browser. Mit „Kopieren“ kannst du die Liste sichern oder an Kolleg:innen weitergeben.</p>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L=[50,100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,500000,1000000];
+const SAFE=[4,9];
+const eur=n=>n.toLocaleString('de-DE')+' €';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='wwm-klasse-fragen';
+
+// Standardfragen: Stufe; Frage; richtig; falsch; falsch; falsch
+const STD=`1; Wie viele Tage hat eine Woche?; 7; 5; 6; 8
+1; Welches dieser Tiere legt Eier?; Huhn; Hund; Katze; Pferd
+1; Welche Farbe entsteht, wenn man Blau und Gelb mischt?; Grün; Lila; Orange; Braun
+1; Wie heißt die Hauptstadt von Deutschland?; Berlin; Bonn; Hamburg; München
+1; Wie viele Beine hat eine Spinne?; 8; 6; 10; 4
+1; In welchem Monat ist Heiligabend?; Dezember; November; Januar; Oktober
+1; Was zeigt ein Kompass an?; Die Himmelsrichtung; Die Temperatur; Die Uhrzeit; Die Höhe
+1; Welches ist das größte Tier der Erde?; Blauwal; Elefant; Giraffe; Weißer Hai
+1; Wie viele Minuten hat eine Stunde?; 60; 100; 30; 24
+1; In welchem Bundesland liegt Moers?; Nordrhein-Westfalen; Niedersachsen; Hessen; Bayern
+1; Was misst man mit einem Thermometer?; Die Temperatur; Das Gewicht; Die Länge; Die Zeit
+1; Wie nennt man ein Jahr mit 366 Tagen?; Schaltjahr; Sprungjahr; Langjahr; Extrajahr
+1; Welcher Planet ist unser Heimatplanet?; Die Erde; Der Mars; Die Venus; Der Saturn
+1; Wie viele Kontinente gibt es?; 7; 5; 6; 9
+1; Wie viele Seiten hat ein Dreieck?; 3; 4; 5; 6
+2; Welcher große Fluss fließt durch Duisburg und Düsseldorf?; Rhein; Elbe; Donau; Weser
+2; Wie heißt der höchste Berg Deutschlands?; Zugspitze; Brocken; Feldberg; Watzmann
+2; Wie viele Bundesländer hat Deutschland?; 16; 12; 14; 18
+2; Welcher Ozean ist der größte?; Pazifik; Atlantik; Indischer Ozean; Nordpolarmeer
+2; Was ergibt 7 × 8?; 56; 54; 48; 64
+2; Auf welchem Kontinent liegt Ägypten?; Afrika; Asien; Europa; Südamerika
+2; In welcher Stadt steht der Eiffelturm?; Paris; London; Rom; Madrid
+2; Was bedeutet das Wort „Advent“ übersetzt?; Ankunft; Kerze; Warten; Geschenk
+2; Welcher Planet ist der Sonne am nächsten?; Merkur; Venus; Mars; Jupiter
+2; Wie heißt die gedachte Linie, die die Erde in Nord- und Südhalbkugel teilt?; Äquator; Nullmeridian; Wendekreis; Polarkreis
+2; Welches ist das größte Organ des Menschen?; Die Haut; Die Leber; Das Herz; Die Lunge
+2; Welches Instrument hat normalerweise 88 Tasten?; Klavier; Gitarre; Geige; Trompete
+2; Welches dieser Tiere ist ein Säugetier?; Delfin; Hai; Pinguin; Krokodil
+2; Wie heißt die Hauptstadt von Nordrhein-Westfalen?; Düsseldorf; Köln; Dortmund; Essen
+2; Wie viele Spieler einer Fußballmannschaft stehen gleichzeitig auf dem Feld?; 11; 10; 9; 12
+3; Wie heißt die Hauptstadt von Australien?; Canberra; Sydney; Melbourne; Perth
+3; Wie viele Knochen hat ein erwachsener Mensch ungefähr?; 206; 106; 306; 156
+3; Welcher ist der kleinste Kontinent?; Australien; Europa; Antarktika; Südamerika
+3; Wer malte die „Mona Lisa“?; Leonardo da Vinci; Pablo Picasso; Vincent van Gogh; Michelangelo
+3; In welchem Jahr fiel die Berliner Mauer?; 1989; 1961; 1990; 1979
+3; Welches ist das flächenmäßig größte Land der Erde?; Russland; Kanada; China; USA
+3; Welches chemische Zeichen hat Gold?; Au; Go; Gd; Ag
+3; Wie heißt die größte Wüste Afrikas?; Sahara; Kalahari; Namib; Gobi
+3; Wie viel sind 15 % von 200?; 30; 15; 20; 35
+3; In welchem Ort wurde Jesus laut Bibel geboren?; Betlehem; Nazareth; Jerusalem; Rom
+3; Welches Land hat die meisten Einwohner?; Indien; China; USA; Indonesien
+3; Wie viele Zähne hat ein Erwachsener normalerweise mit Weisheitszähnen?; 32; 28; 30; 36
+3; Welcher ist der größte Planet unseres Sonnensystems?; Jupiter; Saturn; Neptun; Erde
+3; Wie lange braucht das Licht der Sonne ungefähr bis zur Erde?; 8 Minuten; 8 Sekunden; 8 Stunden; 8 Tage
+3; Welches Gas nehmen Pflanzen bei der Fotosynthese auf?; Kohlenstoffdioxid; Sauerstoff; Stickstoff; Helium`;
+
+function parse(txt){
+  const out=[];let bad=0;
+  txt.split(/\r?\n/).forEach(line=>{
+    const t=line.trim(); if(!t||t.startsWith('#'))return;
+    const p=t.split(';').map(s=>s.trim());
+    const lv=parseInt(p[0],10);
+    if(p.length<6||![1,2,3].includes(lv)||p.slice(1,6).some(s=>!s)){bad++;return}
+    out.push({lv,q:p[1],a:p.slice(2,6)});
+  });
+  return {qs:out,bad};
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const save=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+
+let S;
+const fresh=()=>({screen:'start',mode:'solo',stage:'ask',shown:false,name:'',qs:[],i:0,sel:null,phase:'ask',jk:{f:1,p:1,t:1},hidden:[],win:0,end:'',votes:[0,0,0,0],sound:S?S.sound:1});
+
+function build(useOwn){
+  const std=parse(STD).qs, own=useOwn?parse(load()).qs:[];
+  const qs=[];
+  [1,2,3].forEach(lv=>{
+    let pick=shuffle(own.filter(q=>q.lv===lv)).slice(0,5);
+    const used=new Set(pick.map(q=>q.q));
+    pick=pick.concat(shuffle(std.filter(q=>q.lv===lv&&!used.has(q.q))).slice(0,5-pick.length));
+    shuffle(pick).forEach(q=>{const order=shuffle([0,1,2,3]);qs.push({q:q.q,a:order.map(k=>q.a[k]),c:order.indexOf(0)})});
+  });
+  return qs;
+}
+
+// Ton
+let ac;
+function tone(freqs,dur=.18,type='sine',gap=.12){
+  if(!S.sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*gap;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)});
+  }catch(e){}
+}
+const sLock=()=>tone([196,233,196,233],.25,'triangle',.22);
+const sOk=()=>tone([523,659,784,1047],.3,'sine',.12);
+const sBad=()=>tone([330,262,196],.45,'sawtooth',.25);
+
+function render(){
+  $('start').hidden=S.screen!=='start';$('game').hidden=S.screen!=='game';$('end').hidden=S.screen!=='end';
+  $('bSound').textContent='Ton: '+(S.sound?'an':'aus');
+  const own=parse(load()).qs.length;$('ownCount').textContent=own+(own===1?' Frage':' Fragen');$('ownWrap').hidden=!own;
+  if(S.screen==='game')renderGame();
+  if(S.screen==='end')renderEnd();
+}
+function renderClass(){
+  const q=S.qs[S.i],swap=S.stage==='swap',solve=S.stage==='solve';
+  $('metaRow').hidden=true;$('qnum').hidden=false;
+  $('qnum').textContent=swap?'Alle 15 Fragen gestellt':(solve?'Auflösung · Frage ':'Frage ')+(S.i+1)+' von 15';
+  $('qt').textContent=swap?'Tauscht jetzt die Antwortbögen mit eurem Nachbarn. Gleich kommen die Lösungen!':q.q;
+  $('answers').hidden=swap;
+  if(!swap)$('answers').innerHTML=q.a.map((t,k)=>`<button class="ans${solve&&S.shown&&k===q.c?' ok':''}" disabled><span class="l">${'ABCD'[k]}:</span><span>${esc(t)}</span></button>`).join('');
+  $('bLock').hidden=$('bQuit').hidden=true;
+  $('bPrev').hidden=S.stage==='ask'&&S.i===0;
+  $('bNext').hidden=false;
+  $('bNext').textContent=S.stage==='ask'?(S.i<14?'Nächste Frage':'Fertig – zur Auflösung'):swap?'Auflösung starten':!S.shown?'Lösung zeigen':S.i<14?'Nächste Lösung':'Zur Übersicht';
+  const m=$('msg');m.className='msg';
+  m.textContent=S.stage==='ask'?'Kreuzt auf dem Bogen bei Frage '+(S.i+1)+' eure Antwort an.':swap?'':S.shown?'Richtig ist '+'ABCD'[q.c]+'!':'Was steht auf dem Bogen?';
+  if(solve&&S.shown)m.classList.add('ok');
+  const st=$('strip');st.hidden=!solve;
+  if(solve)st.innerHTML=S.qs.map((x,k)=>`<span class="${k===S.i?'cur':''}">${k+1}${k<S.i||(k===S.i&&S.shown)?'<b>'+'ABCD'[x.c]+'</b>':''}</span>`).join('');
+}
+function renderGame(){
+  $('game').classList.toggle('cls',S.mode==='class');
+  $('bPrev').hidden=true;$('strip').hidden=true;$('answers').hidden=false;$('metaRow').hidden=false;$('qnum').hidden=true;
+  if(S.mode==='class')return renderClass();
+  const q=S.qs[S.i];
+  $('who').textContent=S.name?'Am Pult: '+S.name:'';
+  $('qn').textContent=S.i+1;$('qv').textContent=eur(L[S.i]);
+  $('qt').textContent=q.q;
+  $('answers').innerHTML=q.a.map((t,k)=>{
+    let c='ans';
+    if(S.hidden.includes(k))c+=' gone';
+    if(S.sel===k)c+=' sel';
+    if(S.phase==='locked'&&S.sel===k)c+=' lock';
+    if(S.phase==='right'||S.phase==='wrong'){if(k===q.c)c=c.replace(' sel','')+' ok';else if(k===S.sel)c=c.replace(' sel','')+' bad'}
+    return `<button class="${c}" data-k="${k}" ${S.phase!=='ask'||S.hidden.includes(k)?'disabled':''}><span class="l">${'ABCD'[k]}:</span><span>${esc(t)}</span></button>`;
+  }).join('');
+  const ask=S.phase==='ask';
+  $('j50').disabled=!S.jk.f||!ask;$('jPub').disabled=!S.jk.p||!ask;$('jTel').disabled=!S.jk.t||!ask;
+  $('bLock').hidden=!(ask||S.phase==='locked');$('bLock').disabled=!ask||S.sel===null;
+  $('bQuit').hidden=!ask;
+  $('bNext').hidden=!(S.phase==='right'||S.phase==='wrong');
+  $('bNext').textContent=S.phase==='wrong'||S.i===14?'Zum Ergebnis':'Nächste Frage';
+  const m=$('msg');m.className='msg';
+  if(S.phase==='locked')m.textContent='Ist das die endgültige Antwort …?';
+  else if(S.phase==='right'){m.textContent=S.i===14?'Die Million!':'Richtig! '+eur(L[S.i])+' gesichert';m.classList.add('ok')}
+  else if(S.phase==='wrong'){m.textContent='Leider falsch. Richtig wäre '+'ABCD'[q.c]+' gewesen.';m.classList.add('bad')}
+  else m.textContent='';
+  $('ladder').innerHTML=L.map((v,k)=>`<li class="${SAFE.includes(k)?'safe ':''}${k<S.i||(k===S.i&&S.phase==='right')?'done ':''}${k===S.i&&S.phase!=='right'?'now':''}"><span>${k+1}</span><span>${eur(v)}</span></li>`).join('');
+}
+function renderEnd(){
+  const g=$('endGrid');g.hidden=S.mode!=='class';$('endW').hidden=S.mode==='class';
+  if(S.mode==='class'){
+    document.querySelectorAll('.cf').forEach(e=>e.remove());
+    $('endT').textContent='Alle Lösungen';
+    $('endP').textContent='Zählt die Häkchen. Die Anzahl richtiger Antworten ergibt den Gewinn.';
+    g.innerHTML=`<div class="strip">${S.qs.map((x,k)=>`<span style="font-size:26px;min-width:76px">${k+1}<b>${'ABCD'[x.c]}</b></span>`).join('')}</div>
+      <div class="strip">${L.map((v,k)=>`<span style="font-size:16px">${k+1} richtig: <b style="color:var(--gold)">${eur(v)}</b></span>`).join('')}</div>`;
+    return;
+  }
+  const quit=S.end==='quit',mil=S.win===1000000;
+  $('endT').textContent=mil?(S.name?S.name+' ist Millionär!':'Millionär!'):quit?(S.name?S.name+' steigt aus':'Ausgestiegen'):(S.name?'Gut gespielt, '+S.name+'!':'Gut gespielt!');
+  $('endW').textContent=eur(S.win);
+  $('endP').textContent=mil?'Alle 15 Fragen richtig – Applaus für die ganze Klasse!':quit?'Klug gepokert: Ausgestiegen bei Frage '+(S.i+1)+'.':'Ausgeschieden bei Frage '+(S.i+1)+(S.win?', die Sicherheitsstufe hat gehalten.':'.');
+  document.querySelectorAll('.cf').forEach(e=>e.remove());
+  if(S.win>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const cols=['#f5b700','#ff8a00','#4b63ff','#19b85a','#fff'];
+    for(let k=0;k<(mil?140:50);k++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=cols[k%5];d.style.animationDuration=(2.5+Math.random()*3)+'s';d.style.animationDelay=Math.random()*2+'s';$('end').appendChild(d)}
+  }
+}
+
+function start(mode){
+  const prev=S;S=fresh();S.sound=prev?prev.sound:1;S.mode=mode==='class'?'class':'solo';
+  S.name=S.mode==='class'?'':$('pname').value.trim();S.qs=build($('useOwn').checked);S.screen='game';render();
+}
+function clsNext(){
+  if(S.stage==='ask'){if(S.i<14)S.i++;else S.stage='swap'}
+  else if(S.stage==='swap'){S.stage='solve';S.i=0;S.shown=false}
+  else if(!S.shown){S.shown=true;sOk()}
+  else if(S.i<14){S.i++;S.shown=false}
+  else S.screen='end';
+  render();
+}
+function clsPrev(){
+  if(S.stage==='ask'){if(S.i>0)S.i--}
+  else if(S.stage==='swap'){S.stage='ask';S.i=14}
+  else if(S.shown)S.shown=false;
+  else if(S.i>0){S.i--;S.shown=true}
+  else S.stage='swap';
+  render();
+}
+function pick(k){if(S.phase!=='ask'||S.hidden.includes(k))return;S.sel=k;render()}
+let revealT;
+function lock(){
+  if(S.phase!=='ask'||S.sel===null)return;
+  S.phase='locked';render();sLock();
+  revealT=setTimeout(reveal,S.i<5?1400:2600);
+}
+function reveal(){
+  const q=S.qs[S.i];
+  if(S.sel===q.c){S.phase='right';S.win=L[S.i];sOk()}
+  else{S.phase='wrong';S.win=S.i>SAFE[1]?L[SAFE[1]]:S.i>SAFE[0]?L[SAFE[0]]:0;sBad()}
+  render();
+}
+function next(){
+  if(S.mode==='class')return clsNext();
+  if(S.phase==='wrong'){S.screen='end';S.end='wrong'}
+  else if(S.i===14){S.screen='end';S.end='win'}
+  else{S.i++;S.sel=null;S.phase='ask';S.hidden=[];S.votes=[0,0,0,0]}
+  render();
+}
+function quit(){if(S.phase!=='ask')return;S.win=S.i>0?L[S.i-1]:0;S.end='quit';S.screen='end';render()}
+
+// Joker
+function j50(){
+  const q=S.qs[S.i];S.jk.f=0;
+  S.hidden=shuffle([0,1,2,3].filter(k=>k!==q.c)).slice(0,2);
+  if(S.hidden.includes(S.sel))S.sel=null;
+  tone([880,660],.15);render();
+}
+function drawVotes(){
+  const sum=S.votes.reduce((a,b)=>a+b,0)||1;
+  $('votes').innerHTML=S.votes.map((v,k)=>{const off=S.hidden.includes(k);return `<div class="vcol" style="${off?'opacity:.3':''}"><span class="pct">${Math.round(v/sum*100)} %</span><div class="bar"><i style="height:${v/sum*100}%"></i></div><b>${'ABCD'[k]}</b><div class="step"><button data-v="${k}" data-d="-1" aria-label="${'ABCD'[k]} minus" ${off?'disabled':''}>−</button><output>${v}</output><button data-v="${k}" data-d="1" aria-label="${'ABCD'[k]} plus" ${off?'disabled':''}>+</button></div></div>`}).join('');
+}
+function jPub(){S.jk.p=0;$('ovPub').hidden=false;drawVotes();render()}
+let telI;
+function jTel(){S.jk.t=0;$('ovTel').hidden=false;$('sec').textContent=30;$('arc').style.strokeDashoffset=0;$('telGo').hidden=false;render()}
+function telGo(){
+  $('telGo').hidden=true;let s=30;clearInterval(telI);tone([660],.1);
+  telI=setInterval(()=>{s--;$('sec').textContent=s;$('arc').style.strokeDashoffset=276.5*(1-s/30);if(s<=5&&s>0)tone([990],.08);if(s<=0){clearInterval(telI);tone([300,200],.4,'square')}},1000);
+}
+
+// Editor
+function openEd(){$('ed').value=load();edStat();$('ovEd').hidden=false;$('ed').focus()}
+function edStat(){const r=parse($('ed').value);const c=[1,2,3].map(l=>r.qs.filter(q=>q.lv===l).length);$('edStat').textContent=`${r.qs.length} Fragen (leicht ${c[0]} · mittel ${c[1]} · schwer ${c[2]})`+(r.bad?` · ${r.bad} Zeile(n) unlesbar`:'')}
+
+// Events
+$('bStart').onclick=()=>start('solo');
+$('bClass').onclick=()=>start('class');
+$('bPrev').onclick=clsPrev;
+$('pname').onkeydown=e=>{if(e.key==='Enter')start('solo')};
+$('answers').onclick=e=>{const b=e.target.closest('.ans');if(b)pick(+b.dataset.k)};
+$('bLock').onclick=lock;$('bNext').onclick=next;$('bQuit').onclick=quit;
+$('j50').onclick=j50;$('jPub').onclick=jPub;$('jTel').onclick=jTel;
+$('votes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.v;S.votes[k]=Math.max(0,S.votes[k]+(+b.dataset.d));drawVotes()};
+$('pubClose').onclick=()=>{$('ovPub').hidden=true};
+$('telGo').onclick=telGo;$('telClose').onclick=()=>{clearInterval(telI);$('ovTel').hidden=true};
+$('bAgain').onclick=()=>{$('pname').value=S.name;start(S.mode)};
+$('bHome').onclick=()=>{S=Object.assign(fresh(),{sound:S.sound});render()};
+$('bSound').onclick=()=>{S.sound=S.sound?0:1;render()};
+$('bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('bEdit').onclick=openEd;$('ed').oninput=edStat;
+$('edCancel').onclick=()=>{$('ovEd').hidden=true};
+$('edSave').onclick=()=>{save($('ed').value);$('useOwn').checked=parse(load()).qs.length>0;$('ovEd').hidden=true;render()};
+$('edCopy').onclick=()=>{try{navigator.clipboard.writeText($('ed').value).then(()=>{$('edCopy').textContent='Kopiert'},()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  if(!$('ovPub').hidden||!$('ovTel').hidden||!$('ovEd').hidden){if(e.key==='Escape'){$('ovPub').hidden=$('ovTel').hidden=$('ovEd').hidden=true;clearInterval(telI)}return}
+  if(S.screen!=='game')return;
+  if(S.mode==='class'){
+    if(['ArrowRight','Enter',' ','PageDown'].includes(e.key)){e.preventDefault();clsNext()}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();clsPrev()}
+    return;
+  }
+  const k='abcd'.indexOf(e.key.toLowerCase()),n='1234'.indexOf(e.key);
+  if(k>=0)pick(k);else if(n>=0)pick(n);
+  else if(e.key==='Enter'){if(S.phase==='ask')lock();else if(!$('bNext').hidden)next()}
+});
+
+window.claude?.hot?.snapshot(()=>S);
+const boot=d=>{
+  S=Object.assign(fresh(),d&&d.screen?d:{});
+  if(S.phase==='locked')reveal();
+  $('useOwn').checked=parse(load()).qs.length>0;
+  render();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
