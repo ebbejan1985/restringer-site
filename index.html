@@ -498,7 +498,7 @@ function drawMap(items, slug, col) {
     host.innerHTML = '<div class="smap-head"><h3>Saiten-Karten</h3><p>Wo liegt welche Saite? Tippe auf einen Punkt für die Beschreibung.</p></div>' +
       '<div class="smap-tabs" role="tablist"><button type="button" role="tab" data-k="firm" class="on" aria-selected="true">Gefühl</button><button type="button" role="tab" data-k="spin" aria-selected="false">Spin</button></div>' +
       '<div class="smaps"><div class="smap-box on" data-k="firm"><h4 class="smap-t">Gefühl</h4><div class="smap-svg"></div></div><div class="smap-box" data-k="spin"><h4 class="smap-t">Spin</h4><div class="smap-svg"></div></div></div>' +
-      '<div class="smap-legend"><span><i class="lg-dot"></i>Saite</span><span><i class="lg-dot lg-set"></i>Hybrid-Set</span></div>';
+      '<div class="smap-legend"><span><i class="lg-dot"></i>Saite</span>' + (items.some(function (x) { return /Hybrid-Set/.test(x.name); }) ? '<span><i class="lg-dot lg-set"></i>Hybrid-Set</span>' : '') + '</div>';
     var g = document.querySelector('#saiten .groups'); g.parentNode.insertBefore(host, g);
   }
   var NS = 'http://www.w3.org/2000/svg';
