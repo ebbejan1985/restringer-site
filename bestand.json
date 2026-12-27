@@ -11,7 +11,7 @@
   "Solinco X-Natural": "ok",
   "Head Velocity MLT": "ok",
   "Solinco Hyper-Con (Hybrid-Set)": "ok",
-  "Solinco Hyper-Mach BD (Hybrid-Set)": "ok",
+  "Solinco Hyper-Mach BD (Hybrid-Set)": "out",
   "Babolat RPM Soft": "low",
   "Solinco Confidential": "low",
   "MSV Co Ultra": "low",
@@ -132,29 +132,6 @@
    "b": "",
    "ac": "",
    "bc": "",
-   "status": "ok"
-  },
-  {
-   "name": "Solinco Hyper-Mach BD (Hybrid-Set)",
-   "art": "Polyester",
-   "color": "#96d35f",
-   "colorName": "grün und blau",
-   "profile": "",
-   "desc": "Fertiges Hybrid aus Mach-10 und Hyper-G Round: lebendig, kraftvoll und für eine Poly-Kombi sehr komfortabel. Standard: Hyper-G Round längs für einen tieferen, kontrollierten Ball. Getauscht: Mach-10 längs, Hyper-G Round quer für mehr Spin.",
-   "chips": [
-    "Power",
-    "Spin",
-    "Tauschbar"
-   ],
-   "pos": 40,
-   "firm": 40,
-   "spin": 75,
-   "onlyCross": false,
-   "hset": true,
-   "a": "Hyper-G Round",
-   "b": "Mach-10",
-   "ac": "#3fb54a",
-   "bc": "#2f7de1",
    "status": "ok"
   },
   {
