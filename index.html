@@ -65,6 +65,7 @@ h1 .region { display: block; font-size: .55em; letter-spacing: .04em; color: var
 .price-tag { display: inline-flex; align-items: baseline; gap: .6rem; margin-top: 1.4rem; padding: .55rem 1rem .6rem; border: 1.5px solid var(--main); border-radius: 10px; }
 .price-tag b { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; color: var(--main); font-variant-numeric: tabular-nums; }
 .price-tag span { font-size: .92rem; color: var(--court-fg); }
+.price-note { margin: .6rem 0 0; font-size: .95rem; color: var(--court-fg); }
 .cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.3rem; }
 .btn { display: inline-flex; align-items: center; gap: .5rem; font: 700 1rem var(--body); border-radius: 999px; padding: .75rem 1.3rem; text-decoration: none; cursor: pointer; border: 0; }
 .btn-main { background: var(--main); color: var(--on-main); }
@@ -245,7 +246,7 @@ footer a { color: var(--muted); }
 .mine-actions .btn-ghost { color: var(--ink); border-color: var(--line); }
 .mine-missing { padding: 1.4rem; display: grid; gap: .8rem; }
 .mine-missing p { margin: 0; color: var(--muted); max-width: 40rem; }
-body.personal .hero .cta, body.personal .hero .price-tag { display: none; }
+body.personal .hero .cta, body.personal .hero .price-tag, body.personal .hero .price-note { display: none; }
 body.personal .racket-col { display: none; }
 body.personal .hero .wrap { grid-template-columns: 1fr; padding-block: 1.6rem 1.8rem; }
 body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
@@ -260,7 +261,8 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
       <p class="kicker">Tennis-Besaitung · Neukirchen-Vluyn</p>
       <h1><span class="nw"><span class="re">Restring</span>-Service</span><span class="region">Niederrhein</span></h1>
       <p class="claim">Frische Saiten, die passende Spannung und ehrliche Beratung.<span>Fertig in zwei bis drei Tagen.</span></p>
-      <div class="price-tag"><b>01.01.2027</b><span>Der Service startet<br>im neuen Jahr</span></div>
+      <div class="price-tag"><b>22&nbsp;€</b><span>Endpreis für Saite + Arbeit,<br>egal welche Saite</span></div>
+      <p class="price-note">Mit eigener Saite: 12&nbsp;€</p>
       <div class="cta">
         <a class="btn btn-ghost" href="#saiten">Saiten ansehen</a>
       </div>
@@ -292,7 +294,7 @@ body.personal h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
       <div class="sec-head">
         <p class="kicker">Ab Januar im Angebot</p>
         <h2 id="h-saiten">Die Saiten</h2>
-        <p class="intro">Diese Saiten wird es ab dem Start geben. Die Beschreibungen helfen dir schon jetzt bei der Auswahl.</p>
+        <p class="intro">Diese Saiten wird es ab dem Start geben, alle zum gleichen Preis. Die Beschreibungen helfen dir schon jetzt bei der Auswahl.</p>
       </div>
       <div class="groups">
         <div class="group">
@@ -409,7 +411,7 @@ fetch('bestand.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r
   var xf = document.querySelector('.xfeat');
   if (xf) { if (cross.length) xf.innerHTML = '<p class="kicker">Standard-Quersaite für Poly-Hybride</p>' + cross.map(function (it) { return row(it, false); }).join(''); else xf.hidden = true; }
   var intro = document.querySelector('#saiten .intro');
-  if (intro) intro.textContent = (poly.length + other.length) + ' Saiten zur Auswahl' + (sets.length ? ' und ' + (sets.length === 1 ? 'ein fertiges Hybrid-Set' : sets.length + ' fertige Hybrid-Sets') : '') + '.' + (cross.length ? ' Dazu ' + cross.map(function (x) { return x.name.split(' ').slice(1).join(' ') || x.name; }).join(' und ') + ' als Quersaite für Hybride.' : '') + ' Die Beschreibungen und Karten helfen dir bei der Auswahl.';
+  if (intro) intro.textContent = (poly.length + other.length) + ' Saiten zur Auswahl' + (sets.length ? ' und ' + (sets.length === 1 ? 'ein fertiges Hybrid-Set' : sets.length + ' fertige Hybrid-Sets') : '') + ', alle zum gleichen Preis.' + (cross.length ? ' Dazu ' + cross.map(function (x) { return x.name.split(' ').slice(1).join(' ') || x.name; }).join(' und ') + ' als Quersaite für Hybride.' : '') + ' Die Beschreibungen und Karten helfen dir bei der Auswahl.';
   if (window.reqFillStrings) window.reqFillStrings();
   drawMap(cat.filter(function (x) { return x.firm != null; }), slug, col);
 }).catch(function () {});
