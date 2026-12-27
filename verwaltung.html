@@ -947,7 +947,7 @@ function receipt(j) {
   const c = custById(j.customerId) || {}, r = rackById(j.rackId) || {};
   const nr = 'Q-' + (payDate(j) || iso()).slice(0, 4) + '-' + j.id.slice(0, 6).toUpperCase();
   openDlg(`<div class="dh"><h2>Quittung</h2><button type="button" class="x" data-close aria-label="Schließen">×</button></div><div class="db"><div id="receipt">
-    <h3>Restring-Service Niederrhein</h3><div style="font-size:.8rem;color:#555">Tennis-Besaitung · Jan Ebeling · Ustronerstraße 30 · 47506 Neukirchen-Vluyn · WhatsApp 0152 55357583 · ebbejan1985@gmail.com</div>
+    <h3>Restring-Service Niederrhein</h3><div style="font-size:.8rem;color:#555">Tennis-Besaitung · Jan Ebeling · Ustroner Straße 30 · 47506 Neukirchen-Vluyn · WhatsApp 0152 55357583 · ebbejan1985@gmail.com</div>
     <h3 style="margin-top:1.2rem;font-size:1.3rem">Quittung ${esc(nr)}</h3>
     <table><tbody><tr><td>Datum</td><td>${fmtD(j.paidDate || iso())}</td></tr><tr><td>Kunde</td><td>${esc(c.name || '')}</td></tr>
     <tr><td>Leistung</td><td>Besaitung Tennisschläger ${esc(r.model || '')}: ${esc(setupText(j))}</td></tr><tr><td><b>Betrag</b></td><td><b>${eur(j.price)}</b></td></tr>
