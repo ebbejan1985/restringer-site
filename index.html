@@ -400,7 +400,7 @@ fetch('bestand.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r
   var cross = cat.filter(function (x) { return x.onlyCross && !x.hset; });
   function group(title, hint, list, scale, fn) {
     if (!list.length) return '';
-    return '<div class="group"><div class="group-head"><h3>' + title + ' <small>' + list.length + (list.length === 1 ? ' Saite' : (fn === setRow ? ' Sets' : ' Saiten')) + '</small></h3><p>' + hint + '</p></div>' +
+    return '<div class="group"><div class="group-head"><h3>' + title + ' <small>' + list.length + (list.length === 1 ? (fn === setRow ? ' Set' : ' Saite') : (fn === setRow ? ' Sets' : ' Saiten')) + '</small></h3><p>' + hint + '</p></div>' +
       (scale ? '<div class="scale"><span>Mehr Power</span><i></i><span>Mehr Kontrolle</span></div>' : '') + list.map(function (it) { return (fn || row)(it, scale); }).join('') + '</div>';
   }
   var otherTitle = other.every(function (x) { return x.art === 'Multifilament'; }) ? 'Multifilament' : 'Multifilament & mehr';
@@ -409,7 +409,7 @@ fetch('bestand.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r
   var xf = document.querySelector('.xfeat');
   if (xf) { if (cross.length) xf.innerHTML = '<p class="kicker">Standard-Quersaite für Poly-Hybride</p>' + cross.map(function (it) { return row(it, false); }).join(''); else xf.hidden = true; }
   var intro = document.querySelector('#saiten .intro');
-  if (intro) intro.textContent = (poly.length + other.length) + ' Saiten zur Auswahl' + (sets.length ? ' und ' + sets.length + ' fertige Hybrid-Sets' : '') + '.' + (cross.length ? ' Dazu ' + cross.map(function (x) { return x.name.split(' ').slice(1).join(' ') || x.name; }).join(' und ') + ' als Quersaite für Hybride.' : '') + ' Die Beschreibungen und Karten helfen dir bei der Auswahl.';
+  if (intro) intro.textContent = (poly.length + other.length) + ' Saiten zur Auswahl' + (sets.length ? ' und ' + (sets.length === 1 ? 'ein fertiges Hybrid-Set' : sets.length + ' fertige Hybrid-Sets') : '') + '.' + (cross.length ? ' Dazu ' + cross.map(function (x) { return x.name.split(' ').slice(1).join(' ') || x.name; }).join(' und ') + ' als Quersaite für Hybride.' : '') + ' Die Beschreibungen und Karten helfen dir bei der Auswahl.';
   if (window.reqFillStrings) window.reqFillStrings();
   drawMap(cat.filter(function (x) { return x.firm != null; }), slug, col);
 }).catch(function () {});
