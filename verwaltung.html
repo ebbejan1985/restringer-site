@@ -894,6 +894,12 @@ function stockDialog(s) {
   openDlg(`<form><div class="dh"><h2>Bestand eintragen</h2><button type="button" class="x" data-close aria-label="Schließen">×</button></div><div class="db">
     <div class="note"><i class="sw" style="--c:${esc(s.color)}"></i><b>${esc(s.name)}</b> · bisher ${esc(stockText(s))}</div>
     <label class="f"><span>Rolle: Restmeter (leer = keine Rolle)</span><input id="b-m" inputmode="decimal" value="${v(s.meters)}" placeholder="z. B. 145"></label>
+    ${s.hset ? '' : `<fieldset><legend>Rolle gewogen</legend>
+      <div class="grid2"><label class="f"><span>Rolle mit Spule (g)</span><input id="b-w" inputmode="decimal" placeholder="z. B. 340"></label>
+      <label class="f"><span>Leere Spule (g)</span><input id="b-spool" inputmode="decimal" value="${v(s.spoolG)}" placeholder="unbekannt"></label></div>
+      <label class="f"><span>12 m Saite wiegen (g)</span><input id="b-g12" inputmode="decimal" value="${v(s.g12 || (s.art === 'Polyester' ? 20 : 18))}"></label>
+      <p id="b-wres" class="small" style="margin:0" aria-live="polite"></p>
+      <button type="button" class="btn sm" id="b-wspool" hidden>Spulengewicht berechnen</button></fieldset>`}
     <div class="grid2"><label class="f"><span>Sets (je 12 m)</span><input id="b-sets" inputmode="numeric" value="${v(s.sets)}" placeholder="0"></label>
     <label class="f"><span>Halbsets (je 6 m)</span><input id="b-halfs" inputmode="numeric" value="${v(s.halfs)}" placeholder="0"></label></div>
     <p class="small muted" style="margin:0">Beides ist möglich. Beim Abbuchen nimmt die Verwaltung für eine Vollbesaitung zuerst ein Set, für eine Hybrid-Hälfte zuerst ein Halbset, sonst die Rolle. Ein Set wird für Hybride automatisch halbiert.</p>
@@ -906,10 +912,36 @@ function stockDialog(s) {
       if (m == null && st == null && h == null) { $('#b-m').focus(); return; }
       s.meters = m; s.sets = st == null ? 0 : Math.round(st); s.halfs = h == null ? 0 : Math.round(h);
     }
+    if (!s.hset && (num($('#b-w').value) != null || $('#b-spool').value !== v(s.spoolG))) { // nur für die Verwaltung, geht nicht auf die Website
+      const sp = num($('#b-spool').value), g = num($('#b-g12').value);
+      s.spoolG = sp != null && sp >= 0 ? sp : null; if (g > 0) s.g12 = g;
+    }
     dlg.close(); commit('Bestand eingetragen'); toast(`${s.name}: ${stockText(s)}`);
   });
   const upd = () => { const t = (num($('#b-m').value) || 0) + (num($('#b-sets').value) || 0) * SET_M + (num($('#b-halfs').value) || 0) * HALF_M; $('#b-sum').textContent = `Zusammen: ${kg(r1(t))} m`; };
-  ['#b-m', '#b-sets', '#b-halfs'].forEach(id => $(id).oninput = () => { $('#b-none').checked = false; upd(); });
+  ['#b-m', '#b-sets', '#b-halfs'].forEach(id => $(id).oninput = () => { $('#b-none').checked = false; upd(); if (id === '#b-m') weigh(false); });
+  const weigh = fill => { // Restmeter = (Rolle - leere Spule) / Gewicht pro Meter
+    if (s.hset) return;
+    const w = num($('#b-w').value), sp = num($('#b-spool').value), g = num($('#b-g12').value), out = $('#b-wres'), btn = $('#b-wspool');
+    btn.hidden = true;
+    if (w == null) { out.textContent = 'Gewicht eintragen, dann werden die Restmeter ausgerechnet.'; return; }
+    if (!(g > 0)) { out.textContent = 'Bitte das Gewicht von 12 m Saite eintragen.'; return; }
+    if (sp == null) {
+      const m = num($('#b-m').value);
+      if (m > 0 && w - m * g / 12 > 0) { btn.hidden = false; btn.textContent = `Leere Spule aus ${kg(m)} m berechnen`; out.textContent = 'Spulengewicht unbekannt. Bei einer neuen Rolle oben die volle Länge eintragen und hier tippen.'; }
+      else out.textContent = 'Spulengewicht fehlt. Bei einer neuen Rolle oben die volle Länge eintragen, dann lässt es sich berechnen.';
+      return;
+    }
+    if (w < sp) { out.textContent = 'Die Rolle wiegt weniger als die leere Spule. Bitte die Werte prüfen.'; return; }
+    const m = r1((w - sp) / g * 12);
+    if (fill) { $('#b-m').value = kg(m); $('#b-none').checked = false; upd(); }
+    out.textContent = `Laut Waage noch etwa ${kg(m)} m, reicht für ${Math.floor(m / (DB.settings && DB.settings.mFull || SET_M))} Besaitungen.`;
+  };
+  if (!s.hset) {
+    ['#b-w', '#b-spool', '#b-g12'].forEach(id => $(id).oninput = () => weigh(true));
+    $('#b-wspool').onclick = () => { $('#b-spool').value = kg(Math.round(num($('#b-w').value) - num($('#b-m').value) * num($('#b-g12').value) / 12)); weigh(false); };
+    weigh(false);
+  }
   upd(); $('#b-m').focus();
 }
 function expDialog(e) {
