@@ -11,12 +11,13 @@
   "Solinco X-Natural": "ok",
   "Head Velocity MLT": "ok",
   "Solinco Hyper-Con (Hybrid-Set)": "ok",
-  "Solinco Hyper-Mach BD (Hybrid-Set)": "out",
+  "Solinco Hyper-Mach BD (Hybrid-Set)": "ok",
   "Babolat RPM Soft": "low",
   "Solinco Confidential": "low",
   "MSV Co Ultra": "low",
   "Toroline O-Toro": "low",
-  "Toroline Caviar": "low"
+  "Toroline Caviar": "low",
+  "Head Lynx Tour": "ok"
  },
  "catalog": [
   {
